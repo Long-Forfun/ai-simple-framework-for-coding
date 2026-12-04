@@ -1300,7 +1300,7 @@ Usage:
       Cài hook + doc-health + templates + workflow, set hooksPath, chạy self-test.
       --profile tiny: chỉ CLAUDE.md + risk tier (project < 10 file); repo nhỏ được tự gợi ý.
       Các profile ngoài tiny: bộ file cài giống core — khác biệt là nguyên tắc nào BẬT (SKILL.md §Bước 0).
-  npx ai-simple seed-scan <repo>... [--owner "tên chủ dự án"] [--max N] [--json]
+  npx ai-simple seed-scan <repo>... [--owner "tên chủ dự án"] [--max N] [--docs] [--json]
       Quét lịch sử git tìm ứng viên nạp bộ nhớ cho đội hình (revert, lần chủ dự án bắt sửa, lần "chốt"). Chỉ đọc.
   npx ai-simple user <status|sync>
       Kho nhớ cấp user (gu của bạn theo từng vai, dùng chung mọi repo). Đặt AI_SIMPLE_USER_REMOTE = repo riêng tư của bạn

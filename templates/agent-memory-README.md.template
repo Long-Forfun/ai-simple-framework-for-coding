@@ -32,8 +32,8 @@ Trí nhớ được nạp sẵn từ những gì user ĐÃ quyết, theo ba ngu�
 
 | Nguồn | Lấy bằng | Ghi chú đo 2026-12-04 |
 |---|---|---|
-| Lịch sử commit | `npx ai-simple seed-scan <repo>… --owner "<tên chủ dự án>"` | chỉ giàu ở repo có thói quen ghi quyết định vào tiêu đề commit: ForFish 55 ứng viên / 1.510 commit; CRM 5 / 5.374; AMS-Aqua 0 / 780 |
-| "Sổ đã chốt" trong ba-spec / design-spec, ADR, mục Memory của `CLAUDE.md` | đọc trực tiếp | nguồn chính cho repo mà commit không ghi quyết định |
+| Lịch sử commit + dòng quyết định trong tài liệu | `npx ai-simple seed-scan <repo>… --owner "<tên chủ dự án>" --docs` | đo 2026-12-04 trên 10 repo: commit giàu ở repo ghi quyết định vào tiêu đề (ForFish 55 / 1.510), tài liệu giàu ở repo ghi "đã chốt" trong spec/ADR (AMS-Aqua 0 ứng viên commit nhưng 472 dòng tài liệu). Tổng 958 ứng viên |
+| Mục Memory của `CLAUDE.md` | đọc trực tiếp | ngắn, đọc tay |
 | Sổ `/learn` (`docs/learning/events.jsonl`) | đọc trực tiếp | chỉ có ở repo đã dùng `/learn` |
 
 Quy trình nạp (một repo một lần, `owner-proxy` + `architect` làm, user duyệt):
