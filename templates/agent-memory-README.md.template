@@ -26,6 +26,18 @@ File `.claude/ai-simple-user/agent-memory/tu-rieng.md` (tầng user, MỌI vai �
 - Gặp từ lạ: tra `tu-rieng.md` → tra mục Từ vựng của ba-spec → vẫn không có thì **hỏi user đúng một lần rồi ghi vào**. Đoán nghĩa rồi làm tiếp là lỗi: một từ hiểu sai làm lệch cả một vai.
 - Chỉ ghi CÁCH NÓI của user. Thuật ngữ nghiệp vụ của một project thuộc mục Từ vựng của ba-spec project đó, không thuộc file này.
 
+## Không vai nào không có bộ nhớ (v1.29.0)
+
+| Ai | Bộ nhớ ở đâu | Ai ghi |
+|---|---|---|
+| 15 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
+| `context-router` | `docs/agent-memory/context-router.md` + tầng user | agent chính ghi theo phần "Bộ nhớ đề xuất" của router (router chỉ có quyền đọc) |
+| Bên thuê ngoài | `docs/agent-memory/outsource-<bên>.md` | `vendor-manager` |
+| Agent chính | mục Memory của `CLAUDE.md` + bộ nhớ của công cụ (nguyên tắc 07) | agent chính, qua `/learn` |
+| Cách nói riêng của user | `tu-rieng.md` (tầng user) | vai nào gặp từ lạ và đã hỏi |
+
+Agent tạo mới ngoài bảng này (không qua `vendor-manager`) là agent không có trí nhớ — đừng dùng cho việc sẽ lặp lại.
+
 ## Bộ nhớ của bên thuê ngoài (v1.29.0)
 
 Việc đội cố định không phủ được thì thuê agent/skill ngoài qua `vendor-manager`. Bên thuê ngoài cũng có sổ: `docs/agent-memory/outsource-<tên-bên>.md`, cùng dạng một-dòng, cùng cổng máy (cổng soát mọi `*.md` ở thư mục này).

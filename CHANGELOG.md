@@ -30,6 +30,8 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   vai; `/audit` có Bước 2b chạy `--stats` + đếm thuê ngoài; `/fl` trỏ bảng giao việc; vai dựng theo nguyên tắc 13 khi chạy song
   song (chỉ sửa trong lot đã claim); vai nạp skill có đội con (`ba-flow-logic`, `ui-ux-triage`) làm tuần tự vì subagent không
   dựng được đội con; skill nền có dòng trỏ tới bảng giao việc.
+- **Mọi vai đều có bộ nhớ**: `context-router` (trước giờ không có) nay đọc bộ nhớ hai tầng và trả phần "Bộ nhớ đề xuất" để agent
+  chính ghi (router vẫn chỉ có quyền đọc). Bảng "ai nhớ ở đâu, ai ghi" trong `docs/agent-memory/README.md`.
 - **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
   một lần rồi ghi. Nguồn ý tưởng: đánh giá github.com/anthropics/knowledge-work-plugins tại `93a4bd1` (NOTICE `KW-*`) — lấy ý
   "tổ chức theo phòng ban" và "bộ nhớ giải mã cách nói riêng"; KHÔNG lấy nội dung skill của nguồn (danh mục chung của nghề).

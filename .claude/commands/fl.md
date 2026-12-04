@@ -35,6 +35,8 @@ Sau đó:
 - **RED**: hỏi đúng 1 câu confirm gộp của router (kèm phương án khuyến nghị), đợi trả lời rồi mới code phần RED — phần còn lại của task vẫn tự làm.
 - **Router trả `## Conflict check`** (nguyên tắc 13 — chỉ khi có session song song): CONFLICT → không đụng path đó, đợi lot kia merge hoặc đổi ranh giới lot; PROTECTED (dirty work của user) → bất khả xâm phạm, hỏi user; STALE → recovery checklist NT13, không silent takeover. Đây không phải RED — không đốt lượt confirm.
 
+Router trả phần `## Bộ nhớ đề xuất` → ghi các dòng đó vào `docs/agent-memory/context-router.md` (router chỉ có quyền đọc), rồi chạy `sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh`. Khi bạn hoặc user phải đọc thêm file mà router không liệt kê → cũng ghi một dòng vào file đó, để lần sau router không route thiếu.
+
 Project có đội hình agent (`.claude/agents/`): sau khi có tier, đối chiếu bảng **Giao việc theo loại** trong `CLAUDE.md` để chọn vai và thứ tự gọi — hỏi và sửa nhỏ 1 file thì tự làm, không giao.
 
 Skip `/fl` cho task trivial (1 file, đã biết đường, < 5 phút) — routing tốn ~1-2K tokens, chỉ đáng khi task chạm nhiều domain hoặc session mới.

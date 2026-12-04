@@ -95,7 +95,7 @@ const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-repo
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
 const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'coder', 'frontend-dev', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'vendor-manager'];
-for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
+for (const r of [...ROSTER, 'context-router']) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
 const normEol = (s) => s.replace(/\r\n/g, '\n');
 function writeBase(dest, raw) {
   const p = path.join(BASE_DIR, dest);
@@ -707,7 +707,7 @@ function cmdUpdate(args) {
   for (const [dest, tpl] of Object.entries(CMD_SRC)) if (fs.existsSync(dest)) managed.push({ dest, tpl, keys: [] });
   if (fs.existsSync('.github/workflows/doc-health.yml') || args.workflow) managed.push({ dest: '.github/workflows/doc-health.yml', tpl: 'doc-health.workflow.yml.template', keys: [] });
   // v1.29.0 — file agent của đội hình: chỉ vai project ĐÃ cài (vai chưa cài là việc của `init`, doctor nhắc).
-  for (const r of ROSTER) { const dest = `.claude/agents/${r}.md`; if (fs.existsSync(dest)) managed.push({ dest, tpl: `${r}.agent.md.template`, keys: [] }); }
+  for (const r of [...ROSTER, 'context-router']) { const dest = `.claude/agents/${r}.md`; if (fs.existsSync(dest)) managed.push({ dest, tpl: `${r}.agent.md.template`, keys: [] }); }
   let held = false;
   for (const m of managed) {
     const r = mergeManaged(m.dest, stampVersion(fs.readFileSync(TPL(m.tpl), 'utf8')), { keys: m.keys, tplRel: `templates/${m.tpl}`, oldVersion, force: !!args.force });
