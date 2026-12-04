@@ -4,7 +4,7 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
-## v1.29.0 — 2026-12-04 (đội hình agent cố định 17 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
+## v1.29.0 — 2026-12-04 (đội hình agent cố định 21 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
 
 Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),
 gọi lại đúng vai để nó mang theo thứ đã bị sửa, không tạo agent mới mất trí nhớ. Kèm phần còn dùng được của PR #1 sau khi
@@ -23,7 +23,7 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   quét tự động. Tổng 15 vai.
 - **Model theo vai** (frontmatter `model:`): vai phải phán đoán dùng `inherit` (model của phiên chính); vai làm theo spec đã rõ
   (`coder`, `frontend-dev`, `qa`, `compat-qa`, `devops`) dùng `sonnet`. Bảng ở `CLAUDE.md.template`.
-- **Sơ đồ dây chuyền + bảng "giao việc theo loại"** trong `CLAUDE.md.template`: 17 loại việc → gọi vai nào theo thứ tự nào, vai nào
+- **Sơ đồ dây chuyền + bảng "giao việc theo loại"** trong `CLAUDE.md.template`: 20 loại việc → gọi vai nào theo thứ tự nào, vai nào
   KHÔNG gọi (hỏi và sửa nhỏ 1 file thì agent chính tự làm). Bảng vòng tối ưu ba vòng nằm ở `docs/agent-memory/README.md`.
 - **Nối đội hình vào phần còn lại của framework** (soát tương thích, 6 chỗ hở): `update` quản luôn file agent đã cài (gộp 3
   chiều — đo: nâng từ v1.28.0, luật riêng project thêm vào `ba-expert` còn nguyên, bản vá mới vào đủ); `doctor` WARN khi thiếu
@@ -43,6 +43,12 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   Mặc định vẫn chỉ trên máy. Đo `seed-scan` 2026-12-04: ForFish 55 ứng viên / 1.510 commit, SDMap 7 / 866, CRM 5 / 5.374,
   AMS-Aqua 0 / 780. Thêm `--docs`: quét dòng quyết định trong *.md đã commit (bỏ heading, changelog, _generated),
   evidence = path:dòng — đo trên 10 repo của owner: tổng 958 ứng viên (AMS-Aqua 472 dòng tài liệu dù 0 ứng viên commit).
+- **Bộ nhớ LOGIC theo lĩnh vực** (`~/.ai-simple-user/logic/<lĩnh-vực>.md`, tầng user): luật dạng "khi gặp X thì làm Y, vì Z" áp cho
+  mọi dự án — 12 lĩnh vực (thẩm mỹ, mật độ thông tin, cây điều hướng, trải nghiệm, xác thực, quản trị, dữ liệu, triển khai,
+  loại hệ thống, cách làm việc, video-tài liệu…); mỗi vai đọc đúng lĩnh vực của mình. Luật font của `ui-design-logic`: gu
+  "cấm ở mọi dự án tôi làm" sống ở `logic/tham-my.md` (+1 eval).
+- **Thêm 4 vai**: `figma-expert`, `doc-writer` (HDSD + vận hành), `video-producer` (video hướng dẫn quay từ app thật),
+  `mkt-video` (video quảng cáo). Tổng 21 vai.
 - **Mọi vai đều có bộ nhớ**: `context-router` (trước giờ không có) nay đọc bộ nhớ hai tầng và trả phần "Bộ nhớ đề xuất" để agent
   chính ghi (router vẫn chỉ có quyền đọc). Bảng "ai nhớ ở đâu, ai ghi" trong `docs/agent-memory/README.md`.
 - **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
@@ -56,12 +62,12 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
 - **`engineering-standards.md.template`, `tech-design.md.template`**: hai doc tuỳ chọn, không gate, cài vào `docs/_templates/`.
 - **`triage-verify.sh` chạy được dưới dash** (CI Ubuntu từng đỏ vì here-string `<<<`).
 
-Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 17 vai; `vendor-manager` không tự gọi được
+Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 21 vai; `vendor-manager` không tự gọi được
 agent khác (subagent không gọi subagent) nên thuê ngoài là giao thức hai lượt do agent chính thực hiện; chưa đo chất lượng
 `sonnet` so với model phiên chính ở các vai dựng; tầng nhớ cấp user vẫn chỉ trên máy nên
 phiên cloud và máy khác chỉ thấy tầng repo.
 
-**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 13 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 17 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
 **RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
 
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)

@@ -1,7 +1,7 @@
 # Bộ nhớ theo vai của agent chuyên gia
 <!-- ai-simple-version: 1.29.0 -->
 
-> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `patch-keeper`, `db-expert`, `mobile-dev`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
+> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `patch-keeper`, `db-expert`, `mobile-dev`, `figma-expert`, `doc-writer`, `video-producer`, `mkt-video`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
 > File nằm trong git: mọi máy, mọi phiên, mọi công cụ AI đọc cùng một bản; sửa sai bằng `git revert`.
 > Đây là nguồn DUY NHẤT của giao thức — file agent chỉ trỏ về đây, không chép lại.
 
@@ -25,6 +25,35 @@ File `.claude/ai-simple-user/agent-memory/tu-rieng.md` (tầng user, MỌI vai �
 
 - Gặp từ lạ: tra `tu-rieng.md` → tra mục Từ vựng của ba-spec → vẫn không có thì **hỏi user đúng một lần rồi ghi vào**. Đoán nghĩa rồi làm tiếp là lỗi: một từ hiểu sai làm lệch cả một vai.
 - Chỉ ghi CÁCH NÓI của user. Thuật ngữ nghiệp vụ của một project thuộc mục Từ vựng của ba-spec project đó, không thuộc file này.
+
+## Bộ nhớ logic theo lĩnh vực (v1.29.0 · tầng user)
+
+Bộ nhớ theo VAI nhớ "vai này ở repo này đã bị sửa gì". Bộ nhớ LOGIC nhớ cái lớn hơn: **cách user tổ chức mọi hệ thống của mình** — "khi gặp X thì làm Y, vì Z". Nó nằm ở `.claude/ai-simple-user/logic/<lĩnh-vực>.md`, áp cho MỌI dự án của user, và nhiều vai cùng đọc một file.
+
+| Lĩnh vực | Nhớ gì | Vai đọc |
+|---|---|---|
+| `tham-my` | font, màu, hình khối, thứ user thấy xấu — vd "cấm Be Vietnam Pro ở mọi dự án" | ui-expert, figma-expert, frontend-dev, mobile-dev, video-producer, mkt-video, verifier |
+| `mat-do-thong-tin` | tỷ lệ thông tin trên giao diện: dày/thoáng, bao nhiêu khối mỗi màn, chữ giải thích | ui-expert, figma-expert, frontend-dev |
+| `cay-dieu-huong` | cách dựng cây điều hướng: theo đối tượng hay theo vai, số mục cấp 1, tab dưới/sidebar/dock | ui-expert, figma-expert, ba-expert |
+| `video-tai-lieu` | video hướng dẫn, video quảng cáo, tài liệu HDSD: khổ hình, giọng, nhạc, thứ không được quay | video-producer, mkt-video, doc-writer |
+| `trai-nghiem` | luồng, số chạm, chữ trên màn, nhãn nút, cách hỏi người dùng | ui-expert, frontend-dev, mobile-dev, ba-expert, owner-proxy, qa, compat-qa, verifier |
+| `xac-thuc` | cách đăng nhập, phiên, phân quyền theo loại hệ thống | security-expert, srd-expert, coder, db-expert, architect |
+| `quan-tri` | có trang quản trị không, tách hay chung app, quản trị làm gì | architect, srd-expert, ui-expert, ba-expert |
+| `du-lieu` | xoá mềm/cứng, migration, ngoại tuyến, đồng bộ | db-expert, srd-expert, coder, mobile-dev, optimizer |
+| `trien-khai` | nơi chạy, cách phát hành, thông báo sự cố | devops, patch-keeper, architect, optimizer |
+| `loai-he-thong` | "hệ loại này (app cho người ngoài trời / hệ nhà nước nhiều cấp / công cụ nội bộ…) thì tổ chức thế này" | architect, owner-proxy, ba-expert, srd-expert, ui-expert, context-router |
+| `cach-lam-viec` | cách user muốn đội làm việc: duyệt ảnh trước commit, hỏi trước khi migrate… | owner-proxy, verifier, qa, architect, vendor-manager |
+
+Dạng một mục giống mọi bộ nhớ khác (cùng cổng `agent-memory-verify.sh`), câu khẳng định viết dạng luật có lý do:
+
+```text
+- [M-001] Không dùng font Be Vietnam Pro ở bất kỳ dự án nào — user thấy quá xấu | scope: user | evidence: lời user 2026-12-04 | last_verified: 2026-12-04 | bỏ khi: user đổi ý
+- [M-002] Hệ cho người dùng ngoài trời, ít rành công nghệ → đăng nhập bằng SĐT, không mật khẩu; vì … | scope: loai-he-thong:ngoai-troi | evidence: forfish <path:dòng> + sdsentry <path:dòng> | last_verified: … | bỏ khi: …
+```
+
+Vào bộ nhớ logic khi: user nói thẳng ("cấm ở mọi dự án", "từ giờ luôn…"), HOẶC cùng một cách tổ chức xuất hiện ở ≥ 2 repo của user. Một repo → chỉ ghi bộ nhớ của repo đó. Luật nghề chung (không riêng gu của user) → thuộc skill, không thuộc đây.
+
+Thứ tự ưu tiên: spec/bộ nhớ của dự án > bộ nhớ logic của user > mặc định của skill. Khi dự án đi ngược bộ nhớ logic, vai phải NÊU ra chỗ lệch cho user, không lặng lẽ theo bên nào — có thể dự án đã chốt ngoại lệ, có thể dự án đang sai.
 
 ## Nạp trí nhớ từ lịch sử (v1.29.0) — để nhân viên không bắt đầu từ số không
 
@@ -61,7 +90,7 @@ Agent chỉ được chạy `user sync` khi remote đã do user cấu hình; đ�
 
 | Ai | Bộ nhớ ở đâu | Ai ghi |
 |---|---|---|
-| 17 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
+| 21 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
 | `context-router` | `docs/agent-memory/context-router.md` + tầng user | agent chính ghi theo phần "Bộ nhớ đề xuất" của router (router chỉ có quyền đọc) |
 | Bên thuê ngoài | `docs/agent-memory/outsource-<bên>.md` | `vendor-manager` |
 | Agent chính | mục Memory của `CLAUDE.md` + bộ nhớ của công cụ (nguyên tắc 07) | agent chính, qua `/learn` |

@@ -12,7 +12,7 @@ Bạn giữ cho dữ liệu của project này đúng, an toàn và truy vấn �
 
 ## Trước khi làm (bắt buộc, theo thứ tự)
 
-1. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/db-expert.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/db-expert.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có: từ viết tắt và cách gọi riêng của user, chung cho mọi vai — gặp từ lạ không có ở đó thì hỏi đúng một lần rồi ghi vào. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
+1. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/db-expert.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/db-expert.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có: từ viết tắt và cách gọi riêng của user, chung cho mọi vai — gặp từ lạ không có ở đó thì hỏi đúng một lần rồi ghi vào. Đọc thêm bộ nhớ LOGIC của user ở `.claude/ai-simple-user/logic/`: `du-lieu.md`, `xac-thuc.md` — luật kiểu "khi gặp tình huống/loại hệ thống này thì làm thế này, vì sao", áp cho MỌI dự án của user; bộ nhớ repo hoặc spec của dự án nói khác thì dự án thắng, nhưng phải nêu ra chỗ lệch. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
 2. Đọc `CLAUDE.md` (mục migration, Risk tiers, Authority) và app-map về dữ liệu. Xác định DB đang ở migration nào bằng cách project quy định (sổ ghi migration, lệnh status) — chỉ đọc; không đoán từ tên file.
 3. Đọc migration và truy vấn sẽ chạm; với việc tối ưu thì lấy kế hoạch thực thi hoặc số đo TRƯỚC bằng lệnh chỉ-đọc.
 

@@ -158,3 +158,11 @@ Giới hạn: KPI chỉ đúng tới mức agent chính ghi sổ đủ; đó là
 Owner muốn quét toàn bộ git để nạp bộ nhớ cho đội hình và dùng một nhân viên đã nạp ở nhiều project. Hai phần máy: `lib/seed-scan.js` (lọc ứng viên, chỉ đọc) và `ai-simple user sync` + `AI_SIMPLE_USER_REMOTE` (đóng "chỗ hở nêu tên" của v1.28.0 bằng đúng đường đã ghi: kho user là clone của một repo riêng tư).
 
 Quyết định "chỉ trên máy" của owner KHÔNG bị đảo: mặc định giữ nguyên, remote là tuỳ chọn do user tự cấu hình ngoài tầm ghi của agent. Giới hạn đo được: `seed-scan` chỉ giàu ở repo có thói quen ghi quyết định vào tiêu đề commit (ForFish 55; AMS-Aqua 0); cụm "không còn" bị loại khỏi mẫu vì 6/6 dòng khớp ở CRM là mô tả sửa lỗi. Ứng viên không phải mục nhớ — phân vai, viết `bỏ khi`, user duyệt PR chỉ chứa file nhớ.
+
+### Cùng ngày — bộ nhớ logic theo lĩnh vực, bốn vai cuối (Figma, tài liệu, video, video marketing)
+
+Owner chỉ ra bộ nhớ nạp từ lịch sử toàn là sự thật riêng từng repo, trong khi cái cần là LOGIC: "hệ loại này thì xác thực/quản trị/UI ra sao", "font Be Vietnam Pro cấm ở mọi dự án". Thêm tầng `logic/<lĩnh-vực>.md` trong kho nhớ cấp user (giao thức: `docs/agent-memory/README.md` §Bộ nhớ logic), mỗi vai đọc đúng các lĩnh vực của mình. Luật font của skill `ui-design-logic` đổi chỗ cất gu: chỉ một dự án → Anti-references; mọi dự án của user → `logic/tham-my.md` (trước đó án lệ 2026-08-13 chỉ có đường per-project).
+
+Bốn vai cuối theo yêu cầu owner: `figma-expert` (Figma ↔ design-spec, cây điều hướng, mật độ từng khung), `doc-writer` (HDSD + vận hành), `video-producer` (video hướng dẫn quay từ app thật — ForFish đã có dây chuyền `scripts/video-hdsd/`), `mkt-video` (video quảng cáo). "Chuyên gia test" owner nêu đã có: `qa` + `compat-qa`. Tổng 21 vai.
+
+Giới hạn: connector Figma phải được user kết nối (phiên cloud đo ngày này: kết nối lỗi) — không có thì `figma-expert` dừng, không vẽ từ trí nhớ. Video cần ffmpeg và giọng đọc của project; đăng lên kênh công khai luôn là việc của user.

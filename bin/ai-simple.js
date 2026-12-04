@@ -94,7 +94,7 @@ const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.github/workflows/doc-health.yml']);
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
-const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'vendor-manager'];
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'figma-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager'];
 for (const r of [...ROSTER, 'context-router']) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
 const normEol = (s) => s.replace(/\r\n/g, '\n');
 function writeBase(dest, raw) {
@@ -331,7 +331,7 @@ function ensureUserHome({ home = userHomeDir(), link = USER_LINK, log = console.
     log(r.status === 0 ? `  OK    ${home} — kho nhớ cấp user lấy về từ remote của user (đồng bộ: \`ai-simple user sync\`)`
       : `  WARN  không clone được kho nhớ cấp user từ AI_SIMPLE_USER_REMOTE — dùng kho trống trên máy (${(r.stderr || '').trim().split('\n').pop() || 'lỗi git'})`);
   }
-  for (const d of ['agent-memory', 'learning']) fs.mkdirSync(path.join(home, d), { recursive: true });
+  for (const d of ['agent-memory', 'learning', 'logic']) fs.mkdirSync(path.join(home, d), { recursive: true });
   if (!fs.existsSync(path.join(home, '.git'))) {
     const r = spawnSync('git', ['init', '-q', home], { encoding: 'utf8' });
     log(r.status === 0 ? `  OK    ${home} — kho nhớ cấp user, git local không remote (sửa sai bằng git revert)`
@@ -454,6 +454,10 @@ const FILES = [
   { tpl: 'patch-keeper.agent.md.template',    dest: '.claude/agents/patch-keeper.md',         stackable: false },
   { tpl: 'db-expert.agent.md.template',       dest: '.claude/agents/db-expert.md',            stackable: false },
   { tpl: 'mobile-dev.agent.md.template',      dest: '.claude/agents/mobile-dev.md',           stackable: false },
+  { tpl: 'figma-expert.agent.md.template',    dest: '.claude/agents/figma-expert.md',         stackable: false },
+  { tpl: 'doc-writer.agent.md.template',      dest: '.claude/agents/doc-writer.md',           stackable: false },
+  { tpl: 'video-producer.agent.md.template',  dest: '.claude/agents/video-producer.md',       stackable: false },
+  { tpl: 'mkt-video.agent.md.template',       dest: '.claude/agents/mkt-video.md',            stackable: false },
   { tpl: 'dep-audit.workflow.yml.template',   dest: 'docs/_templates/dep-audit.workflow.yml.template', stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },
   { tpl: 'doc-health.workflow.yml.template', dest: '.github/workflows/doc-health.yml',       stackable: false, optionalFlag: 'no-workflow' },
