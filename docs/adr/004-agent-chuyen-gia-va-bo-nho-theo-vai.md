@@ -131,3 +131,5 @@ Owner nêu năm chỗ thiếu. Cách xử từng chỗ và giới hạn thật:
 | thể hiện vòng tối ưu | bảng ba vòng + sơ đồ dây chuyền trong `CLAUDE.md.template` | vòng 2 và 3 vẫn là prompt-level; số đo duy nhất là `--stats` |
 
 Mười ba vai là nhiều so với luật "chỉ thêm vai đã có skill + cổng" ở đầu ADR. Bốn vai mới đều chưa có cổng máy riêng. Điều kiện rút giữ nguyên: sau một quý, vai nào `--stats` cho thấy không được gọi thì gộp lại.
+
+Vai thứ mười bốn, cùng ngày: `optimizer` (dọn code + tối ưu hiệu năng) theo yêu cầu của owner. Luật riêng của vai: đo trước, đo sau bằng cùng một lệnh; test hiện có xanh cả hai đầu; thay đổi không cải thiện số đo thì gỡ. Tách khỏi `coder` vì hai việc ngược mục tiêu — `coder` thêm hành vi theo AC, `optimizer` bị cấm đổi hành vi.
