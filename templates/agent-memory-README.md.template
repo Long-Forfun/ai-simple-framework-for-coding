@@ -1,7 +1,7 @@
 # Bộ nhớ theo vai của agent chuyên gia
 <!-- ai-simple-version: 1.29.0 -->
 
-> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `patch-keeper`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
+> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `patch-keeper`, `db-expert`, `mobile-dev`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
 > File nằm trong git: mọi máy, mọi phiên, mọi công cụ AI đọc cùng một bản; sửa sai bằng `git revert`.
 > Đây là nguồn DUY NHẤT của giao thức — file agent chỉ trỏ về đây, không chép lại.
 
@@ -30,7 +30,7 @@ File `.claude/ai-simple-user/agent-memory/tu-rieng.md` (tầng user, MỌI vai �
 
 | Ai | Bộ nhớ ở đâu | Ai ghi |
 |---|---|---|
-| 15 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
+| 17 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
 | `context-router` | `docs/agent-memory/context-router.md` + tầng user | agent chính ghi theo phần "Bộ nhớ đề xuất" của router (router chỉ có quyền đọc) |
 | Bên thuê ngoài | `docs/agent-memory/outsource-<bên>.md` | `vendor-manager` |
 | Agent chính | mục Memory của `CLAUDE.md` + bộ nhớ của công cụ (nguyên tắc 07) | agent chính, qua `/learn` |
@@ -76,6 +76,39 @@ KHÔNG nhớ ở đây:
 | Trước commit / `doctor` | `sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh` | Máy |
 | Đo xuyên repo | `MEM_DIR=.claude/ai-simple-user/agent-memory MEM_EVENTS=.claude/ai-simple-user/learning/events.jsonl sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh --stats` (chạy ở gốc repo) — số lần user sửa từng vai, gộp MỌI repo trên máy, theo tháng | AI + user |
 | Mỗi quý (`/audit`) | Soát mục SUSPECT; mục lặp ở nhiều project → hồ sơ đề xuất đưa vào skill. Chạy `agent-memory-verify.sh --stats`: số lần user sửa từng vai theo tháng phải giảm; vai nào không giảm sau một quý thì soát lại bộ nhớ và skill của vai đó | AI + user duyệt |
+
+## Điều phối: phiếu giao việc, sổ tiến độ, KPI (v1.29.0 · nguồn ý tưởng AG-orchestrator)
+
+Agent chính là người điều phối. Nó làm ba việc bằng máy, không bằng trí nhớ:
+
+**1. Phiếu giao việc** — mỗi lần gọi một vai, prompt có đủ năm dòng: việc cần làm (kèm mã việc) · đầu vào (đường dẫn file, không chép nội dung) · tiêu chí nghiệm thu kiểm được (AC hoặc lệnh) · điều không được làm · trả kết quả cho trạm nào.
+
+**2. Sổ tiến độ** — `docs/team/runs.jsonl` (trong git), ghi bằng lệnh để dạng dòng không lệch:
+
+```bash
+npx ai-simple team log --task T-012 --agent coder --result giao        # lúc giao
+npx ai-simple team log --task T-012 --agent coder --result dat         # verifier/qa xác nhận đạt
+npx ai-simple team log --task T-012 --agent coder --result chua-dat --note "AC-3 đỏ"
+npx ai-simple team log --task T-012 --agent devops --result chan --note "chờ user cho phép deploy"
+npx ai-simple team done --task T-012                                   # user đã duyệt
+npx ai-simple team status                                              # việc nào đang ở trạm nào
+```
+
+Kết quả `dat` / `chua-dat` của một vai do trạm SAU nó quyết (thường là `qa` hoặc `verifier`), không do chính vai đó tự khai.
+
+**3. Luật ba vòng** — một vai nhận `chua-dat` lần thứ ba cho cùng một việc thì `team status` gắn cờ BÁO USER: agent chính dừng giao lại và đưa user quyết (đổi cách làm, đổi vai, hay sửa spec). Giao lại lần thứ tư với cùng lời dặn là đốt thời gian.
+
+**KPI từng vai** — `npx ai-simple team kpi [--since YYYY-MM-DD]`:
+
+| Cột | Nghĩa | Đọc thế nào |
+|---|---|---|
+| Lượt giao | số lần vai được gọi | 0 cả quý → cân nhắc gộp vai |
+| Đạt lần đầu | số việc mà kết quả đầu tiên của vai là `dat` | thấp → vai làm ẩu hoặc phiếu giao việc thiếu |
+| Chưa đạt | tổng số lần phải làm lại | cao ở một vai → soát bộ nhớ + skill của vai đó |
+| Bị chặn | số lần dừng chờ người | cao → thiếu quyền/quyết định, không phải lỗi của vai |
+| User sửa | số lần user chỉnh bản vai làm (từ `/learn`) | phải GIẢM theo tháng |
+
+Ranh giới của lời bảo đảm: máy ép dạng dòng và tên vai; việc agent chính có ghi sổ đủ hay không vẫn là lời dặn. Sổ thiếu dòng thì KPI thấp hơn thật, không cao hơn.
 
 ## Vòng tối ưu của đội
 

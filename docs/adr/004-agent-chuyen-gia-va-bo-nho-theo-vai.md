@@ -135,3 +135,20 @@ Mười ba vai là nhiều so với luật "chỉ thêm vai đã có skill + c�
 Vai thứ mười bốn, cùng ngày: `optimizer` (dọn code + tối ưu hiệu năng) theo yêu cầu của owner. Luật riêng của vai: đo trước, đo sau bằng cùng một lệnh; test hiện có xanh cả hai đầu; thay đổi không cải thiện số đo thì gỡ. Tách khỏi `coder` vì hai việc ngược mục tiêu — `coder` thêm hành vi theo AC, `optimizer` bị cấm đổi hành vi.
 
 Vai thứ mười lăm, cùng ngày: `patch-keeper` (canh lỗ hổng và bản vá thư viện). Tách khỏi `security-expert` vì nhịp khác nhau: `security-expert` soát theo từng thay đổi, `patch-keeper` chạy theo lịch. Agent không tự thức dậy — "hằng ngày" cần một thứ đánh thức: mẫu workflow `dep-audit` (chỉ báo) hoặc lịch chạy do user đặt. Vai này không tự merge và không push nhánh phát hành.
+
+### Cùng ngày — rà lại agency-agents tại `dca2ec4`, sổ điều phối, hai vai cuối
+
+Owner yêu cầu rà nguồn này lần nữa và đòi người điều phối theo dõi tiến độ + KPI từng vai.
+
+| Điều đo ở nguồn | Kết quả |
+|---|---|
+| Số agent phần kỹ thuật / kiểm thử / bảo mật | 66 / 9 / 12 file — phần lớn theo công nghệ cụ thể (Drupal, WordPress, Solidity, visionOS…) không có ở repo của ta |
+| Người điều phối | `specialized/agents-orchestrator.md`: giữ trạng thái dây chuyền, vòng dev–QA từng việc, tối đa ba lần làm lại rồi báo lên |
+| Bàn giao | `strategy/coordination/handoff-templates.md`: phiếu có ngữ cảnh, sản phẩm cần, tiêu chí nghiệm thu, bằng chứng |
+| KPI từng agent | chỉ là văn tả ("success metrics") trong file agent, không có sổ hay lệnh đo |
+
+Lấy: ý người điều phối có sổ + luật ba vòng + phiếu bàn giao → `lib/team.js` và giao thức ở `docs/agent-memory/README.md`. Ta làm phần nguồn không có: sổ là file trong git ghi bằng lệnh, KPI tính bằng máy từ sổ đó.
+
+Thêm hai vai vì số đo ở repo tiêu thụ, không vì nguồn có: `db-expert` (CRM 1.183 migration + 811 file chạm quyền; AMS-Aqua 144 migration có sổ ghi riêng) và `mobile-dev` (ForFish, SDMap, CRM đều có bản cài điện thoại). Không thêm: code-reviewer (trùng `verifier` + skill review), technical-writer (doc đi cùng commit là việc của mọi vai, có cổng), i18n / data-engineer / pháp lý / marketing (chỉ một repo cần hoặc không phải làm phần mềm → `vendor-manager`).
+
+Giới hạn: KPI chỉ đúng tới mức agent chính ghi sổ đủ; đó là lời dặn, chưa có máy ép. Mười bảy vai — cảnh báo về chi phí chọn vai ở trên càng đúng hơn; `team kpi` có dòng "vai chưa được gọi lần nào" để làm căn cứ gộp.

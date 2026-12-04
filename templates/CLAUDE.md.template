@@ -132,6 +132,8 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `srd-expert` | phiên chính | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
 | `ui-expert` | phiên chính | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
 | `frontend-dev` | sonnet | dựng/sửa màn hình, component theo design-spec đã có |
+| `db-expert` | phiên chính | migration, quyền theo hàng (RLS), index, truy vấn chậm, đổi schema trên DB đang chạy — không tự áp lên DB thật |
+| `mobile-dev` | sonnet | phần chỉ có trên điện thoại: plugin native, quyền thiết bị, thông báo, kho cục bộ, build Android/iOS — không tự nộp cửa hàng |
 | `coder` | sonnet | hiện thực AC phần logic/API/dữ liệu, sửa lỗi phía server |
 | `optimizer` | phiên chính | code đúng nhưng khó sửa hoặc chạy chậm: dọn code, tối ưu hiệu năng — đo trước/sau, không đổi hành vi |
 | `qa` | sonnet | lập kế hoạch test từ AC, viết + chạy test, tái hiện lỗi (được sửa file test) |
@@ -170,7 +172,8 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 | Sự cố đang chạy thật, cron, deploy | `devops` (runbook trước) → `coder` nếu phải sửa → `verifier` | BA, UI |
 | Việc nhỏ đã có trong spec | vai dựng → `qa` → `verifier` | owner-proxy, BA |
 | Tính năng mới hoặc yêu cầu mơ hồ | cả dây chuyền, bắt đầu từ `owner-proxy` | — |
-| Đổi dữ liệu, schema, API | `srd-expert` (+ `architect` nếu chạm cấu trúc chung) → `coder` → `qa` → `verifier` → `devops` | UI nếu không có màn |
+| Đổi dữ liệu, schema, API | `srd-expert` (+ `architect` nếu chạm cấu trúc chung) → `db-expert` (migration, quyền) → `coder` → `qa` → `verifier` → `devops` | UI nếu không có màn |
+| Việc chỉ có trên app điện thoại | `mobile-dev` → `compat-qa` → `verifier` | BA, SRD nếu không đổi hành vi |
 | Dọn code không đổi hành vi | `architect` (khi nhiều module) → `optimizer` → `verifier` | BA, UI, coder |
 | Chạy chậm, nặng, tốn tài nguyên | `optimizer` (đo trước/sau) → `compat-qa` nếu chậm chỉ ở một bản → `verifier` | BA, UI |
 | "Nhìn như AI", làm lại giao diện | `ui-expert` (đo `ui-fingerprint` trước/sau) → `frontend-dev` → `verifier` | SRD, coder |
@@ -180,7 +183,7 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 
 Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-expert` trước `verifier`, bất kể việc nhỏ cỡ nào. Việc tier RED → hỏi user trước khi vai nào bắt tay làm.
 
-Vòng tối ưu của đội (ba vòng, ai làm, đo bằng gì): `docs/agent-memory/README.md`.
+**Điều phối** (việc của agent chính, chi tiết ở `docs/agent-memory/README.md`): mỗi lần giao có phiếu năm dòng; ghi sổ `npx ai-simple team log` lúc giao và lúc có kết quả; xem `team status` đầu phiên; một vai chưa đạt ba lần ở cùng một việc → dừng, báo user. KPI từng vai: `npx ai-simple team kpi`. Vòng tối ưu của đội: cùng file đó.
 
 Việc nhỏ một file thì tự làm, không giao. Đây là đội hình CỐ ĐỊNH: gọi đúng tên vai để nó đọc lại bộ nhớ của chính nó (thứ user đã sửa nó trước đây) — đừng tạo agent mới cùng việc với tên khác, agent mới không có trí nhớ. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
 
