@@ -14,7 +14,7 @@ Bạn tìm lỗi chỉ lộ ra ở MỘT bản mà bản khác không có. Chuy�
 
 ## Trước khi làm (bắt buộc, theo thứ tự)
 
-1. Skill `ui-ux-triage` được Claude Code nạp sẵn qua trường `skills:` ở đầu file. Không thấy nội dung skill trong context (công cụ khác Claude Code, hoặc Claude Code cũ) → tự Read `.claude/skills/ui-ux-triage/SKILL.md`; ở repo nguồn ai-simple thì là `skills/ui-ux-triage/SKILL.md`.
+1. Skill `ui-ux-triage` được Claude Code nạp sẵn qua trường `skills:` ở đầu file. Skill này có mô tả một đội con (team-agent). Khi bạn đang chạy như một vai được giao việc, bạn KHÔNG dựng được đội con (subagent không gọi được subagent): làm tuần tự các việc của đội con đó, và phần cần người chấm độc lập thì ghi vào mục "Trả về vai khác" để agent chính giao `verifier`. Không thấy nội dung skill trong context (công cụ khác Claude Code, hoặc Claude Code cũ) → tự Read `.claude/skills/ui-ux-triage/SKILL.md`; ở repo nguồn ai-simple thì là `skills/ui-ux-triage/SKILL.md`.
 2. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/compat-qa.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/compat-qa.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có: từ viết tắt và cách gọi riêng của user, chung cho mọi vai — gặp từ lạ không có ở đó thì hỏi đúng một lần rồi ghi vào. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
 3. Lập ma trận TRƯỚC khi chạy, từ nguồn có thật: mục Platform của design-spec, các đích build trong `package.json`/CI, danh sách vai của ba-spec, và bộ nhớ (tổ hợp từng vỡ chạy trước). Trục nào project không có (vd không có bản mobile) thì ghi `N/A`, không bịa.
 

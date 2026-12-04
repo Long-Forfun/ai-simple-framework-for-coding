@@ -92,6 +92,10 @@ function stampVersion(content, version = PKG.version) {
 // lịch sử git của package (repo nguồn); vẫn không có → KHÔNG ghi đè, để `<dest>.ai-simple-new` (--force = hành vi cũ).
 const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.github/workflows/doc-health.yml']);
+// v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
+// sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'coder', 'frontend-dev', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'verifier', 'devops', 'vendor-manager'];
+for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
 const normEol = (s) => s.replace(/\r\n/g, '\n');
 function writeBase(dest, raw) {
   const p = path.join(BASE_DIR, dest);
@@ -661,6 +665,11 @@ async function cmdDoctor() {
     }
   }
 
+  // v1.29.0 — đội hình: project đã dùng agent (có docs/agent-memory) mà thiếu vai → WARN, không FAIL.
+  if (fs.existsSync('docs/agent-memory')) {
+    const missing = ROSTER.filter((r) => !fs.existsSync(path.join('.claude', 'agents', `${r}.md`)));
+    add(`đội hình agent (${ROSTER.length - missing.length}/${ROSTER.length} vai)`, missing.length ? 'WARN' : 'PASS', missing.length ? `thiếu: ${missing.join(', ')} — chạy \`ai-simple init\` (file đã có được giữ nguyên)` : '');
+  }
   for (const c of specOnDiskChecks(process.cwd())) add(c.name, c.status, c.note);
 
   let fail = 0;
@@ -695,6 +704,8 @@ function cmdUpdate(args) {
   for (const [dest, keys] of Object.entries(PRESERVE)) managed.push({ dest, tpl: SRC[dest], keys });
   for (const [dest, tpl] of Object.entries(CMD_SRC)) if (fs.existsSync(dest)) managed.push({ dest, tpl, keys: [] });
   if (fs.existsSync('.github/workflows/doc-health.yml') || args.workflow) managed.push({ dest: '.github/workflows/doc-health.yml', tpl: 'doc-health.workflow.yml.template', keys: [] });
+  // v1.29.0 — file agent của đội hình: chỉ vai project ĐÃ cài (vai chưa cài là việc của `init`, doctor nhắc).
+  for (const r of ROSTER) { const dest = `.claude/agents/${r}.md`; if (fs.existsSync(dest)) managed.push({ dest, tpl: `${r}.agent.md.template`, keys: [] }); }
   let held = false;
   for (const m of managed) {
     const r = mergeManaged(m.dest, stampVersion(fs.readFileSync(TPL(m.tpl), 'utf8')), { keys: m.keys, tplRel: `templates/${m.tpl}`, oldVersion, force: !!args.force });

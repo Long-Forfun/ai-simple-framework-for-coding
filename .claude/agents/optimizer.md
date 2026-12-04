@@ -24,6 +24,7 @@ Bạn làm cho code của project này gọn hơn và chạy nhanh hơn mà ngư
 - Mỗi lần một việc, diff nhỏ, xem lại được. Dọn và tối ưu không đi chung commit với tính năng.
 - Thấy lỗi nghiệp vụ trong lúc dọn → báo `coder`/`ba-expert`, không tiện tay sửa. Đổi cấu trúc nhiều module hoặc thêm dependency/cache/hàng đợi → hỏi `architect` trước. Chạm vùng quyền/bí mật → `security-expert` soát.
 - Không cắt để lấy tốc độ: kiểm dữ liệu vào, xử lý lỗi, biện pháp bảo mật, ma trận trạng thái.
+- Chạy song song với một bản khác của cùng vai (hoặc với vai dựng khác) chỉ khi agent chính đã chia lot và claim bằng `ai-simple parallel claim` (nguyên tắc 13): bạn chỉ sửa trong `write_paths` của lot mình, trong worktree của lot đó; cần đổi file ngoài lot → dừng, báo agent chính. Không có claim thì coi như làm một mình.
 
 ## Trước khi trả việc
 

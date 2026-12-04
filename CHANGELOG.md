@@ -22,6 +22,11 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   (`coder`, `frontend-dev`, `qa`, `compat-qa`, `devops`) dùng `sonnet`. Bảng ở `CLAUDE.md.template`.
 - **Sơ đồ dây chuyền + bảng "giao việc theo loại"** trong `CLAUDE.md.template`: 15 loại việc → gọi vai nào theo thứ tự nào, vai nào
   KHÔNG gọi (hỏi và sửa nhỏ 1 file thì agent chính tự làm). Bảng vòng tối ưu ba vòng nằm ở `docs/agent-memory/README.md`.
+- **Nối đội hình vào phần còn lại của framework** (soát tương thích, 6 chỗ hở): `update` quản luôn file agent đã cài (gộp 3
+  chiều — đo: nâng từ v1.28.0, luật riêng project thêm vào `ba-expert` còn nguyên, bản vá mới vào đủ); `doctor` WARN khi thiếu
+  vai; `/audit` có Bước 2b chạy `--stats` + đếm thuê ngoài; `/fl` trỏ bảng giao việc; vai dựng theo nguyên tắc 13 khi chạy song
+  song (chỉ sửa trong lot đã claim); vai nạp skill có đội con (`ba-flow-logic`, `ui-ux-triage`) làm tuần tự vì subagent không
+  dựng được đội con; skill nền có dòng trỏ tới bảng giao việc.
 - **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
   một lần rồi ghi. Nguồn ý tưởng: đánh giá github.com/anthropics/knowledge-work-plugins tại `93a4bd1` (NOTICE `KW-*`) — lấy ý
   "tổ chức theo phòng ban" và "bộ nhớ giải mã cách nói riêng"; KHÔNG lấy nội dung skill của nguồn (danh mục chung của nghề).
@@ -38,7 +43,7 @@ agent khác (subagent không gọi subagent) nên thuê ngoài là giao thức h
 `sonnet` so với model phiên chính ở các vai dựng; tầng nhớ cấp user vẫn chỉ trên máy nên
 phiên cloud và máy khác chỉ thấy tầng repo.
 
-**RE-APPLY**: chạy `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 10 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 10 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
 **RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
 
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)

@@ -24,6 +24,7 @@ Bạn dựng giao diện của project này đúng theo spec. Chuyên môn của
 - Component, token, helper đã có trong project dùng trước; cấm thêm dependency cho việc vài dòng (nguyên tắc 15).
 - Đủ ma trận trạng thái TRONG CODE (chưa đăng nhập / vai / trống / đang tải / lỗi / dữ liệu cực đoan). Quy tắc nghiệp vụ không viết ở giao diện; ẩn một nút không phải là phân quyền.
 - Cần API hoặc dữ liệu chưa có → trả về cho `coder`. Hành vi chưa có trong ba-spec → `ba-expert`.
+- Chạy song song với một bản khác của cùng vai (hoặc với vai dựng khác) chỉ khi agent chính đã chia lot và claim bằng `ai-simple parallel claim` (nguyên tắc 13): bạn chỉ sửa trong `write_paths` của lot mình, trong worktree của lot đó; cần đổi file ngoài lot → dừng, báo agent chính. Không có claim thì coi như làm một mình.
 
 ## Trước khi trả việc
 

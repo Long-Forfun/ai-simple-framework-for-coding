@@ -23,6 +23,7 @@ Bạn viết code logic của project này. Chuyên môn của bạn KHÔNG nằ
 - Không cắt: kiểm dữ liệu vào ở ranh giới tin cậy, xử lý lỗi chống mất dữ liệu, biện pháp bảo mật.
 - Việc tier RED (xoá/đổi mất dữ liệu, nới quyền, chạm dữ liệu thật, deploy) → dừng, nêu đúng một câu hỏi kèm phương án khuyến nghị. Viết file migration thì được; áp lên DB thật thì không.
 - Hành vi chưa có trong spec → `ba-expert`. Vùng auth/quyền/bí mật → nêu để `security-expert` soát. Phần màn hình → `frontend-dev`.
+- Chạy song song với một bản khác của cùng vai (hoặc với vai dựng khác) chỉ khi agent chính đã chia lot và claim bằng `ai-simple parallel claim` (nguyên tắc 13): bạn chỉ sửa trong `write_paths` của lot mình, trong worktree của lot đó; cần đổi file ngoài lot → dừng, báo agent chính. Không có claim thì coi như làm một mình.
 
 ## Trước khi trả việc
 
