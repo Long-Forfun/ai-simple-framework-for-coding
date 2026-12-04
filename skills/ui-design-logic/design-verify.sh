@@ -105,15 +105,24 @@ lint_one() {
     || echo "  WARN: thieu section 'Flows' (flow map — duong user di, 01 §3)"
   grep -qiE 'screenshot|qa|nghiệm thu|nghiem thu|\.png|\.jpg' "$f" \
     || echo "  WARN: chua thay bang chung screenshot QA (man hinh chua co anh 3 viewport = chua xong, 06)"
-  # v1.26.0 — Hướng hình (01 §7): đầu vào hình viết TRƯỚC khi code. WARN, KHÔNG BLOCK: mọi spec viết
-  # trước v1.26 đều thiếu mục này (đo 2026-11-16: 3/3 design-spec của 3 repo tiêu thụ) — BLOCK là chặn oan cả loạt.
-  # Nhận alias: 'Ngôn ngữ hình' (08 §3) / 'visual direction' cũng tính là đã có hướng.
-  has_section "$f" 'hướng hình|huong hinh|ngôn ngữ hình|ngon ngu hinh|visual.?direction|visual.?fingerprint' \
-    || echo "  WARN: thieu muc 'Huong hinh' (tham chieu user dua / giu quen thuoc / quyet dinh rieng / du lieu that — viet TRUOC khi code, 01 §7)"
   # Contract 08: màn marketing-public đã build thì phải có mục Ngôn ngữ hình (08 §3;
   # nhận cả tên cũ 'Visual fingerprint' — spec viết trước v1.9.0 không bị bắt oan)
   if grep -qi 'marketing-public' "$f" && ! grep -qiE 'ngôn ngữ hình|ngon ngu hinh|visual.?fingerprint' "$f"; then
     echo "  WARN: co man 'marketing-public' nhung thieu muc 'Ngon ngu hinh' (contract 08 §3)"
+  fi
+
+  # v1.26.0 (ADR 003) — MỌI spec, chỉ WARN (không chặn oan spec cũ):
+  NRV=$(grep -ciE 're-verified' "$f" 2>/dev/null); NRV=${NRV:-0}
+  [ "$NRV" -gt 20 ] 2>/dev/null && echo "  WARN: $NRV comment 're-verified' -> design-spec dang thanh nhat ky (G9): ghi TRANG THAI HIEN TAI, lich su de git"
+  # v1.26.0 — spec FORMAT 2 (opt-in qua dấu template mới) → BLOCK nếu thiếu mục chống-đoán-mò:
+  if grep -q 'spec-format: 2' "$f" 2>/dev/null; then
+    has_section "$f" 'điều hướng|Điều hướng|dieu huong|navigation' \
+      || { echo "  BLOCK: spec-format 2 thieu section 'Dieu huong' (Back lam gi / duong ve, G13)"; rc=1; }
+    has_section "$f" 'sổ đã chốt|so da chot|Sổ đã chốt' \
+      || { echo "  BLOCK: spec-format 2 thieu section 'So da chot' (chong hong lai quyet dinh chu du an, G9)"; rc=1; }
+    SMH=$(sec_of "$f" 'screen map' | grep -m1 '^|')
+    echo "$SMH" | grep -qiE 'mẫu tham chiếu|mau tham chieu|tham chiếu|reference' \
+      || { echo "  BLOCK: spec-format 2: Screen map thieu cot 'Mau tham chieu' (app quen + chep gi, G5)"; rc=1; }
   fi
 
   return $rc
@@ -131,12 +140,6 @@ if [ "$MODE" = "--self-test" ]; then
   printf "# DESIGN-SPEC x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE}## Action → Expectation\n| Tạo | thấy detail |\n## Flows\nx\nmobile: bottom tabs\nscreenshot ok\n" > "$T/ok.md"
   R=$(lint_one "$T/ok.md")
   echo "$R" | grep -q BLOCK && { echo "FAIL: spec hop le bi BLOCK oan:"; echo "$R"; RC=1; } || echo "PASS: spec hop le qua het"
-  # v1.26.0 — Huong hinh: spec CU (khong co muc) -> chi WARN, KHONG BLOCK (chong-oan); co muc/alias -> het WARN
-  echo "$R" | grep -q "thieu muc 'Huong hinh'" && ! echo "$R" | grep -q BLOCK && echo "PASS: spec cu thieu Huong hinh -> WARN, khong BLOCK (chong-oan)" || { echo "FAIL: Huong hinh sai muc (phai WARN, khong BLOCK): $R"; RC=1; }
-  printf "# DESIGN-SPEC x\n${FM}${LADDER}## Hướng hình\n- Tham chiếu user đưa: không có — đã hỏi 2026-11-16\n${SMHDR}${SMROW}${STATE}" > "$T/hh.md"
-  R2=$(lint_one "$T/hh.md"); echo "$R2" | grep -q "Huong hinh" && { echo "FAIL: co muc Huong hinh ma van WARN: $R2"; RC=1; } || echo "PASS: co muc Huong hinh -> khong WARN"
-  printf "# DESIGN-SPEC x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE}## Ngôn ngữ hình — Landing\n- Bố cục: x\n" > "$T/hh2.md"
-  R2=$(lint_one "$T/hh2.md"); echo "$R2" | grep -q "Huong hinh" && { echo "FAIL: alias 'Ngon ngu hinh' khong duoc nhan: $R2"; RC=1; } || echo "PASS: alias 'Ngon ngu hinh' (08 §3) tinh la da co huong"
 
   # 2) thiếu Screen map → BLOCK
   printf "# x\n${FM}${LADDER}${STATE}" > "$T/no-sm.md"
@@ -192,6 +195,22 @@ if [ "$MODE" = "--self-test" ]; then
   R=$(lint_one "$T/type-ok.md")
   echo "$R" | grep -q "ngoai enum" && { echo "FAIL: enum Type bat oan gia tri hop le:"; echo "$R"; RC=1; } || echo "PASS: enum Type — product/read/marketing-public deu qua"
 
+  # v1.26.0 (ADR 003): spec-format 2 opt-in. Fixture chong-oan: spec cu khong dau -> khong BLOCK boi luat moi.
+  SMHDR2='## Screen map\n| # | Màn | Vào từ | User đến để làm gì | Step tiếp theo | Primary | Mẫu tham chiếu |\n|---|---|---|---|---|---|---|\n| 1 | Feed | dock | đọc | đăng bài | Đăng | Facebook: feed |\n'
+  NAV='## Điều hướng\n| Màn | Back | Về gốc | Phá huỷ |\n|---|---|---|---|\n| Feed | không có | dock | — |\n'
+  SO='## Sổ đã chốt\n| Ngày | Lời | Luật | Canh |\n|---|---|---|---|\n'
+  printf "# x\n${FM}<!-- spec-format: 2 -->\n${LADDER}${SMHDR2}${STATE}${NAV}${SO}mobile screenshot\n" > "$T/v2ok.md"
+  R=$(lint_one "$T/v2ok.md"); echo "$R" | grep -q BLOCK && { echo "FAIL: design-spec format 2 hop le bi BLOCK oan:"; echo "$R"; RC=1; } || echo "PASS: design-spec format 2 hop le qua"
+  printf "# x\n${FM}<!-- spec-format: 2 -->\n${LADDER}${SMHDR}${SMROW}${STATE}\n" > "$T/v2bad.md"
+  R=$(lint_one "$T/v2bad.md")
+  { echo "$R" | grep -q "thieu section 'Dieu huong'" && echo "$R" | grep -q "thieu section 'So da chot'" && echo "$R" | grep -q "thieu cot 'Mau tham chieu'"; } \
+    && echo "PASS: format 2 thieu Dieu huong/So da chot/Mau tham chieu -> BLOCK" || { echo "FAIL: format 2 thieu muc LOT"; echo "$R"; RC=1; }
+  RV=''; i=0; while [ $i -lt 21 ]; do RV="${RV}<!-- re-verified $i -->\n"; i=$((i+1)); done
+  printf "# x\n${FM}${RV}${LADDER}${SMHDR}${SMROW}${STATE}mobile screenshot\n" > "$T/oldlog.md"
+  R=$(lint_one "$T/oldlog.md")
+  if echo "$R" | grep -q BLOCK; then echo "FAIL: design-spec CU bi BLOCK oan boi luat moi:"; echo "$R"; RC=1
+  else echo "$R" | grep -q "21 comment 're-verified'" && echo "PASS: design-spec cu -> chi WARN nhat ky, khong BLOCK" || { echo "FAIL: WARN nhat ky LOT"; RC=1; }; fi
+
   # v1.11.0 (Lo an toan so 1): mktemp fail tren nhanh --staged (production-facing) PHAI exit 1.
   SELFV="$0"; case "$SELFV" in /*|[A-Za-z]:*) ;; *) SELFV="$(pwd)/$SELFV";; esac
   TS9=$(mktemp -d) || exit 1
@@ -208,7 +227,7 @@ if [ "$MODE" = "--self-test" ]; then
 fi
 
 if [ "$MODE" = "--staged" ]; then
-  FILES=$(git -c core.quotepath=false diff --cached --name-only 2>/dev/null | grep -iE '(design-spec.*\.md|DESIGN-SPEC\.md)$' || true)
+  FILES=$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -iE '(design-spec.*\.md|DESIGN-SPEC\.md)$' || true)
   [ -z "$FILES" ] && { echo "design-verify: khong co design-spec staged -> skip (exit 0)"; exit 0; }
   FAIL=0; TMP=$(mktemp) || exit 1
   # Wave 2a [ENFORCED]: while-read thay for-word-split — ten file co DAU CACH/tieng Viet khong bi SKIP

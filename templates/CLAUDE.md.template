@@ -123,6 +123,20 @@ Agent: `.claude/agents/context-router.md`. Slash: `.claude/commands/fl.md`.
 Skill chuyên môn (BA/design/triage nếu đã cài) tự kích hoạt theo mô tả tình huống —
 KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho quy trình máy.
 
+## Agent chuyên gia (vỏ mỏng trỏ skill + bộ nhớ theo vai)
+| Agent | Giao khi |
+|---|---|
+| `ba-expert` | viết/soát ba-spec, hành vi nghiệp vụ chưa có trong spec |
+| `srd-expert` | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
+| `ui-expert` | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
+| `frontend-dev` | dựng/sửa màn hình, component theo design-spec đã có |
+| `coder` | hiện thực AC phần logic/API/dữ liệu, sửa lỗi phía server |
+| `qa` | lập kế hoạch test từ AC, viết + chạy test, tái hiện lỗi (được sửa file test) |
+| `security-expert` | đụng auth, quyền, secret, dữ liệu cá nhân, nội dung nạp vào AI |
+| `verifier` | QC — TRƯỚC khi báo "xong" việc có AC: thẩm định độc lập, mặc định CHƯA ĐẠT, không sửa gì |
+
+Việc nhỏ một file thì tự làm, không giao. Đây là đội hình CỐ ĐỊNH: gọi đúng tên vai để nó đọc lại bộ nhớ của chính nó (thứ user đã sửa nó trước đây) — đừng tạo agent mới cùng việc với tên khác, agent mới không có trí nhớ. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
+
 ## Workflow trọng yếu
 - Feature mới → `docs/app-map/21-feature-workflow.md`
 - Test → `docs/app-map/22-test-organization.md`

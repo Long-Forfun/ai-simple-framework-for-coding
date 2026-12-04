@@ -4,98 +4,98 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
-## v1.28.0 — 2026-11-16 (`ui-fingerprint` — "vẻ AI" của giao diện có con số)
+## v1.29.0 — 2026-12-04 (đội hình agent cố định 8 vai có bộ nhớ + đo "vẻ AI" + doctor soi spec trên đĩa)
 
-Nguồn: lời than số một là "UI ra AI style", nhưng hệ chưa có phép đo nào cho nó — hook 1d chỉ soi dòng thêm của từng
-commit, checklist 06 §2 chấm bằng mắt từng màn.
+Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),
+gọi lại đúng vai để nó mang theo thứ đã bị sửa, không tạo agent mới mất trí nhớ. Kèm phần còn dùng được của PR #1 sau khi
+gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh chính đã viết lại hai skill đó ở v1.26.0 từ án lệ 8 repo).
 
-- **`ai-simple ui-fingerprint [thư-mục] [--json]`** (`lib/ui-fingerprint.js`, zero-dep, BÁO CÁO — luôn exit 0): đếm số họ
-  màu đang dùng so với luật 04 §1 (1 neutral + 1 accent + 4 semantic) và mật độ trên 1000 dòng của 9 mẫu hay gặp ở UI do
-  máy sinh (gradient nền, gradient chữ, họ tím, bo góc lớn, bóng nặng, kính mờ, phóng khi rê, emoji, màu rời).
-  7 fixture, gồm 2 ca chống-oan: repo không có UI → bỏ qua; UI dùng token thuần → mọi số bằng 0.
-- **ui-design-logic**: luật [DEF] "vẻ ngoài phải đo được" + 06 §3 case B ghi số trước/sau; +1 eval.
+- **4 vai mới**, cùng khuôn vỏ mỏng + bộ nhớ hai tầng của v1.27–1.28: `srd-expert` (đặc tả/thiết kế kỹ thuật), `frontend-dev`,
+  `coder`, `qa`. Cùng `ba-expert`, `ui-expert`, `security-expert`, `verifier` (QC) thành đội hình 8 vai. `init` cài; bảng giao
+  việc trong `CLAUDE.md.template`; `/learn` nhận 8 tên vai. Chi tiết + giá phải trả: ADR 004 §Bổ sung 2026-12-04.
+- **`ai-simple ui-fingerprint`** (`lib/ui-fingerprint.js`, báo cáo — luôn exit 0): số họ màu so với luật 04 §1 và mật độ 9 mẫu
+  hay gặp ở UI do máy sinh trên 1000 dòng. 06 §3 case B ghi số trước/sau; +1 eval. Đo 2026-11-16: ForFish/SDMap 0 họ màu
+  (token thuần); AMS-Aqua 10 họ có sắc; CRM 16 họ có sắc + 3 neutral, họ tím 424 chỗ (luật: 5 và 1).
+- **`doctor` soi spec ĐANG NẰM TRÊN ĐĨA** bằng verifier của package: chỉ PASS/WARN. Cổng commit chỉ soi file staged — đo
+  2026-11-16 ForFish có 3/10 ba-spec 0 AC trên nhánh chính.
+- **`engineering-standards.md.template`, `tech-design.md.template`**: hai doc tuỳ chọn, không gate, cài vào `docs/_templates/`.
+- **`triage-verify.sh` chạy được dưới dash** (CI Ubuntu từng đỏ vì here-string `<<<`).
 
-Đo 2026-11-16 trên 4 repo tiêu thụ:
+Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 8 vai; tầng nhớ cấp user vẫn chỉ trên máy nên
+phiên cloud và máy khác chỉ thấy tầng repo.
 
-| Repo | Họ màu có sắc (luật: 5) | Họ neutral (luật: 1) | Họ tím /1000 dòng | Gradient nền | Bo góc lớn | Emoji |
-|---|---|---|---|---|---|---|
-| ForFish | 0 (token thuần) | 0 | 0 | 0,15 | 2,81 | 0,20 |
-| SDMap | 0 (token thuần) | 0 | 0 | 0,02 | 1,36 | 0,46 |
-| AMS-Aqua | 10 | 1 | 0,06 | 0,67 | 0,80 | 0,75 |
-| CRM SDVICO | 16 | 3 | 1,72 (424 chỗ) | 0,04 | 0,02 | 0,35 |
+**RE-APPLY**: chạy `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 4 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
 
-Giới hạn: grep heuristic — không đo bố cục, thứ bậc thị giác hay nội dung; màu đặt qua token CSS không được đếm; mẫu nằm
-trong design-system đã chốt không phải lỗi. Dùng để so trước/sau trên CÙNG một repo, không để xếp hạng repo.
+## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)
 
-- **RE-APPLY**: chạy `npx ai-simple ui-fingerprint` ở project có UI, ghi số hiện tại vào design-spec làm mốc
+Nguồn: owner hỏi "cùng một con thiết kế có học và tích luỹ qua các repo không" — v1.27.0 mới nhớ theo từng repo; gu của user sửa ở repo A không sang được repo B. Owner chốt nơi lưu: chỉ trên máy, không remote. Chi tiết: ADR 004 §Vòng 3.
 
-## v1.27.0 — 2026-11-16 (doctor soi spec trên đĩa + chuẩn kỹ thuật chung + thiết kế kỹ thuật cho phần không UI)
+Thay đổi:
+- **Tầng nhớ cấp user**: `~/.ai-simple-user/agent-memory/<vai>.md` (đổi chỗ bằng `AI_SIMPLE_USER_HOME`), có git local để hoàn tác. `init`/`update` tạo kho + liên kết `.claude/ai-simple-user` (gitignore, per-machine như junction skill).
+- **4 agent đọc hai tầng**: gu của user + chuyện của repo; mâu thuẫn thì tầng repo thắng (NT12 thứ tự ưu tiên).
+- **Giao thức** `docs/agent-memory/README.md` §Hai tầng nhớ: khi nào lên tầng user (nói thẳng "từ giờ luôn…" hoặc cùng lần sửa ở ≥ 2 repo; quyết định của khách hàng/brand thì cấm), commit git local sau khi sửa.
+- **`/learn`**: event thêm `repo`; event có `agent` được chép thêm vào sổ gộp `~/.ai-simple-user/learning/events.jsonl` → `--stats` đo số lần user sửa từng vai, gộp mọi repo.
+- **`doctor`**: kiểm tầng user bằng cùng cổng `agent-memory-verify.sh` (có so lịch sử git local); project có `docs/agent-memory` mà thiếu liên kết → WARN.
+- Fixture `user-memory-fixture` trong `npm test` (temp, không đụng ~ thật); `stranger-path` trỏ kho user vào temp.
 
-Nguồn: plan cuối sau v1.26.0, qua 1 vòng review độc lập (subagent context sạch — trả REVISE, 9 điểm sửa đều đã nhận).
+**RE-APPLY**: chạy `ai-simple init` (hoặc `ai-simple update`) ở từng project để tạo liên kết `.claude/ai-simple-user` + nhận 4 agent bản đọc hai tầng; máy khác (PC) chạy lại để có kho riêng của máy đó.
 
-- **`doctor` soi spec ĐANG NẰM TRÊN ĐĨA** (`specOnDiskChecks`): chạy `ba-verify.sh` + `design-verify.sh` của package ở chế độ
-  toàn-repo. Chỉ PASS/WARN, không bao giờ FAIL. Vì sao: cổng commit chỉ soi file staged — đo trên ForFish có 3/10 ba-spec
-  nằm trên nhánh chính với 0 AC. Chạy bản của PACKAGE chứ không qua junction (3/4 repo tiêu thụ không có junction
-  ba-flow-logic). Đo trên 4 repo thật: ForFish WARN 3 file, SDMap/AMS-Aqua/CRM PASS, không thêm dòng FAIL nào.
-- **`engineering-standards.md.template`** (tuỳ chọn, không gate) — chuẩn chung của đội/công ty: từ vựng (trỏ Thuật ngữ của
-  ba-spec), đặt tên, mẫu phản hồi API + mã lỗi, phân lớp + pattern (trỏ ADR), vùng nhạy cảm (trỏ `SEC_SENSITIVE_PATHS` —
-  hook chỉ CẢNH BÁO, không chặn), định nghĩa xong theo vai. `init` cài vào `docs/_templates/`.
-- **`tech-design.md.template`** (tuỳ chọn, không gate) — pha sau ba-spec cho phần không giao diện. KHÔNG phải skill thứ
-  sáu, số bản sắc giữ nguyên. ba-flow-logic §2 + ref 05 chỉ đường; +1 eval.
-- **`triage-verify.sh` chạy được dưới dash** — CI Ubuntu đỏ từ trước v1.26.0 vì here-string `<<<`.
+## v1.27.0 — 2026-11-25 (agent chuyên gia vỏ mỏng + bộ nhớ theo vai trong git)
 
-A/B của v1.26.0 (cùng 2 yêu cầu thật — VAT cố định ở CRM, dùng thử premium ở ForFish; skill v1.25 so với v1.26, mỗi nhánh 1 lần):
+Nguồn: đánh giá github.com/msitarzewski/agency-agents tại `8ae6164`. Không cài; nội hoá ba ý, viết lại. Chi tiết + phản biện: `docs/adr/004-agent-chuyen-gia-va-bo-nho-theo-vai.md`.
 
-| Chỉ số (tổng 2 spec) | Skill cũ | Skill mới |
-|---|---|---|
-| Rule có AC dẫn ID | 0/27 | 28/31 |
-| Handoff có AC dẫn ID | 0/8 | 7/7 |
-| Rule có ghi nguồn | 0/27 | 31/31 |
-| Spec có Thuật ngữ + vòng đời + ràng buộc | 0/2 | 2/2 |
-| Dòng Phản biện, số điểm tự bắt được | 0 | 9 điểm (sửa 6) |
-| Số AC | 57 | 50 |
-| BLOCK của ba-verify | 0 | 0 |
+Thay đổi:
+- **4 agent chuyên gia** cài bởi `init`: `ba-expert`, `ui-expert`, `security-expert`, `verifier`. Mỗi agent là vỏ mỏng (vai, ranh giới, dạng trả về) trỏ tới skill; không chép luật của skill.
+- **`verifier`**: thẩm định độc lập trước khi báo xong, mặc định CHƯA ĐẠT, chỉ nhận bằng chứng tự chạy.
+- **Bộ nhớ theo vai**: `docs/agent-memory/<vai>.md` trong git. Mỗi mục một dòng: mã `M-NNN` + `evidence` + `last_verified` + `bỏ khi`; trần 40 mục. Giao thức: `docs/agent-memory/README.md`.
+- **Cổng máy** `skills/ai-simple-product-dev/agent-memory-verify.sh` (+ `--self-test`, 2 fixture chống chặn oan): chạy trong `npm test` và `doctor`. Chưa nối pre-commit (nợ ghi ở ADR 004).
+- `/learn` bước 4 và nguyên tắc 12 vòng B: thêm đích promote "bộ nhớ theo vai".
+- `CLAUDE.md.template`: bảng giao việc cho 4 agent.
+- **Phản biện vòng 2** (ADR 004 §Phản biện vòng 2):
+  - Agent dùng frontmatter `skills:` để Claude Code tự nạp skill (đo trên binary 2.1.331), có đường dự phòng Read.
+  - `agent-memory-verify.sh` v2: FAIL khi tái dùng mã đã xoá; WARN khi viết lại cả file (mất > nửa số mục so với HEAD) hoặc cùng khẳng định nằm ở hai vai; thêm `--stats` đếm số lần user sửa từng vai theo tháng.
+  - Event `/learn` thêm trường `agent`. Giao thức bộ nhớ thêm luật "sửa từng dòng".
 
-Giới hạn, nói thẳng: n=1 mỗi nhánh; các chỉ số đo việc TUÂN luật mới, chưa đo spec đúng nghiệp vụ hơn; cả hai tính năng
-đã có code trong repo nên nhánh mới (đọc hiện trạng) có lợi thế; subagent không tạo được context sạch thật nên Critic
-chạy dạng tự đọc lại ở lượt riêng — và spec tự ghi rõ điều đó.
+**RE-APPLY**: project đã init trước v1.27.0 chạy `ai-simple init` (file đã có được giữ nguyên) để nhận 4 agent + `docs/agent-memory/README.md`; chép bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md nếu muốn main agent tự giao việc.
 
-- **RE-APPLY**: chạy `ai-simple doctor` ở project, xử các ba-spec/design-spec bị WARN "trên đĩa" (bổ sung AC hoặc đổi tên file nếu không phải spec)
+## v1.26.0 — 2026-11-09 (BA + UI/UX v2 — viết lại từ án lệ 8 repo, hết "đủ mục mà vẫn sai")
 
-## v1.26.0 — 2026-11-16 (BA + design: người viết không tự chấm, luật có nguồn, hướng hình trước khi code)
+Nguồn: rà ~6.000 commit của ForFish, SDMap, IUU-REPORT, mkn-3, AMS---Aqua, AI-Assistant, SHT-CRM, forlife-web.
+Đọc khoảng 80 commit sửa BA/UI và toàn bộ ba-spec/design-spec. Án lệ đầy đủ: `docs/adr/003-an-le-ba-ui-tu-lich-su-commit.md`.
 
-Nguồn: rà soát theo lời than "AI làm BA và Design quá kém, UI ra AI style" + 1 vòng phản biện độc lập (subagent context
-sạch tấn công 5 đề xuất, bỏ 6 ý con) + đo trên 4 repo tiêu thụ thật (ForFish, SDMap, AMS-Aqua, CRM SDVICO — 15 ba-spec,
-3 design-spec, đo 2026-11-16).
+Phát hiện:
+- Lỗi thật **không** đến từ việc thiếu mục. Nó đến từ chỗ AI **lấp chỗ trống bằng đoán mò** rồi viết thành luật:
+  - persona "40–60 tuổi" đẻ ra luật chữ to sống 4 tháng;
+  - bịa vai tự chọn, đổi tự do;
+  - tự chốt luật chặn/xoá;
+  - null bị tính là 0, đếm trùng, nhầm lượt với tàu;
+  - thêm lọc và số đếm không ai đòi;
+  - chế tương tác thay vì chép mẫu quen;
+  - lộ uuid/enum.
+- Spec thì thành nhật ký sửa lỗi: 122–214 comment `re-verified`, file 3.782 dòng, AC trùng ID.
 
-Số đo TRƯỚC khi sửa (cổng v1.25.0 không nhìn thấy các số này):
-- 12/129 Rule và 1/37 handoff truy được tới một AC bằng ID; 0/15 ba-spec có mục Thuật ngữ; 0/129 Rule ghi nguồn.
-- 3/10 ba-spec của ForFish nằm trên nhánh chính với 0 AC (cổng chỉ chạy trên file staged).
-- 3/3 design-spec không có đầu vào hình nào viết trước khi code.
+Thay đổi:
+- **`ba-flow-logic` v2**: viết lại SKILL.
+  - 7 lỗi gốc G1–G7: nguồn sự thật, vai theo tiền–trách nhiệm–bảo lãnh, truy nguồn, Từ điển đại lượng 6 ô,
+    mặc định nhẹ cho chỗ mơ hồ, Từ vựng chuẩn, spec ngắn có §0 ≤7 dòng.
+  - Pipeline mới bắt đầu bằng **Gom sự thật**.
+  - Team-agent: bỏ cách Optimizer tự chấm, thêm **Red-Team BA** hỏi "ai đòi? lấy từ đâu?".
+  - `references/06` mới. Template ba-spec **format 2**.
+- **`ui-design-logic`**: thêm §0b, 8 lỗi gốc của UI (G1/G3/G4/G5/G10/G11/G12/G13) và Sổ đã chốt.
+  - Pipeline bước 0 đổi thành Sự thật (đọc sổ, đọc màn có sẵn để tái dùng).
+  - QA soi theo §0b.
+  - Template design-spec format 2: cột Mẫu tham chiếu, Điều hướng, Không làm, Sổ đã chốt.
+- **`ui-ux-triage` §3b**: đọc Sổ đã chốt trước khi fix. Fix theo lời chủ dự án thì ghi sổ kèm thứ canh. Bảng phân loại theo G.
+- **Gate** (YELLOW — không chặn oan spec cũ, đã đo trên 7 repo: số BLOCK trước và sau **bằng nhau** ở mọi repo):
+  - `ba-verify` / `design-verify` WARN khi spec có >20 comment `re-verified`. `ba-verify` WARN thêm khi heading Flow trùng ID.
+  - Spec mang dấu `spec-format: 2` (chỉ template mới có) bị BLOCK nếu thiếu mục mới.
+  - `ba-verify` BLOCK nếu §0 dài quá 7 dòng.
+  - Fixture chống oan: spec cũ không có dấu thì không bị luật mới BLOCK.
+- **Eval**: thêm 8 case từ ca thật (ba-flow 8→12, ui-design 5→9). Kết quả A/B đã ghi chỉ phủ 34 case cũ; 8 case mới chưa có vòng đo.
 
-- **`ba-verify.sh` vá parser `Maps to flow:`** — template và ref 03 viết `Maps to flow: NV1`, parser chỉ bắt `Maps to:` nên
-  spec viết ĐÚNG template lọt hẳn check Flow-ID. Đo sau vá trên 15 ba-spec thật: 0 BLOCK mới (không chặn oan).
-- **`ba-verify.sh --coverage`** (mới, BÁO CÁO — luôn exit 0, không nằm trong đường commit): NV/Rule/Handoff có AC dẫn ID,
-  ước lượng AC nhánh lỗi, Rule có `[nguồn:]`, mục còn thiếu, danh sách ID chưa AC nào dẫn. Cố ý không rải WARN ở commit:
-  cả 4 phép đo là heuristic trên văn tự do (spec không dùng quy ước ID ra `n/a`).
-- **ba-flow-logic**: B0 đọc hiện trạng trước khi hỏi · Rule mang `[nguồn: user|tài liệu|code|suy đoán]`, giả định chạm
-  Rule/AC phải vào lượt hỏi gộp · Rule dễ vỡ + handoff phải có AC nhắc đúng ID · Cross-User-Integrity kiêm Spec-Critic
-  CONTEXT SẠCH (chỉ nhận yêu cầu gốc + spec), để lại dòng `Phản biện:` trong History.
-- **ba-spec template**: thêm §2b Thuật ngữ, §5b Đối tượng & vòng đời trạng thái, §9b Ràng buộc & phi chức năng (đều cho
-  phép `N/A`); số mục cũ giữ nguyên — spec đang có không phải sửa.
-- **ui-design-logic**: mục `## Hướng hình` viết TRƯỚC khi code (tham chiếu do USER đưa — AI cấm tự kể tên sản phẩm nổi
-  tiếng; giữ quen thuộc; ≤ 3 quyết định riêng có lý do audience; dữ liệu thật). Màn `product` không bị ép khác biệt.
-  Vòng QA cuối do Critic context sạch chấm (chỉ screenshot + spec), trả danh sách điểm lệch, không chấm điểm.
-- **`design-verify.sh`**: WARN thiếu Hướng hình (nhận alias `Ngôn ngữ hình`); KHÔNG BLOCK — spec cũ không bị chặn.
-- **`design-spec.md.template`** đồng bộ với mẫu đầy đủ ở ref 01 §7 (bản cũ thiếu Type/Action→Expectation/Flows nên
-  chính template tự ăn 2 WARN của design-verify; bản mới 0 WARN).
-- Evals: +2 case BA (nguồn luật + truy vết, Spec-Critic), +1 case design (Hướng hình trước code).
-- Bị phản biện loại, KHÔNG làm: trần số giả định, ma trận quyền + thứ tự cắt trong ba-spec (trùng app-map 05 / §3 / §7),
-  bắt nêu lý do cho font mặc định, roster Art-director/Builder, luật "giải thích được mới merge" (không đo được).
-- Chưa đo được, nói thẳng: hiệu quả của Hướng hình và Critic lên vẻ ngoài UI — cần một task thật có tham chiếu user đưa.
-
-- **RE-APPLY**: chạy `sh .claude/skills/ba-flow-logic/ba-verify.sh --coverage` ở project, bổ sung AC cho Rule/handoff dễ vỡ chưa có AC dẫn ID
-- **RE-APPLY**: thêm mục `## Hướng hình` vào design-spec hiện có (design-verify đang WARN) trước lần build UI kế tiếp
+**Assumptions** (YELLOW): format 2 là opt-in qua dấu trong template. Không ép migrate spec cũ, vì migrate là việc của từng project.
+**RE-APPLY**: spec mới tạo từ `skills/ba-flow-logic/templates/ba-spec.md.template` / `skills/ui-design-logic/design-spec.md.template` (format 2). Spec cũ khi sửa lớn nên chuyển sang format 2: thêm §0, Từ vựng, Từ điển đại lượng, Sổ đã chốt; xoá tường `re-verified`.
 
 ## v1.25.0 — 2026-11-05 (`update` gộp 3 chiều — hết xoá gate/câu chữ project tự thêm)
 
