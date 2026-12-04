@@ -1,7 +1,7 @@
 # Bộ nhớ theo vai của agent chuyên gia
 <!-- ai-simple-version: 1.29.0 -->
 
-> Mỗi agent của đội hình cố định (`.claude/agents/`: `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
+> Mỗi agent của đội hình cố định (`.claude/agents/`: `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
 > File nằm trong git: mọi máy, mọi phiên, mọi công cụ AI đọc cùng một bản; sửa sai bằng `git revert`.
 > Đây là nguồn DUY NHẤT của giao thức — file agent chỉ trỏ về đây, không chép lại.
 
@@ -18,6 +18,13 @@
   `git -C .claude/ai-simple-user add -A && git -C .claude/ai-simple-user commit -qm "<vai>: <mã> <tóm tắt>"`
 - Cổng máy kiểm cả hai tầng: `ai-simple doctor` (tầng user), `agent-memory-verify.sh` (tầng repo).
 - **Chỗ hở nêu tên**: tầng user không có trên máy khác (PC GPU có kho riêng, không tự đồng bộ). Hai kho lệch nhau là chuyện được chấp nhận theo lựa chọn "chỉ trên máy".
+
+## Từ riêng của user (v1.29.0 · nguồn ý tưởng KW-memory)
+
+File `.claude/ai-simple-user/agent-memory/tu-rieng.md` (tầng user, MỌI vai đọc): từ viết tắt, biệt danh, cách gọi riêng của user mà không tra ở đâu ra — "SRD", "QC", tên gọi tắt của một khách hàng. Cùng dạng một-dòng như mọi mục nhớ, `evidence` là câu user giải thích.
+
+- Gặp từ lạ: tra `tu-rieng.md` → tra mục Từ vựng của ba-spec → vẫn không có thì **hỏi user đúng một lần rồi ghi vào**. Đoán nghĩa rồi làm tiếp là lỗi: một từ hiểu sai làm lệch cả một vai.
+- Chỉ ghi CÁCH NÓI của user. Thuật ngữ nghiệp vụ của một project thuộc mục Từ vựng của ba-spec project đó, không thuộc file này.
 
 ## Thứ gì được nhớ
 

@@ -4,15 +4,18 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
-## v1.29.0 — 2026-12-04 (đội hình agent cố định 8 vai có bộ nhớ + đo "vẻ AI" + doctor soi spec trên đĩa)
+## v1.29.0 — 2026-12-04 (đội hình agent cố định 9 vai có bộ nhớ + đo "vẻ AI" + doctor soi spec trên đĩa)
 
 Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),
 gọi lại đúng vai để nó mang theo thứ đã bị sửa, không tạo agent mới mất trí nhớ. Kèm phần còn dùng được của PR #1 sau khi
 gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh chính đã viết lại hai skill đó ở v1.26.0 từ án lệ 8 repo).
 
 - **4 vai mới**, cùng khuôn vỏ mỏng + bộ nhớ hai tầng của v1.27–1.28: `srd-expert` (đặc tả/thiết kế kỹ thuật), `frontend-dev`,
-  `coder`, `qa`. Cùng `ba-expert`, `ui-expert`, `security-expert`, `verifier` (QC) thành đội hình 8 vai. `init` cài; bảng giao
-  việc trong `CLAUDE.md.template`; `/learn` nhận 8 tên vai. Chi tiết + giá phải trả: ADR 004 §Bổ sung 2026-12-04.
+  `coder`, `qa`, `devops`. Cùng `ba-expert`, `ui-expert`, `security-expert`, `verifier` (QC) thành đội hình 9 vai. `init` cài;
+  bảng giao việc + **dây chuyền** (thứ tự các trạm, main agent điều phối) trong `CLAUDE.md.template`; `/learn` nhận 9 tên vai. Chi tiết + giá phải trả: ADR 004 §Bổ sung 2026-12-04.
+- **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
+  một lần rồi ghi. Nguồn ý tưởng: đánh giá github.com/anthropics/knowledge-work-plugins tại `93a4bd1` (NOTICE `KW-*`) — lấy ý
+  "tổ chức theo phòng ban" và "bộ nhớ giải mã cách nói riêng"; KHÔNG lấy nội dung skill của nguồn (danh mục chung của nghề).
 - **`ai-simple ui-fingerprint`** (`lib/ui-fingerprint.js`, báo cáo — luôn exit 0): số họ màu so với luật 04 §1 và mật độ 9 mẫu
   hay gặp ở UI do máy sinh trên 1000 dòng. 06 §3 case B ghi số trước/sau; +1 eval. Đo 2026-11-16: ForFish/SDMap 0 họ màu
   (token thuần); AMS-Aqua 10 họ có sắc; CRM 16 họ có sắc + 3 neutral, họ tím 424 chỗ (luật: 5 và 1).
@@ -21,10 +24,10 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
 - **`engineering-standards.md.template`, `tech-design.md.template`**: hai doc tuỳ chọn, không gate, cài vào `docs/_templates/`.
 - **`triage-verify.sh` chạy được dưới dash** (CI Ubuntu từng đỏ vì here-string `<<<`).
 
-Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 8 vai; tầng nhớ cấp user vẫn chỉ trên máy nên
+Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 9 vai; tầng nhớ cấp user vẫn chỉ trên máy nên
 phiên cloud và máy khác chỉ thấy tầng repo.
 
-**RE-APPLY**: chạy `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 4 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 5 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
 **RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
 
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)

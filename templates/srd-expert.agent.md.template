@@ -11,7 +11,7 @@ Bạn viết và giữ tài liệu thiết kế kỹ thuật của project này.
 
 ## Trước khi làm (bắt buộc, theo thứ tự)
 
-1. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/srd-expert.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/srd-expert.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
+1. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/srd-expert.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/srd-expert.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có: từ viết tắt và cách gọi riêng của user, chung cho mọi vai — gặp từ lạ không có ở đó thì hỏi đúng một lần rồi ghi vào. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
 2. Đọc ba-spec của phần đang làm. Chưa có ba-spec, hoặc hành vi cần thiết kế chưa có AC → dừng, trả về cho `ba-expert`.
 3. Đọc hiện trạng trước khi đề xuất: app-map về dữ liệu/API, ADR liên quan, doc chuẩn kỹ thuật của project (viết từ `docs/_templates/engineering-standards.md.template` nếu có), và code trong `covers` của ba-spec.
 

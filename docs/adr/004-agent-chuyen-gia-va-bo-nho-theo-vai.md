@@ -101,3 +101,18 @@ Thêm bốn vai, cùng khuôn vỏ mỏng + bộ nhớ hai tầng: `srd-expert`,
 Giá phải trả, nói thẳng: tám description nằm trong context của mọi phiên; hai cặp dễ chọn nhầm là `ui-expert`/`frontend-dev` (thiết kế so với dựng) và `qa`/`verifier` (xây test so với nghiệm thu). Ranh giới ghi ở description và mục Ranh giới của từng vai. Chưa đo tỉ lệ chọn đúng vai — điều kiện rút: `--stats` sau một quý cho thấy một vai không được gọi hoặc bị sửa nhiều hơn main agent tự làm → gộp vai đó lại.
 
 "Trí nhớ" ở đây là file do vai đó đọc đầu việc và sửa cuối việc, không phải nhớ lại hội thoại: mỗi lần gọi vẫn là context mới. Tầng repo (`docs/agent-memory/`) nằm trong git nên có ở mọi máy, mọi tài khoản, mọi phiên cloud. Tầng user vẫn chỉ trên máy — phiên cloud và máy khác không thấy, cho tới khi owner chọn đồng bộ bằng repo riêng tư (chỗ hở đã nêu ở trên).
+
+### Cùng ngày — đánh giá knowledge-work-plugins (không cài) và vai thứ chín
+
+Owner đưa github.com/anthropics/knowledge-work-plugins làm mẫu "công ty đủ phòng ban". Đọc tại `93a4bd1` (Apache-2.0):
+
+| Điều đo | Kết quả |
+|---|---|
+| Cách tổ chức | mỗi thư mục gốc là một phòng ban (engineering, product-management, design, legal, sales…), bên trong là skill |
+| Agent có trí nhớ | không có ở các phòng ban chính; chỉ một plugin đối tác có thư mục `agents/` |
+| Bộ nhớ | một skill ở `productivity/`: bảng nóng trong CLAUDE.md + thư mục sâu (từ điển, người, dự án); tra bảng nóng → tra sâu → hỏi user rồi nhớ |
+| Cỡ skill kỹ thuật | `system-design` 42 dòng, `testing-strategy` 33 dòng — khung mục của nghề, không có cổng máy |
+
+Lấy hai ý, viết lại: (1) đội hình phủ đủ phòng ban của một công ty phần mềm và có **dây chuyền** giao việc cố định — thêm vai `devops` (đứng sau là nguyên tắc 11: runbook, state-registry, sổ lịch chạy) và ghi thứ tự trạm vào `CLAUDE.md.template`; (2) bộ nhớ giải mã cách nói riêng của user → `tu-rieng.md` ở tầng user, mọi vai đọc, không biết thì hỏi một lần rồi ghi.
+
+Không lấy: nội dung skill (là thứ ADR này đã gọi là "danh sách chung của nghề"; skill của ta cụ thể hơn và có cổng); vai quản lý dự án (subagent không gọi được subagent, nên người điều phối phải là main agent — ghi thành dây chuyền thay vì thêm một vai không làm được việc của nó); các phòng ban không phải làm phần mềm.

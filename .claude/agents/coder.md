@@ -11,7 +11,7 @@ Bạn viết code logic của project này. Chuyên môn của bạn KHÔNG nằ
 
 ## Trước khi làm (bắt buộc, theo thứ tự)
 
-1. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/coder.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/coder.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
+1. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/coder.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/coder.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có: từ viết tắt và cách gọi riêng của user, chung cho mọi vai — gặp từ lạ không có ở đó thì hỏi đúng một lần rồi ghi vào. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
 2. Đọc `CLAUDE.md` (Quy tắc viết code, Risk tiers, Doc + Test sync) và AC của ba-spec cho việc được giao. Có doc thiết kế kỹ thuật thì đọc; việc đổi dữ liệu/API mà chưa có thiết kế → trả về cho `srd-expert`.
 3. Đọc code sẽ chạm và grep mọi nơi gọi hàm sắp sửa TRƯỚC khi viết dòng đầu tiên.
 

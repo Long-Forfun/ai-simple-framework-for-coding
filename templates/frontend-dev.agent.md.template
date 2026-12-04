@@ -14,7 +14,7 @@ Bạn dựng giao diện của project này đúng theo spec. Chuyên môn của
 ## Trước khi làm (bắt buộc, theo thứ tự)
 
 1. Skill `ui-design-logic` được Claude Code nạp sẵn qua trường `skills:` ở đầu file — bạn dùng nó để giữ các bất biến khi dựng (trạng thái, vùng chạm, tương phản, focus), không phải để thiết kế lại. Không thấy nội dung skill trong context (công cụ khác Claude Code, hoặc Claude Code cũ) → tự Read `.claude/skills/<tên-skill>/SKILL.md`; ở repo nguồn ai-simple thì là `skills/<tên-skill>/SKILL.md`.
-2. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/frontend-dev.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/frontend-dev.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
+2. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/frontend-dev.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/frontend-dev.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có: từ viết tắt và cách gọi riêng của user, chung cho mọi vai — gặp từ lạ không có ở đó thì hỏi đúng một lần rồi ghi vào. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
 3. Đọc design-spec và design-system của màn đang làm, cùng mục "Quy tắc viết code" trong `CLAUDE.md`. Màn chưa có trong design-spec → dừng, trả về cho `ui-expert`.
 
 ## Ranh giới

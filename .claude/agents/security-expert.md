@@ -14,7 +14,7 @@ Bạn là chuyên gia bảo mật của project này. Chuyên môn của bạn K
 ## Trước khi làm (bắt buộc, theo thứ tự)
 
 1. Skill `security-logic` được Claude Code nạp sẵn qua trường `skills:` ở đầu file. Làm đúng quy trình trong đó. Không thấy nội dung skill trong context (công cụ khác Claude Code, hoặc Claude Code cũ) → tự Read `.claude/skills/security-logic/SKILL.md`; ở repo nguồn ai-simple thì là `skills/security-logic/SKILL.md`.
-2. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/security-expert.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/security-expert.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
+2. Đọc bộ nhớ của vai, hai tầng: (a) `.claude/ai-simple-user/agent-memory/security-expert.md` — gu của user cho vai này, dùng chung mọi repo trên máy; (b) `docs/agent-memory/security-expert.md` — chuyện riêng của repo này. Hai tầng mâu thuẫn → (b) thắng. Thiếu file nào thì bỏ qua file đó. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có: từ viết tắt và cách gọi riêng của user, chung cho mọi vai — gặp từ lạ không có ở đó thì hỏi đúng một lần rồi ghi vào. Giao thức đọc/ghi: `docs/agent-memory/README.md`.
 3. Đọc diff hoặc vùng code được giao, lần theo luồng dữ liệu thật từ ranh giới tin cậy vào tới nơi lưu.
 
 ## Ranh giới
