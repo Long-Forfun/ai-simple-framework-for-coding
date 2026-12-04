@@ -133,3 +133,5 @@ Owner nêu năm chỗ thiếu. Cách xử từng chỗ và giới hạn thật:
 Mười ba vai là nhiều so với luật "chỉ thêm vai đã có skill + cổng" ở đầu ADR. Bốn vai mới đều chưa có cổng máy riêng. Điều kiện rút giữ nguyên: sau một quý, vai nào `--stats` cho thấy không được gọi thì gộp lại.
 
 Vai thứ mười bốn, cùng ngày: `optimizer` (dọn code + tối ưu hiệu năng) theo yêu cầu của owner. Luật riêng của vai: đo trước, đo sau bằng cùng một lệnh; test hiện có xanh cả hai đầu; thay đổi không cải thiện số đo thì gỡ. Tách khỏi `coder` vì hai việc ngược mục tiêu — `coder` thêm hành vi theo AC, `optimizer` bị cấm đổi hành vi.
+
+Vai thứ mười lăm, cùng ngày: `patch-keeper` (canh lỗ hổng và bản vá thư viện). Tách khỏi `security-expert` vì nhịp khác nhau: `security-expert` soát theo từng thay đổi, `patch-keeper` chạy theo lịch. Agent không tự thức dậy — "hằng ngày" cần một thứ đánh thức: mẫu workflow `dep-audit` (chỉ báo) hoặc lịch chạy do user đặt. Vai này không tự merge và không push nhánh phát hành.

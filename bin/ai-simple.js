@@ -94,7 +94,7 @@ const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.github/workflows/doc-health.yml']);
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
-const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'coder', 'frontend-dev', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'verifier', 'devops', 'vendor-manager'];
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'coder', 'frontend-dev', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'vendor-manager'];
 for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
 const normEol = (s) => s.replace(/\r\n/g, '\n');
 function writeBase(dest, raw) {
@@ -403,6 +403,8 @@ const FILES = [
   { tpl: 'compat-qa.agent.md.template',       dest: '.claude/agents/compat-qa.md',            stackable: false },
   { tpl: 'vendor-manager.agent.md.template',  dest: '.claude/agents/vendor-manager.md',       stackable: false },
   { tpl: 'optimizer.agent.md.template',       dest: '.claude/agents/optimizer.md',            stackable: false },
+  { tpl: 'patch-keeper.agent.md.template',    dest: '.claude/agents/patch-keeper.md',         stackable: false },
+  { tpl: 'dep-audit.workflow.yml.template',   dest: 'docs/_templates/dep-audit.workflow.yml.template', stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },
   { tpl: 'doc-health.workflow.yml.template', dest: '.github/workflows/doc-health.yml',       stackable: false, optionalFlag: 'no-workflow' },
   // Bộ template viết-doc để dành trong repo (copy khi cần viết doc mới)

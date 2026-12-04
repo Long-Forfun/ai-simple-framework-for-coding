@@ -1,0 +1,21 @@
+# Quét lỗ hổng thư viện hằng ngày — mẫu TUỲ CHỌN (ai-simple v1.29.0, vai patch-keeper).
+# Chép file này thành .github/workflows/dep-audit.yml để bật. Job CHỈ BÁO: không sửa gì, không mở PR.
+# Đỏ khi có lỗ hổng mức cao hoặc nghiêm trọng → gọi vai patch-keeper để chuẩn bị bản vá trên nhánh riêng.
+# Mẫu này cho project Node (npm). Ngôn ngữ khác: thay bước "Quét" bằng công cụ của hệ sinh thái đó.
+name: dep-audit
+on:
+  schedule:
+    - cron: '17 23 * * *'   # 06:17 giờ Việt Nam mỗi ngày
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Quét (đọc lockfile, không cài gói)
+        run: npm audit --audit-level=high

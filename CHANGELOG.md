@@ -4,7 +4,7 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
-## v1.29.0 — 2026-12-04 (đội hình agent cố định 14 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
+## v1.29.0 — 2026-12-04 (đội hình agent cố định 15 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
 
 Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),
 gọi lại đúng vai để nó mang theo thứ đã bị sửa, không tạo agent mới mất trí nhớ. Kèm phần còn dùng được của PR #1 sau khi
@@ -17,10 +17,13 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   nguồn, cấm hỏi lại điều đã chốt), `architect` (kiến trúc toàn hệ thống + quản trị nền + chủ vòng tối ưu), `compat-qa` (test
   trên các BẢN khác nhau: nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ), `vendor-manager` (thuê
   agent/skill ngoài bằng hợp đồng, nghiệm thu, giữ sổ `outsource-<bên>.md` cho bên thuê ngoài). Thêm `optimizer` (dọn code + tối ưu hiệu năng, đo trước/sau, không
-  đổi hành vi). Tổng 14 vai.
+  đổi hành vi). Thêm `patch-keeper` (quét lỗ hổng thư viện hằng
+  ngày, chuẩn bị bản vá nhỏ nhất trên nhánh riêng, không tự merge) + mẫu workflow tuỳ chọn `dep-audit` chạy `npm audit` mỗi ngày.
+  Đo 2026-12-04 bằng `npm audit`: ForFish 2 nghiêm trọng + 2 cao, SDMap 3 + 11, AMS-Aqua 2 + 3, CRM 8 + 27; không repo nào có
+  quét tự động. Tổng 15 vai.
 - **Model theo vai** (frontmatter `model:`): vai phải phán đoán dùng `inherit` (model của phiên chính); vai làm theo spec đã rõ
   (`coder`, `frontend-dev`, `qa`, `compat-qa`, `devops`) dùng `sonnet`. Bảng ở `CLAUDE.md.template`.
-- **Sơ đồ dây chuyền + bảng "giao việc theo loại"** trong `CLAUDE.md.template`: 15 loại việc → gọi vai nào theo thứ tự nào, vai nào
+- **Sơ đồ dây chuyền + bảng "giao việc theo loại"** trong `CLAUDE.md.template`: 16 loại việc → gọi vai nào theo thứ tự nào, vai nào
   KHÔNG gọi (hỏi và sửa nhỏ 1 file thì agent chính tự làm). Bảng vòng tối ưu ba vòng nằm ở `docs/agent-memory/README.md`.
 - **Nối đội hình vào phần còn lại của framework** (soát tương thích, 6 chỗ hở): `update` quản luôn file agent đã cài (gộp 3
   chiều — đo: nâng từ v1.28.0, luật riêng project thêm vào `ba-expert` còn nguyên, bản vá mới vào đủ); `doctor` WARN khi thiếu
@@ -38,12 +41,12 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
 - **`engineering-standards.md.template`, `tech-design.md.template`**: hai doc tuỳ chọn, không gate, cài vào `docs/_templates/`.
 - **`triage-verify.sh` chạy được dưới dash** (CI Ubuntu từng đỏ vì here-string `<<<`).
 
-Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 14 vai; `vendor-manager` không tự gọi được
+Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 15 vai; `vendor-manager` không tự gọi được
 agent khác (subagent không gọi subagent) nên thuê ngoài là giao thức hai lượt do agent chính thực hiện; chưa đo chất lượng
 `sonnet` so với model phiên chính ở các vai dựng; tầng nhớ cấp user vẫn chỉ trên máy nên
 phiên cloud và máy khác chỉ thấy tầng repo.
 
-**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 10 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 11 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
 **RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
 
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)

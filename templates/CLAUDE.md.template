@@ -137,6 +137,7 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `qa` | sonnet | lập kế hoạch test từ AC, viết + chạy test, tái hiện lỗi (được sửa file test) |
 | `compat-qa` | sonnet | trước phát hành / sau thay đổi chạm giao diện-lưu trữ-đồng bộ: chạy luồng chính trên ma trận nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ |
 | `security-expert` | phiên chính | đụng auth, quyền, secret, dữ liệu cá nhân, nội dung nạp vào AI |
+| `patch-keeper` | sonnet | hằng ngày + sau mỗi cảnh báo: quét lỗ hổng thư viện, chuẩn bị bản vá nhỏ nhất trên nhánh riêng, chạy test — không tự merge |
 | `devops` | sonnet | chuẩn bị phát hành (checklist, thứ tự, đường quay lui), sự cố tiến trình nền, runbook — không tự deploy |
 | `verifier` | phiên chính | QC — TRƯỚC khi báo "xong" việc có AC: thẩm định độc lập, mặc định CHƯA ĐẠT, không sửa gì |
 | `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: viết hợp đồng thuê agent/skill ngoài, nghiệm thu, ghi sổ cho bên thuê ngoài |
@@ -173,7 +174,8 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 | Dọn code không đổi hành vi | `architect` (khi nhiều module) → `optimizer` → `verifier` | BA, UI, coder |
 | Chạy chậm, nặng, tốn tài nguyên | `optimizer` (đo trước/sau) → `compat-qa` nếu chậm chỉ ở một bản → `verifier` | BA, UI |
 | "Nhìn như AI", làm lại giao diện | `ui-expert` (đo `ui-fingerprint` trước/sau) → `frontend-dev` → `verifier` | SRD, coder |
-| Chuẩn bị phát hành | `compat-qa` → `devops` | — |
+| Chuẩn bị phát hành | `patch-keeper` (quét) → `compat-qa` → `devops` | — |
+| Cảnh báo lỗ hổng thư viện, quét hằng ngày | `patch-keeper` → `verifier` → user duyệt merge (bản lớn: hỏi user trước) | BA, UI, SRD |
 | Ngoài chuyên môn của đội | `vendor-manager` | — |
 
 Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-expert` trước `verifier`, bất kể việc nhỏ cỡ nào. Việc tier RED → hỏi user trước khi vai nào bắt tay làm.
