@@ -19,7 +19,8 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   agent/skill ngoài bằng hợp đồng, nghiệm thu, giữ sổ `outsource-<bên>.md` cho bên thuê ngoài). Tổng 13 vai.
 - **Model theo vai** (frontmatter `model:`): vai phải phán đoán dùng `inherit` (model của phiên chính); vai làm theo spec đã rõ
   (`coder`, `frontend-dev`, `qa`, `compat-qa`, `devops`) dùng `sonnet`. Bảng ở `CLAUDE.md.template`.
-- **Sơ đồ dây chuyền + bảng vòng tối ưu ba vòng** trong `CLAUDE.md.template` (trong việc · sau mỗi lần user sửa · hằng tháng).
+- **Sơ đồ dây chuyền + bảng "giao việc theo loại"** trong `CLAUDE.md.template`: 14 loại việc → gọi vai nào theo thứ tự nào, vai nào
+  KHÔNG gọi (hỏi và sửa nhỏ 1 file thì agent chính tự làm). Bảng vòng tối ưu ba vòng nằm ở `docs/agent-memory/README.md`.
 - **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
   một lần rồi ghi. Nguồn ý tưởng: đánh giá github.com/anthropics/knowledge-work-plugins tại `93a4bd1` (NOTICE `KW-*`) — lấy ý
   "tổ chức theo phòng ban" và "bộ nhớ giải mã cách nói riêng"; KHÔNG lấy nội dung skill của nguồn (danh mục chung của nghề).

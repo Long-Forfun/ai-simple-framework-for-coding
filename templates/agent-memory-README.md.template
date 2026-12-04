@@ -65,6 +65,14 @@ KHÔNG nhớ ở đây:
 | Đo xuyên repo | `MEM_DIR=.claude/ai-simple-user/agent-memory MEM_EVENTS=.claude/ai-simple-user/learning/events.jsonl sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh --stats` (chạy ở gốc repo) — số lần user sửa từng vai, gộp MỌI repo trên máy, theo tháng | AI + user |
 | Mỗi quý (`/audit`) | Soát mục SUSPECT; mục lặp ở nhiều project → hồ sơ đề xuất đưa vào skill. Chạy `agent-memory-verify.sh --stats`: số lần user sửa từng vai theo tháng phải giảm; vai nào không giảm sau một quý thì soát lại bộ nhớ và skill của vai đó | AI + user duyệt |
 
+## Vòng tối ưu của đội
+
+| Vòng | Lúc nào | Việc | Ai |
+|---|---|---|---|
+| 1 — trong việc | `verifier` báo CHƯA ĐẠT | quay lại đúng trạm làm sai, sửa, nghiệm thu lại | agent chính |
+| 2 — sau mỗi lần user sửa | user chỉnh bản một vai làm | `/learn` ghi event có tên vai → thêm/sửa đúng một dòng trong bộ nhớ của vai đó | vai bị sửa + `owner-proxy` |
+| 3 — hằng tháng / `/audit` | cuối tháng hoặc khi đội lặp lỗi | `agent-memory-verify.sh --stats`: số lần user sửa từng vai phải GIẢM; vai không giảm → soát bộ nhớ + skill; mục lặp nhiều project → đề xuất sửa skill | `architect`, user duyệt |
+
 ## Lớn lên theo thời gian (không phình)
 
 Trần 40 mục mỗi vai. Chạm trần là tín hiệu phải làm một trong ba việc, theo thứ tự:

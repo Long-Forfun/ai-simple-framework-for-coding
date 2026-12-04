@@ -155,13 +155,28 @@ việc không vai nào phủ ─► vendor-manager ─► agent/skill ngoài ─
 
 Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ hồ, không bỏ `verifier`.
 
-**Vòng tối ưu** (đội giỏi lên nhờ ba vòng, không nhờ lời hứa):
+**Giao việc theo loại** (số trạm đi theo RỦI RO, không theo độ dài yêu cầu — mỗi lần gọi một vai là một context mới phải đọc lại bộ nhớ + skill, gọi thừa là tốn):
 
-| Vòng | Lúc nào | Việc | Ai |
-|---|---|---|---|
-| 1 — trong việc | `verifier` báo CHƯA ĐẠT | quay lại đúng trạm làm sai, sửa, nghiệm thu lại | agent chính |
-| 2 — sau mỗi lần user sửa | user chỉnh bản một vai làm | `/learn` ghi event có tên vai → thêm/sửa đúng một dòng trong bộ nhớ của vai đó | vai bị sửa + `owner-proxy` |
-| 3 — hằng tháng / `/audit` | cuối tháng hoặc khi đội lặp lỗi | `agent-memory-verify.sh --stats`: số lần user sửa từng vai phải GIẢM; vai không giảm → soát bộ nhớ + skill; mục lặp nhiều project → đề xuất sửa skill | `architect`, user duyệt |
+| Loại việc | Gọi theo thứ tự | Không gọi |
+|---|---|---|
+| Hỏi, giải thích, "kiểm tra giúp" | agent chính tự trả lời, không sửa gì | mọi vai |
+| Sửa nhỏ đã rõ trong 1 file (chữ, màu, config) | agent chính tự làm | mọi vai |
+| Lỗi logic/server, tái hiện được | `coder` (kèm test hồi quy) → `verifier` | BA, UI, SRD |
+| Lỗi chưa tái hiện được | `qa` tái hiện trước → vai dựng tương ứng → `verifier` | — |
+| Lỗi giao diện, "màn này sai" | `ui-expert` phân loại → `frontend-dev` → `verifier` (spec sai thì về `ba-expert`) | SRD, coder |
+| Lỗi chỉ có ở một thiết bị/bản | `compat-qa` tái hiện → vai dựng → `compat-qa` chạy lại đúng ô đó | BA, SRD |
+| Sự cố đang chạy thật, cron, deploy | `devops` (runbook trước) → `coder` nếu phải sửa → `verifier` | BA, UI |
+| Việc nhỏ đã có trong spec | vai dựng → `qa` → `verifier` | owner-proxy, BA |
+| Tính năng mới hoặc yêu cầu mơ hồ | cả dây chuyền, bắt đầu từ `owner-proxy` | — |
+| Đổi dữ liệu, schema, API | `srd-expert` (+ `architect` nếu chạm cấu trúc chung) → `coder` → `qa` → `verifier` → `devops` | UI nếu không có màn |
+| Dọn code không đổi hành vi | `architect` (khi nhiều module) → `coder` → `qa` chạy lại test có sẵn → `verifier` | BA, UI |
+| "Nhìn như AI", làm lại giao diện | `ui-expert` (đo `ui-fingerprint` trước/sau) → `frontend-dev` → `verifier` | SRD, coder |
+| Chuẩn bị phát hành | `compat-qa` → `devops` | — |
+| Ngoài chuyên môn của đội | `vendor-manager` | — |
+
+Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-expert` trước `verifier`, bất kể việc nhỏ cỡ nào. Việc tier RED → hỏi user trước khi vai nào bắt tay làm.
+
+Vòng tối ưu của đội (ba vòng, ai làm, đo bằng gì): `docs/agent-memory/README.md`.
 
 Việc nhỏ một file thì tự làm, không giao. Đây là đội hình CỐ ĐỊNH: gọi đúng tên vai để nó đọc lại bộ nhớ của chính nó (thứ user đã sửa nó trước đây) — đừng tạo agent mới cùng việc với tên khác, agent mới không có trí nhớ. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
 
