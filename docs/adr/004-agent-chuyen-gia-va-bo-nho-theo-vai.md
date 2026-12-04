@@ -152,3 +152,9 @@ Lấy: ý người điều phối có sổ + luật ba vòng + phiếu bàn giao
 Thêm hai vai vì số đo ở repo tiêu thụ, không vì nguồn có: `db-expert` (CRM 1.183 migration + 811 file chạm quyền; AMS-Aqua 144 migration có sổ ghi riêng) và `mobile-dev` (ForFish, SDMap, CRM đều có bản cài điện thoại). Không thêm: code-reviewer (trùng `verifier` + skill review), technical-writer (doc đi cùng commit là việc của mọi vai, có cổng), i18n / data-engineer / pháp lý / marketing (chỉ một repo cần hoặc không phải làm phần mềm → `vendor-manager`).
 
 Giới hạn: KPI chỉ đúng tới mức agent chính ghi sổ đủ; đó là lời dặn, chưa có máy ép. Mười bảy vai — cảnh báo về chi phí chọn vai ở trên càng đúng hơn; `team kpi` có dòng "vai chưa được gọi lần nào" để làm căn cứ gộp.
+
+### Cùng ngày — nạp trí nhớ từ lịch sử, đồng bộ tầng user (tuỳ chọn)
+
+Owner muốn quét toàn bộ git để nạp bộ nhớ cho đội hình và dùng một nhân viên đã nạp ở nhiều project. Hai phần máy: `lib/seed-scan.js` (lọc ứng viên, chỉ đọc) và `ai-simple user sync` + `AI_SIMPLE_USER_REMOTE` (đóng "chỗ hở nêu tên" của v1.28.0 bằng đúng đường đã ghi: kho user là clone của một repo riêng tư).
+
+Quyết định "chỉ trên máy" của owner KHÔNG bị đảo: mặc định giữ nguyên, remote là tuỳ chọn do user tự cấu hình ngoài tầm ghi của agent. Giới hạn đo được: `seed-scan` chỉ giàu ở repo có thói quen ghi quyết định vào tiêu đề commit (ForFish 55; AMS-Aqua 0); cụm "không còn" bị loại khỏi mẫu vì 6/6 dòng khớp ở CRM là mô tả sửa lỗi. Ứng viên không phải mục nhớ — phân vai, viết `bỏ khi`, user duyệt PR chỉ chứa file nhớ.

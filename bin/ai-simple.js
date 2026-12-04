@@ -321,6 +321,16 @@ function installSkillJunction(src, dst, name, { replaceStale = false, log = cons
 const USER_LINK = path.join('.claude', 'ai-simple-user');
 function userHomeDir() { return process.env.AI_SIMPLE_USER_HOME || path.join(os.homedir(), '.ai-simple-user'); }
 function ensureUserHome({ home = userHomeDir(), link = USER_LINK, log = console.log } = {}) {
+  // v1.29.0 — owner muốn một nhân viên đã nạp trí nhớ dùng được ở mọi repo, mọi máy, mọi phiên cloud: kho nhớ cấp user
+  // có thể là clone của MỘT repo riêng tư do user chỉ định qua AI_SIMPLE_USER_REMOTE (đặt ở môi trường, ngoài thứ agent
+  // ghi được). Chỉ clone khi kho chưa tồn tại — không bao giờ đè kho đang có.
+  const remote = process.env.AI_SIMPLE_USER_REMOTE;
+  const empty = !fs.existsSync(home) || fs.readdirSync(home).length === 0;
+  if (remote && empty) {
+    const r = spawnSync('git', ['clone', '-q', remote, home], { encoding: 'utf8' });
+    log(r.status === 0 ? `  OK    ${home} — kho nhớ cấp user lấy về từ remote của user (đồng bộ: \`ai-simple user sync\`)`
+      : `  WARN  không clone được kho nhớ cấp user từ AI_SIMPLE_USER_REMOTE — dùng kho trống trên máy (${(r.stderr || '').trim().split('\n').pop() || 'lỗi git'})`);
+  }
   for (const d of ['agent-memory', 'learning']) fs.mkdirSync(path.join(home, d), { recursive: true });
   if (!fs.existsSync(path.join(home, '.git'))) {
     const r = spawnSync('git', ['init', '-q', home], { encoding: 'utf8' });
@@ -336,6 +346,44 @@ function ensureUserHome({ home = userHomeDir(), link = USER_LINK, log = console.
     log(`  OK    ${link} → ${home} (agent mọi repo đọc chung gu của user theo vai)`);
     return 'created';
   } catch (e) { log(`  WARN  ${link}: không tạo được liên kết (${e.code || e.message}) — agent chỉ còn bộ nhớ của repo`); return 'err'; }
+}
+// `ai-simple user status|sync` — xem và đồng bộ kho nhớ cấp user. sync = pull --ff-only rồi push; hai bên lệch nhau thì
+// DỪNG và báo (không tự gộp, không stash, không force — trí nhớ của user không được mất vì một lần gộp máy).
+function userGit(home, args) { return spawnSync('git', ['-C', home, ...args], { encoding: 'utf8' }); }
+function userStatus(home = userHomeDir()) {
+  const L = [`── kho nhớ cấp user: ${home}`];
+  if (!fs.existsSync(path.join(home, '.git'))) { L.push('  chưa có — chạy `ai-simple init` ở một project'); return { code: 0, out: L.join('\n') }; }
+  const remote = userGit(home, ['remote', 'get-url', 'origin']);
+  L.push(remote.status === 0 ? `  remote: có (origin) — dùng chung được ở máy khác và phiên cloud` : '  remote: KHÔNG — chỉ trên máy này (máy khác và phiên cloud không thấy)');
+  const dirty = userGit(home, ['status', '--porcelain']).stdout.trim();
+  if (dirty) L.push(`  có ${dirty.split('\n').length} thay đổi chưa commit — commit trước khi sync`);
+  const md = path.join(home, 'agent-memory');
+  if (fs.existsSync(md)) for (const f of fs.readdirSync(md).filter((x) => x.endsWith('.md') && x !== 'README.md').sort()) {
+    const n = (fs.readFileSync(path.join(md, f), 'utf8').match(/^- \[M-\d+\]/gm) || []).length;
+    L.push(`  ${f.replace(/\.md$/, '')}: ${n} mục`);
+  }
+  return { code: 0, out: L.join('\n') };
+}
+function userSync(home = userHomeDir()) {
+  if (!fs.existsSync(path.join(home, '.git'))) return { code: 1, out: 'chưa có kho nhớ cấp user — chạy `ai-simple init` ở một project' };
+  if (userGit(home, ['remote', 'get-url', 'origin']).status !== 0) return { code: 1, out: 'kho nhớ cấp user chưa có remote — user tự thêm: git -C ' + home + ' remote add origin <repo riêng tư của bạn> (agent không tự thêm remote)' };
+  if (userGit(home, ['status', '--porcelain']).stdout.trim()) return { code: 1, out: 'còn thay đổi chưa commit trong kho nhớ cấp user — commit rồi sync lại' };
+  const hasHead = userGit(home, ['rev-parse', '--verify', '-q', 'HEAD']).status === 0;
+  const br = hasHead ? userGit(home, ['rev-parse', '--abbrev-ref', 'HEAD']).stdout.trim() : '';
+  const fetch = userGit(home, ['fetch', '-q', 'origin']);
+  if (fetch.status !== 0) return { code: 1, out: 'không tới được remote: ' + (fetch.stderr || '').trim().split('\n').pop() };
+  const remoteHas = br && userGit(home, ['rev-parse', '--verify', '-q', `origin/${br}`]).status === 0;
+  if (remoteHas) {
+    const pull = userGit(home, ['merge', '--ff-only', '-q', `origin/${br}`]);
+    if (pull.status !== 0) return { code: 1, out: 'kho trên máy và remote đã LỆCH nhau (cả hai bên có sửa) — không tự gộp. Xem: git -C ' + home + ' log --oneline --graph --all -10, gộp tay rồi sync lại' };
+  }
+  if (!hasHead) return { code: 0, out: 'kho trên máy chưa có commit nào — chưa có gì để đẩy' };
+  const push = userGit(home, ['push', '-q', '-u', 'origin', br]);
+  return push.status === 0 ? { code: 0, out: `đã đồng bộ kho nhớ cấp user (${br})` } : { code: 1, out: 'push bị từ chối: ' + (push.stderr || '').trim().split('\n').pop() };
+}
+function cmdUser(sub) {
+  const r = sub === 'sync' ? userSync() : sub === 'status' || !sub ? userStatus() : { code: 2, out: 'dùng: ai-simple user <status|sync>' };
+  console.log(r.out); process.exit(r.code);
 }
 function ensureUserLayer() {
   try {
@@ -835,6 +883,7 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['script eval-runner --self-test (schema evals + tách dữ liệu blind)', () => nodeAsync([path.join(PKG_ROOT, 'scripts', 'eval-runner.js'), '--self-test'], { cwd: PKG_ROOT }), path.join(PKG_ROOT, 'scripts', 'eval-runner.js')],
     ['script mutation-suite --self-test', () => shAsync([MUT, '--self-test'], { cwd: PKG_ROOT }), MUT],
     ['lib team --self-test (sổ điều phối: tiến độ + KPI từng vai)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'team.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib seed-scan --self-test (quét lịch sử git tìm ứng viên nạp bộ nhớ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'seed-scan.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ui-fingerprint --self-test', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ui-fingerprint.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['script mutation-suite (full: 0 false-pass/0 false-block)', () => shAsync([MUT], { cwd: PKG_ROOT }), MUT, true],
   ];
@@ -1028,6 +1077,40 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     fs.rmSync(ut, { recursive: true, force: true });
     if (uOk) console.log('PASS user-memory-fixture (tạo kho + git local + liên kết; idempotent; không đè thư mục thật)');
   }
+  // v1.29.0 — đồng bộ kho nhớ cấp user qua remote của user (YELLOW): máy A đẩy, máy B (hoặc phiên cloud) lấy về;
+  // lệch thì DỪNG, không tự gộp; không remote thì không làm gì ra ngoài.
+  if (spawnSync('git', ['--version']).status === 0) {
+    const st = fs.mkdtempSync(path.join(os.tmpdir(), 'ais-usync-'));
+    const bare = path.join(st, 'remote.git'), A = path.join(st, 'A'), B = path.join(st, 'B');
+    const g = (cwd, ...args) => spawnSync('git', ['-C', cwd, '-c', 'user.email=t@t.t', '-c', 'user.name=t', ...args], { encoding: 'utf8' });
+    spawnSync('git', ['init', '-q', '--bare', bare]);
+    const silent = () => {};
+    ensureUserHome({ home: A, link: path.join(st, 'pa', '.claude', 'ai-simple-user'), log: silent });
+    const noRemote = userSync(A);
+    fs.writeFileSync(path.join(A, 'agent-memory', 'ui-expert.md'), '# ui-expert\n- [M-001] Bang admin day dac | scope: user | evidence: event:e1 | last_verified: 2026-12-04 | bo khi: user doi y\n');
+    const dirty = userSync(A);
+    g(A, 'add', '-A'); g(A, 'commit', '-qm', 'ui-expert: M-001'); g(A, 'remote', 'add', 'origin', bare);
+    const pushA = userSync(A);
+    const saveEnv = process.env.AI_SIMPLE_USER_REMOTE; process.env.AI_SIMPLE_USER_REMOTE = bare;
+    ensureUserHome({ home: B, link: path.join(st, 'pb', '.claude', 'ai-simple-user'), log: silent });
+    if (saveEnv === undefined) delete process.env.AI_SIMPLE_USER_REMOTE; else process.env.AI_SIMPLE_USER_REMOTE = saveEnv;
+    const gotB = fs.existsSync(path.join(B, 'agent-memory', 'ui-expert.md'));
+    // hai bên cùng sửa → lệch → phải dừng
+    fs.appendFileSync(path.join(A, 'agent-memory', 'ui-expert.md'), '- [M-002] A | evidence: a | last_verified: 2026-12-04 | bo khi: b\n'); g(A, 'commit', '-qam', 'A');
+    fs.appendFileSync(path.join(B, 'agent-memory', 'ui-expert.md'), '- [M-002] B | evidence: b | last_verified: 2026-12-04 | bo khi: c\n'); g(B, 'commit', '-qam', 'B');
+    const pushA2 = userSync(A); const divB = userSync(B);
+    const bKept = fs.readFileSync(path.join(B, 'agent-memory', 'ui-expert.md'), 'utf8').includes('[M-002] B');
+    const us = [
+      ['kho không remote → sync từ chối, không đẩy đi đâu (chống đẩy nhầm)', noRemote.code === 1 && /chưa có remote/.test(noRemote.out)],
+      ['còn thay đổi chưa commit → sync từ chối', dirty.code === 1],
+      ['máy A có remote → sync đẩy lên', pushA.code === 0],
+      ['máy B đặt AI_SIMPLE_USER_REMOTE → init lấy được trí nhớ của A', gotB],
+      ['hai bên cùng sửa → sync DỪNG, bản trên máy B còn nguyên (không tự gộp, không mất)', pushA2.code === 0 && divB.code === 1 && /LỆCH/.test(divB.out) && bKept],
+      ['status đếm mục theo vai', /ui-expert: 2 mục/.test(userStatus(A).out) && /remote: có/.test(userStatus(A).out)],
+    ];
+    for (const [n, ok] of us) { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} user-sync: ${n}`); }
+    fs.rmSync(st, { recursive: true, force: true });
+  }
   // Cross-cut coverage guard: 4 skill anh em PHẢI nhắc security-logic (sơ đồ 5-skill / handoff) —
   // identity-numbers chỉ đếm số, guard này bắt "skill thiếu sơ đồ" (reviewer cuối trừ điểm đúng lỗ này).
   let xcutOk = true;
@@ -1217,6 +1300,11 @@ Usage:
       Cài hook + doc-health + templates + workflow, set hooksPath, chạy self-test.
       --profile tiny: chỉ CLAUDE.md + risk tier (project < 10 file); repo nhỏ được tự gợi ý.
       Các profile ngoài tiny: bộ file cài giống core — khác biệt là nguyên tắc nào BẬT (SKILL.md §Bước 0).
+  npx ai-simple seed-scan <repo>... [--owner "tên chủ dự án"] [--max N] [--json]
+      Quét lịch sử git tìm ứng viên nạp bộ nhớ cho đội hình (revert, lần chủ dự án bắt sửa, lần "chốt"). Chỉ đọc.
+  npx ai-simple user <status|sync>
+      Kho nhớ cấp user (gu của bạn theo từng vai, dùng chung mọi repo). Đặt AI_SIMPLE_USER_REMOTE = repo riêng tư của bạn
+      để máy khác và phiên cloud lấy về; sync = pull --ff-only rồi push, lệch thì dừng chứ không tự gộp.
   npx ai-simple team <log|done|status|kpi>
       Sổ điều phối của đội hình agent: tiến độ từng việc, KPI từng vai (lượt giao, đạt lần đầu, chưa đạt, bị chặn,
       user sửa). Sổ ở docs/team/runs.jsonl trong git.
@@ -1250,6 +1338,8 @@ switch (cmd) {
   case 'doctor': cmdDoctor(); break;
   case 'ui-fingerprint': require('../lib/ui-fingerprint.js').main(process.argv.slice(3)); break;
   case 'team': require('../lib/team.js').main(process.argv.slice(3)); break;
+  case 'user': cmdUser(process.argv[3]); break;
+  case 'seed-scan': require('../lib/seed-scan.js').main(process.argv.slice(3)); break;
   case 'update': cmdUpdate(args); break;
   case 'doc-status': passthrough(['--status']); break;
   case 'doc-health': passthrough(args.ci ? ['--ci'] : []); break;

@@ -17,7 +17,7 @@
 - **Sửa tầng user xong phải commit vào git local** của nó, để lần sau máy so được lịch sử và còn đường hoàn tác:
   `git -C .claude/ai-simple-user add -A && git -C .claude/ai-simple-user commit -qm "<vai>: <mã> <tóm tắt>"`
 - Cổng máy kiểm cả hai tầng: `ai-simple doctor` (tầng user), `agent-memory-verify.sh` (tầng repo).
-- **Chỗ hở nêu tên**: tầng user không có trên máy khác (PC GPU có kho riêng, không tự đồng bộ). Hai kho lệch nhau là chuyện được chấp nhận theo lựa chọn "chỉ trên máy".
+- **Mặc định chỉ trên máy** (lựa chọn gốc của owner). Từ v1.29.0 có đường đồng bộ TUỲ CHỌN qua repo riêng tư của user — xem "Dùng một nhân viên ở nhiều project". Không cấu hình remote thì máy khác và phiên cloud chỉ thấy tầng repo.
 
 ## Từ riêng của user (v1.29.0 · nguồn ý tưởng KW-memory)
 
@@ -25,6 +25,37 @@ File `.claude/ai-simple-user/agent-memory/tu-rieng.md` (tầng user, MỌI vai �
 
 - Gặp từ lạ: tra `tu-rieng.md` → tra mục Từ vựng của ba-spec → vẫn không có thì **hỏi user đúng một lần rồi ghi vào**. Đoán nghĩa rồi làm tiếp là lỗi: một từ hiểu sai làm lệch cả một vai.
 - Chỉ ghi CÁCH NÓI của user. Thuật ngữ nghiệp vụ của một project thuộc mục Từ vựng của ba-spec project đó, không thuộc file này.
+
+## Nạp trí nhớ từ lịch sử (v1.29.0) — để nhân viên không bắt đầu từ số không
+
+Trí nhớ được nạp sẵn từ những gì user ĐÃ quyết, theo ba nguồn, xếp theo độ tin:
+
+| Nguồn | Lấy bằng | Ghi chú đo 2026-12-04 |
+|---|---|---|
+| Lịch sử commit | `npx ai-simple seed-scan <repo>… --owner "<tên chủ dự án>"` | chỉ giàu ở repo có thói quen ghi quyết định vào tiêu đề commit: ForFish 55 ứng viên / 1.510 commit; CRM 5 / 5.374; AMS-Aqua 0 / 780 |
+| "Sổ đã chốt" trong ba-spec / design-spec, ADR, mục Memory của `CLAUDE.md` | đọc trực tiếp | nguồn chính cho repo mà commit không ghi quyết định |
+| Sổ `/learn` (`docs/learning/events.jsonl`) | đọc trực tiếp | chỉ có ở repo đã dùng `/learn` |
+
+Quy trình nạp (một repo một lần, `owner-proxy` + `architect` làm, user duyệt):
+
+1. Chạy `seed-scan`, đọc từng ứng viên bằng `git show <sha>` — tiêu đề commit là gợi ý, không phải bằng chứng đủ.
+2. Phân vai: quyết định về hành vi → `ba-expert`; về hiển thị → `ui-expert`/`frontend-dev`; về dữ liệu → `db-expert`; về phát hành → `devops`… Sự thật mà nhiều vai cần → KHÔNG vào bộ nhớ, đưa lên spec/app-map.
+3. Viết thành mục một-dòng đúng dạng: khẳng định + `evidence: <sha>` + `last_verified` + `bỏ khi`. Không viết được `bỏ khi` thì chưa đủ hiểu để nhớ.
+4. Mặc định ghi tầng REPO. Chỉ đưa lên tầng user khi cùng một quyết định xuất hiện ở ≥ 2 repo, hoặc user nói thẳng "ở đâu cũng vậy"; quyết định do khách hàng/brand ép thì cấm.
+5. Chạy `agent-memory-verify.sh`, mở PR riêng chỉ chứa file nhớ để user duyệt từng dòng. Trần 40 mục mỗi vai vẫn áp: nạp thứ còn hiệu lực, không nạp nhật ký.
+
+## Dùng một nhân viên ở nhiều project
+
+Một vai mang được trí nhớ sang project khác nhờ tầng user (`~/.ai-simple-user/agent-memory/<vai>.md`): `init` ở project nào cũng liên kết tới cùng kho đó. Muốn có ở máy khác và phiên cloud thì kho phải có remote — một repo RIÊNG TƯ của user:
+
+```bash
+git -C ~/.ai-simple-user remote add origin <repo riêng tư>   # user làm một lần, agent không tự thêm remote
+npx ai-simple user sync                                       # pull --ff-only rồi push; lệch thì dừng, không tự gộp
+export AI_SIMPLE_USER_REMOTE=<repo riêng tư>                  # ở máy mới / môi trường cloud: `init` sẽ clone về
+npx ai-simple user status                                     # có remote chưa, mỗi vai bao nhiêu mục
+```
+
+Agent chỉ được chạy `user sync` khi remote đã do user cấu hình; đẩy gu của user lên một nơi user chưa chỉ định là việc bị cấm (Authority L1). Không có remote thì mọi thứ vẫn chạy như trước, chỉ trên máy.
 
 ## Không vai nào không có bộ nhớ (v1.29.0)
 

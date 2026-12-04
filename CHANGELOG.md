@@ -37,6 +37,11 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   (NOTICE `AG-orchestrator`); thêm hai vai mà 4 repo tiêu thụ thật sự thiếu — `db-expert` (migration, RLS, index; CRM có 1.183
   migration, AMS-Aqua 144) và `mobile-dev` (3/4 repo có bản cài điện thoại). Các vai khác của nguồn (i18n, data, pháp lý,
   marketing…) đi qua `vendor-manager`, không thành vai cố định.
+- **Nạp trí nhớ từ lịch sử + dùng một nhân viên ở nhiều project**: `ai-simple seed-scan` lọc ứng viên từ `git log` (revert, lần chủ
+  dự án bắt sửa, lần "chốt"; chỉ đọc; 5 fixture). `ai-simple user status|sync` + biến `AI_SIMPLE_USER_REMOTE`: kho nhớ cấp user
+  có thể là clone của một repo riêng tư của user — máy khác và phiên cloud lấy về; lệch thì dừng, không tự gộp (6 fixture).
+  Mặc định vẫn chỉ trên máy. Đo `seed-scan` 2026-12-04: ForFish 55 ứng viên / 1.510 commit, SDMap 7 / 866, CRM 5 / 5.374,
+  AMS-Aqua 0 / 780 — repo nào commit không ghi quyết định thì phải nạp từ "Sổ đã chốt" và ADR.
 - **Mọi vai đều có bộ nhớ**: `context-router` (trước giờ không có) nay đọc bộ nhớ hai tầng và trả phần "Bộ nhớ đề xuất" để agent
   chính ghi (router vẫn chỉ có quyền đọc). Bảng "ai nhớ ở đâu, ai ghi" trong `docs/agent-memory/README.md`.
 - **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
