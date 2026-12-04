@@ -124,20 +124,44 @@ Skill chuyên môn (BA/design/triage nếu đã cài) tự kích hoạt theo mô
 KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho quy trình máy.
 
 ## Agent chuyên gia (vỏ mỏng trỏ skill + bộ nhớ theo vai)
-| Agent | Giao khi |
-|---|---|
-| `ba-expert` | viết/soát ba-spec, hành vi nghiệp vụ chưa có trong spec |
-| `srd-expert` | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
-| `ui-expert` | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
-| `frontend-dev` | dựng/sửa màn hình, component theo design-spec đã có |
-| `coder` | hiện thực AC phần logic/API/dữ liệu, sửa lỗi phía server |
-| `qa` | lập kế hoạch test từ AC, viết + chạy test, tái hiện lỗi (được sửa file test) |
-| `security-expert` | đụng auth, quyền, secret, dữ liệu cá nhân, nội dung nạp vào AI |
-| `devops` | chuẩn bị phát hành (checklist, thứ tự, đường quay lui), sự cố tiến trình nền, runbook — không tự deploy |
-| `verifier` | QC — TRƯỚC khi báo "xong" việc có AC: thẩm định độc lập, mặc định CHƯA ĐẠT, không sửa gì |
+| Agent | Model | Giao khi |
+|---|---|---|
+| `owner-proxy` | phiên chính | ĐẦU việc, khi yêu cầu ngắn/mơ hồ: dịch ý user thành bản giao việc có nguồn, chỉ hỏi điều chưa từng chốt |
+| `architect` | phiên chính | chạm cấu trúc chung, duyệt thiết kế kỹ thuật, ADR + chuẩn chung, chạy vòng tối ưu của đội |
+| `ba-expert` | phiên chính | viết/soát ba-spec, hành vi nghiệp vụ chưa có trong spec |
+| `srd-expert` | phiên chính | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
+| `ui-expert` | phiên chính | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
+| `frontend-dev` | sonnet | dựng/sửa màn hình, component theo design-spec đã có |
+| `coder` | sonnet | hiện thực AC phần logic/API/dữ liệu, sửa lỗi phía server |
+| `qa` | sonnet | lập kế hoạch test từ AC, viết + chạy test, tái hiện lỗi (được sửa file test) |
+| `compat-qa` | sonnet | trước phát hành / sau thay đổi chạm giao diện-lưu trữ-đồng bộ: chạy luồng chính trên ma trận nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ |
+| `security-expert` | phiên chính | đụng auth, quyền, secret, dữ liệu cá nhân, nội dung nạp vào AI |
+| `devops` | sonnet | chuẩn bị phát hành (checklist, thứ tự, đường quay lui), sự cố tiến trình nền, runbook — không tự deploy |
+| `verifier` | phiên chính | QC — TRƯỚC khi báo "xong" việc có AC: thẩm định độc lập, mặc định CHƯA ĐẠT, không sửa gì |
+| `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: viết hợp đồng thuê agent/skill ngoài, nghiệm thu, ghi sổ cho bên thuê ngoài |
 
-**Dây chuyền** (main agent là người điều phối — subagent không gọi được subagent khác, nên vai nào "trả về vai khác" thì main agent giao tiếp):
-`ba-expert` (ba-spec) → `srd-expert` (thiết kế kỹ thuật, khi chạm dữ liệu/API) + `ui-expert` (design-spec, khi có màn hình) → `coder` + `frontend-dev` → `qa` (test theo AC) → `security-expert` (khi chạm vùng nhạy cảm) → `verifier` (nghiệm thu) → `devops` (chuẩn bị phát hành). Bỏ trạm nào không áp dụng; không đảo thứ tự hai trạm đầu và trạm `verifier`.
+**Model**: "phiên chính" = agent chạy bằng model của phiên đang mở (`model: inherit`) — các vai phải phán đoán. Mở phiên bằng model mạnh nhất bạn có thì các vai này dùng model đó. `sonnet` = vai làm theo spec đã rõ, khối lượng lớn. Đổi model một vai: sửa dòng `model:` đầu file `.claude/agents/<vai>.md`.
+
+**Dây chuyền** (agent chính là người điều phối — subagent không gọi được subagent khác, nên vai nào "trả về vai khác" thì agent chính giao tiếp):
+
+```text
+user ─► owner-proxy ─► ba-expert ─► architect (khi chạm cấu trúc chung)
+                                   ├► srd-expert (dữ liệu/API)  ─► coder ────────┐
+                                   └► ui-expert (màn hình)      ─► frontend-dev ─┤
+        ┌────────────────────────────────────────────────────────────────────────┘
+        └► qa ─► compat-qa ─► security-expert (vùng nhạy cảm) ─► verifier ─► devops ─► user duyệt
+việc không vai nào phủ ─► vendor-manager ─► agent/skill ngoài ─► verifier
+```
+
+Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ hồ, không bỏ `verifier`.
+
+**Vòng tối ưu** (đội giỏi lên nhờ ba vòng, không nhờ lời hứa):
+
+| Vòng | Lúc nào | Việc | Ai |
+|---|---|---|---|
+| 1 — trong việc | `verifier` báo CHƯA ĐẠT | quay lại đúng trạm làm sai, sửa, nghiệm thu lại | agent chính |
+| 2 — sau mỗi lần user sửa | user chỉnh bản một vai làm | `/learn` ghi event có tên vai → thêm/sửa đúng một dòng trong bộ nhớ của vai đó | vai bị sửa + `owner-proxy` |
+| 3 — hằng tháng / `/audit` | cuối tháng hoặc khi đội lặp lỗi | `agent-memory-verify.sh --stats`: số lần user sửa từng vai phải GIẢM; vai không giảm → soát bộ nhớ + skill; mục lặp nhiều project → đề xuất sửa skill | `architect`, user duyệt |
 
 Việc nhỏ một file thì tự làm, không giao. Đây là đội hình CỐ ĐỊNH: gọi đúng tên vai để nó đọc lại bộ nhớ của chính nó (thứ user đã sửa nó trước đây) — đừng tạo agent mới cùng việc với tên khác, agent mới không có trí nhớ. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
 

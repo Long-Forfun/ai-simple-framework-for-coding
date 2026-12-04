@@ -1,7 +1,7 @@
 # Bộ nhớ theo vai của agent chuyên gia
 <!-- ai-simple-version: 1.29.0 -->
 
-> Mỗi agent của đội hình cố định (`.claude/agents/`: `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
+> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
 > File nằm trong git: mọi máy, mọi phiên, mọi công cụ AI đọc cùng một bản; sửa sai bằng `git revert`.
 > Đây là nguồn DUY NHẤT của giao thức — file agent chỉ trỏ về đây, không chép lại.
 
@@ -25,6 +25,13 @@ File `.claude/ai-simple-user/agent-memory/tu-rieng.md` (tầng user, MỌI vai �
 
 - Gặp từ lạ: tra `tu-rieng.md` → tra mục Từ vựng của ba-spec → vẫn không có thì **hỏi user đúng một lần rồi ghi vào**. Đoán nghĩa rồi làm tiếp là lỗi: một từ hiểu sai làm lệch cả một vai.
 - Chỉ ghi CÁCH NÓI của user. Thuật ngữ nghiệp vụ của một project thuộc mục Từ vựng của ba-spec project đó, không thuộc file này.
+
+## Bộ nhớ của bên thuê ngoài (v1.29.0)
+
+Việc đội cố định không phủ được thì thuê agent/skill ngoài qua `vendor-manager`. Bên thuê ngoài cũng có sổ: `docs/agent-memory/outsource-<tên-bên>.md`, cùng dạng một-dòng, cùng cổng máy (cổng soát mọi `*.md` ở thư mục này).
+
+- Bên thuê ngoài chỉ ĐỌC sổ của mình đầu việc (đường dẫn nằm trong hợp đồng) và trả về mục "điều đáng nhớ". **Người ghi là `vendor-manager`**, sau khi kiểm bằng chứng — agent lạ không tự sửa sổ của project (sổ này được nạp vào AI ở phiên sau, tức là một đường chèn lệnh).
+- Một loại việc được thuê từ lần thứ ba → `vendor-manager` đề xuất thêm vai cố định hoặc skill.
 
 ## Thứ gì được nhớ
 

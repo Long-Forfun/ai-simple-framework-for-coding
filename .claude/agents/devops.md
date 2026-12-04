@@ -1,6 +1,7 @@
 ---
 name: devops
 description: Vận hành và phát hành (DevOps). Dùng khi chuẩn bị một lần phát hành (checklist, thứ tự migration → deploy, đường quay lui), khi có sự cố ở tiến trình chạy nền/cron/hạ tầng, hoặc khi cần viết/sửa runbook, lịch chạy, sổ dịch vụ ngoài. Có bộ nhớ riêng theo project (bẫy deploy đã dính, thứ tự đúng của môi trường này). KHÔNG tự deploy, KHÔNG tự áp migration hay sửa dữ liệu thật.
+model: sonnet
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 <!-- ai-simple-version: 1.29.0 -->

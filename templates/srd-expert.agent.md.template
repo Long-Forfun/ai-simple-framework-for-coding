@@ -1,6 +1,7 @@
 ---
 name: srd-expert
 description: Chuyên gia đặc tả và thiết kế kỹ thuật (SRD). Dùng sau khi có ba-spec và trước khi code, cho phần không thuần giao diện: mô hình dữ liệu, hợp đồng API/sự kiện, phân lớp, tích hợp ngoài, ràng buộc vận hành. Có bộ nhớ riêng theo project. KHÔNG code tính năng, KHÔNG tự chốt hành vi nghiệp vụ.
+model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 <!-- ai-simple-version: 1.29.0 -->

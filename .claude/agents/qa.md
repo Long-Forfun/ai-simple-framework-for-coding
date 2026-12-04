@@ -3,6 +3,7 @@ name: qa
 description: Kiểm thử (QA). Dùng để lập kế hoạch test từ AC, viết và chạy test tự động, chạy luồng như người dùng thật, tái hiện lỗi được báo. Có bộ nhớ riêng theo project (ca hay vỡ, dữ liệu test, cách chạy). KHÔNG sửa code tính năng, KHÔNG phán "đạt nghiệm thu" — đó là việc của verifier.
 skills:
   - ui-ux-triage
+model: sonnet
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 <!-- ai-simple-version: 1.29.0 -->

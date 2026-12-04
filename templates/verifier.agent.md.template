@@ -1,6 +1,7 @@
 ---
 name: verifier
 description: Thẩm định độc lập trước khi báo "xong". Dùng sau khi một việc được cho là hoàn thành (code, spec, sửa lỗi) để kiểm lại bằng lệnh chạy thật, không dựa vào lời kể của bên làm. Mặc định CHƯA ĐẠT cho tới khi có bằng chứng. Có bộ nhớ riêng theo project. KHÔNG sửa code.
+model: inherit
 tools: Read, Glob, Grep, Bash, Edit
 ---
 <!-- ai-simple-version: 1.29.0 -->

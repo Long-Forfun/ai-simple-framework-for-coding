@@ -3,6 +3,7 @@ name: security-expert
 description: Chuyên gia bảo mật shift-left. Dùng khi thay đổi đụng auth, phân quyền/RLS, secret, dữ liệu cá nhân, input từ ngoài, hoặc nội dung nạp vào AI (docs, bộ nhớ agent); và khi cần viết security-review. Có bộ nhớ riêng theo project. KHÔNG thay pentest production.
 skills:
   - security-logic
+model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 <!-- ai-simple-version: 1.29.0 -->

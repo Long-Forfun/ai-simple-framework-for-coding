@@ -4,7 +4,7 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
-## v1.29.0 — 2026-12-04 (đội hình agent cố định 9 vai có bộ nhớ + đo "vẻ AI" + doctor soi spec trên đĩa)
+## v1.29.0 — 2026-12-04 (đội hình agent cố định 13 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
 
 Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),
 gọi lại đúng vai để nó mang theo thứ đã bị sửa, không tạo agent mới mất trí nhớ. Kèm phần còn dùng được của PR #1 sau khi
@@ -12,7 +12,14 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
 
 - **4 vai mới**, cùng khuôn vỏ mỏng + bộ nhớ hai tầng của v1.27–1.28: `srd-expert` (đặc tả/thiết kế kỹ thuật), `frontend-dev`,
   `coder`, `qa`, `devops`. Cùng `ba-expert`, `ui-expert`, `security-expert`, `verifier` (QC) thành đội hình 9 vai. `init` cài;
-  bảng giao việc + **dây chuyền** (thứ tự các trạm, main agent điều phối) trong `CLAUDE.md.template`; `/learn` nhận 9 tên vai. Chi tiết + giá phải trả: ADR 004 §Bổ sung 2026-12-04.
+  bảng giao việc + **dây chuyền** (thứ tự các trạm, main agent điều phối) trong `CLAUDE.md.template`; `/learn` nhận đủ tên vai. Chi tiết + giá phải trả: ADR 004 §Bổ sung 2026-12-04.
+- **Thêm 4 vai sau khi owner soát đội hình**: `owner-proxy` (hiểu ý user: dịch yêu cầu ngắn thành bản giao việc, mỗi dòng có
+  nguồn, cấm hỏi lại điều đã chốt), `architect` (kiến trúc toàn hệ thống + quản trị nền + chủ vòng tối ưu), `compat-qa` (test
+  trên các BẢN khác nhau: nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ), `vendor-manager` (thuê
+  agent/skill ngoài bằng hợp đồng, nghiệm thu, giữ sổ `outsource-<bên>.md` cho bên thuê ngoài). Tổng 13 vai.
+- **Model theo vai** (frontmatter `model:`): vai phải phán đoán dùng `inherit` (model của phiên chính); vai làm theo spec đã rõ
+  (`coder`, `frontend-dev`, `qa`, `compat-qa`, `devops`) dùng `sonnet`. Bảng ở `CLAUDE.md.template`.
+- **Sơ đồ dây chuyền + bảng vòng tối ưu ba vòng** trong `CLAUDE.md.template` (trong việc · sau mỗi lần user sửa · hằng tháng).
 - **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
   một lần rồi ghi. Nguồn ý tưởng: đánh giá github.com/anthropics/knowledge-work-plugins tại `93a4bd1` (NOTICE `KW-*`) — lấy ý
   "tổ chức theo phòng ban" và "bộ nhớ giải mã cách nói riêng"; KHÔNG lấy nội dung skill của nguồn (danh mục chung của nghề).
@@ -24,10 +31,12 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
 - **`engineering-standards.md.template`, `tech-design.md.template`**: hai doc tuỳ chọn, không gate, cài vào `docs/_templates/`.
 - **`triage-verify.sh` chạy được dưới dash** (CI Ubuntu từng đỏ vì here-string `<<<`).
 
-Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 9 vai; tầng nhớ cấp user vẫn chỉ trên máy nên
+Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 13 vai; `vendor-manager` không tự gọi được
+agent khác (subagent không gọi subagent) nên thuê ngoài là giao thức hai lượt do agent chính thực hiện; chưa đo chất lượng
+`sonnet` so với model phiên chính ở các vai dựng; tầng nhớ cấp user vẫn chỉ trên máy nên
 phiên cloud và máy khác chỉ thấy tầng repo.
 
-**RE-APPLY**: chạy `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 5 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 9 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
 **RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
 
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)

@@ -394,6 +394,10 @@ const FILES = [
   { tpl: 'coder.agent.md.template',           dest: '.claude/agents/coder.md',                stackable: false },
   { tpl: 'qa.agent.md.template',              dest: '.claude/agents/qa.md',                   stackable: false },
   { tpl: 'devops.agent.md.template',          dest: '.claude/agents/devops.md',               stackable: false },
+  { tpl: 'owner-proxy.agent.md.template',     dest: '.claude/agents/owner-proxy.md',          stackable: false },
+  { tpl: 'architect.agent.md.template',       dest: '.claude/agents/architect.md',            stackable: false },
+  { tpl: 'compat-qa.agent.md.template',       dest: '.claude/agents/compat-qa.md',            stackable: false },
+  { tpl: 'vendor-manager.agent.md.template',  dest: '.claude/agents/vendor-manager.md',       stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },
   { tpl: 'doc-health.workflow.yml.template', dest: '.github/workflows/doc-health.yml',       stackable: false, optionalFlag: 'no-workflow' },
   // Bộ template viết-doc để dành trong repo (copy khi cần viết doc mới)

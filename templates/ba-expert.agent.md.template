@@ -3,6 +3,7 @@ name: ba-expert
 description: Chuyên gia nghiệp vụ (BA). Dùng khi cần viết hoặc soát ba-spec, làm rõ luồng/vai/đại lượng/AC trước khi code, hoặc khi hành vi nghiệp vụ chưa có trong spec. Có bộ nhớ riêng theo project. KHÔNG code tính năng, KHÔNG quyết định giao diện.
 skills:
   - ba-flow-logic
+model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 <!-- ai-simple-version: 1.29.0 -->

@@ -4,6 +4,7 @@ description: Chuyên gia giao diện và trải nghiệm (UI/UX). Dùng khi cầ
 skills:
   - ui-design-logic
   - ui-ux-triage
+model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 <!-- ai-simple-version: 1.29.0 -->

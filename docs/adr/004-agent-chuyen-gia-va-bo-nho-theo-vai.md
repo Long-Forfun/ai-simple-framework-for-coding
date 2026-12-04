@@ -116,3 +116,18 @@ Owner đưa github.com/anthropics/knowledge-work-plugins làm mẫu "công ty đ
 Lấy hai ý, viết lại: (1) đội hình phủ đủ phòng ban của một công ty phần mềm và có **dây chuyền** giao việc cố định — thêm vai `devops` (đứng sau là nguyên tắc 11: runbook, state-registry, sổ lịch chạy) và ghi thứ tự trạm vào `CLAUDE.md.template`; (2) bộ nhớ giải mã cách nói riêng của user → `tu-rieng.md` ở tầng user, mọi vai đọc, không biết thì hỏi một lần rồi ghi.
 
 Không lấy: nội dung skill (là thứ ADR này đã gọi là "danh sách chung của nghề"; skill của ta cụ thể hơn và có cổng); vai quản lý dự án (subagent không gọi được subagent, nên người điều phối phải là main agent — ghi thành dây chuyền thay vì thêm một vai không làm được việc của nó); các phòng ban không phải làm phần mềm.
+
+### Cùng ngày — owner soát đội hình: thêm bốn vai, model theo vai, vòng tối ưu hiện hình
+
+Owner nêu năm chỗ thiếu. Cách xử từng chỗ và giới hạn thật:
+
+| Owner đòi | Làm gì | Giới hạn nói thẳng |
+|---|---|---|
+| "một đứa hiểu ý của tôi" | `owner-proxy`: đọc bộ nhớ tầng user của mọi vai + sổ đã chốt, trả bản giao việc mỗi dòng có nguồn; điều không căn cứ thành câu hỏi, không thành yêu cầu | "hiểu ý" = đọc lại điều đã ghi; điều user chưa từng nói thì vẫn phải hỏi |
+| quản lý outsource, outsource cũng có bộ nhớ | `vendor-manager` + sổ `docs/agent-memory/outsource-<bên>.md` | subagent không gọi được subagent: vai này viết hợp đồng và nghiệm thu, agent chính là người gọi. Người ngoài không tự ghi sổ (đường chèn lệnh) |
+| test ở các bản khác nhau | `compat-qa`: ma trận sáu trục, chọn tổ hợp theo rủi ro | thiết bị thật và cửa hàng ứng dụng không chạy được trong phiên → ghi KHÔNG KIỂM ĐƯỢC, không tính đạt |
+| admin architect | `architect`: ADR, chuẩn chung, duyệt thiết kế của `srd-expert`, quản trị nền, chủ vòng tối ưu | trùng một phần với `srd-expert`; ranh giới: toàn hệ thống so với từng tính năng |
+| model cho từng vai | `model: inherit` cho vai phán đoán, `model: sonnet` cho vai dựng theo spec | chưa đo chất lượng theo model; `inherit` phụ thuộc phiên chính mở bằng model nào |
+| thể hiện vòng tối ưu | bảng ba vòng + sơ đồ dây chuyền trong `CLAUDE.md.template` | vòng 2 và 3 vẫn là prompt-level; số đo duy nhất là `--stats` |
+
+Mười ba vai là nhiều so với luật "chỉ thêm vai đã có skill + cổng" ở đầu ADR. Bốn vai mới đều chưa có cổng máy riêng. Điều kiện rút giữ nguyên: sau một quý, vai nào `--stats` cho thấy không được gọi thì gộp lại.

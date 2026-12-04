@@ -3,6 +3,7 @@ name: frontend-dev
 description: Lập trình viên giao diện. Dùng để dựng hoặc sửa màn hình, component, luồng phía client theo design-spec đã có. Có bộ nhớ riêng theo project (quy ước component, lỗi giao diện user đã bắt sửa). KHÔNG tự thiết kế màn mới khi chưa có design-spec, KHÔNG đổi hành vi nghiệp vụ.
 skills:
   - ui-design-logic
+model: sonnet
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 <!-- ai-simple-version: 1.29.0 -->
