@@ -54,7 +54,7 @@ Ký hiệu loại app của chủ: **NT** ngoài trời ít rành công nghệ �
 ### Số và tiến độ
 
 **8. Thẻ số chính (điểm nhìn)** — ~6/54
-- Cấu tạo: chiếm 25–40% màn đầu; số 48–56px/500 tabular (ngoại lệ hiển thị duy nhất, xem 09 §1), đơn vị 15px hạ dòng, một dòng nhãn 13px; bo 16px; có thể nền đậm duy nhất của màn.
+- Cấu tạo: chiếm 25–40% màn đầu; số 48–56px/500 tabular (ngoại lệ hiển thị đã chốt 2026-12-05 duy nhất, xem 09 §1), đơn vị 15px hạ dòng, một dòng nhãn 13px; bo 16px; có thể nền đậm duy nhất của màn.
 - Triết lý: một con số quan trọng nhất đứng một mình, mọi thứ khác phục vụ nó.
 - Dùng khi: NT (điểm đi biển, sóng), NN (tổng cơ sở), GĐ. KHÔNG dùng khi: không có số nào trội — đừng bịa điểm nhìn.
 - Trạng thái: đang tải = khung xương đúng hình; lỗi = số cũ + giờ cập nhật + Thử lại; trống = "—" không phải 0.
