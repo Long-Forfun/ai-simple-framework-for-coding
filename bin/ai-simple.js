@@ -530,8 +530,18 @@ function cmdInit(args) {
     process.exit(0);
   }
 
+  // v1.33.0 (ADR 005) — công ty đã cài ở cấp người dùng → KHÔNG chép 26 vai: vai lõi đã có ở ~/.claude/agents,
+  // vai chuyên biệt chỉ chép khi có trong .ai-simple/bien-che.json. --local hoặc chưa có công ty → đủ đội như v1.32.
+  const company = require('../lib/company.js');
+  const wantRoles = new Set(company.projectRoles(process.cwd(), { local: !!args.local }));
+  if (company.companyInstalled() && !args.local) {
+    if (!company.readBienChe(process.cwd())) { company.writeBienChe(process.cwd(), company.suggest(process.cwd()).vai); console.log('  OK    .ai-simple/bien-che.json — biên chế đề xuất theo dấu vết repo (sửa: `ai-simple team bien-che them|bo <vai>`)'); }
+    console.log(`  INFO  công ty đã cài: vai lõi dùng bản cấp người dùng; chép vào repo ${wantRoles.size} vai chuyên biệt theo biên chế (đủ đội cho người clone không có công ty: --local)`);
+  }
   for (const f of FILES) {
     if (f.optionalFlag && args[f.optionalFlag]) { console.log(`  SKIP  ${f.dest} (--${f.optionalFlag})`); continue; }
+    const roleM = f.dest.match(/^\.claude\/agents\/(.+)\.md$/);
+    if (roleM && ROSTER.includes(roleM[1]) && !wantRoles.has(roleM[1]) && !fs.existsSync(f.dest)) continue;
     const transform = f.stackable ? STACKS[stack] : null;
     const r = copyTemplate(f.tpl.includes('/') ? path.join(PKG_ROOT, f.tpl) : TPL(f.tpl), f.dest, { force: !!args.force, transform });
     console.log(`  ${r.action === 'OK' ? 'OK   ' : 'SKIP '} ${f.dest}${r.action.startsWith('SKIP') ? ' — đã tồn tại' : ''}`);
@@ -733,9 +743,24 @@ async function cmdDoctor() {
   }
 
   // v1.29.0 — đội hình: project đã dùng agent (có docs/agent-memory) mà thiếu vai → WARN, không FAIL.
-  if (fs.existsSync('docs/agent-memory')) {
+  const companyD = require('../lib/company.js');
+  if (fs.existsSync('docs/agent-memory') && companyD.companyInstalled()) {
+    // v1.33.0 — công ty: vai lõi ở cấp người dùng, chuyên biệt theo biên chế. Thiếu = WARN; bản chép lõi cũ trong repo = WARN gợi ý (giữ nếu cần chia sẻ).
+    const userAg = path.join(process.env.AI_SIMPLE_CLAUDE_HOME || path.join(os.homedir(), '.claude'), 'agents');
+    const want = companyD.projectRoles(process.cwd());
+    const missing = companyD.LOI.filter((r) => !fs.existsSync(path.join(userAg, `${r}.md`)) && !fs.existsSync(path.join('.claude', 'agents', `${r}.md`))).concat(want.filter((r) => !fs.existsSync(path.join('.claude', 'agents', `${r}.md`))));
+    add('đội hình agent (công ty + biên chế dự án)', missing.length ? 'WARN' : 'PASS', missing.length ? `thiếu: ${missing.join(', ')} — \`ai-simple company install\` (lõi) / \`ai-simple update\` (biên chế)` : '');
+    const dup = companyD.LOI.filter((r) => fs.existsSync(path.join('.claude', 'agents', `${r}.md`)));
+    if (dup.length) add('bản chép vai lõi trong repo', 'WARN', `${dup.length} vai lõi có bản chép trong .claude/agents (đè bản công ty): giữ nếu người clone không có công ty cần dùng; không thì xoá để nhận bản công ty mới`);
+    const m = companyD.measure(process.cwd());
+    add('mô tả agent mỗi phiên nạp', 'PASS', `${m.nThuc} agent, ${m.thuc} byte (đủ đội kiểu v1.32: ${m.truoc} byte) — \`ai-simple team bien-che\``);
+  } else if (fs.existsSync('docs/agent-memory')) {
     const missing = ROSTER.filter((r) => !fs.existsSync(path.join('.claude', 'agents', `${r}.md`)));
-    add(`đội hình agent (${ROSTER.length - missing.length}/${ROSTER.length} vai)`, missing.length ? 'WARN' : 'PASS', missing.length ? `thiếu: ${missing.join(', ')} — chạy \`ai-simple init\` (file đã có được giữ nguyên)` : '');
+    add(`đội hình agent (${ROSTER.length - missing.length}/${ROSTER.length} vai)`, missing.length ? 'WARN' : 'PASS', missing.length ? `thiếu: ${missing.join(', ')} — chạy \`ai-simple init\` (file đã có được giữ nguyên) hoặc \`ai-simple company install\`` : '');
+  }
+  if (fs.existsSync('.claude/agents')) { // v1.33.0 — hồ sơ nhân sự 6 mục: project chỉ WARN (agent tự viết không bị chặn)
+    const hs = path.join(PKG_ROOT, 'lib', 'ho-so-nhan-su.js');
+    if (fs.existsSync(hs)) { const bad = require(hs).soat(require(hs).projFiles(process.cwd())); add('hồ sơ nhân sự agent (6 mục)', bad.length ? 'WARN' : 'PASS', bad.length ? `${bad.length} agent thiếu mục (vd ${path.basename(bad[0].file)}: ${bad[0].thieu.join(', ')}) — \`ai-simple update\` cho vai của ai-simple; vai tự viết thì bổ sung tay` : ''); }
   }
   if (fs.existsSync('.claude')) { const h = require('../lib/team.js').teamHookHealth(process.cwd()); add('log đội tự động (hook Task|Agent → docs/team/runs.jsonl)', h.status, h.note); }
   for (const c of specOnDiskChecks(process.cwd())) add(c.name, c.status, c.note);
@@ -773,7 +798,12 @@ function cmdUpdate(args) {
   for (const [dest, tpl] of Object.entries(CMD_SRC)) if (fs.existsSync(dest)) managed.push({ dest, tpl, keys: [] });
   if (fs.existsSync('.github/workflows/doc-health.yml') || args.workflow) managed.push({ dest: '.github/workflows/doc-health.yml', tpl: 'doc-health.workflow.yml.template', keys: [] });
   // v1.29.0 — file agent của đội hình: chỉ vai project ĐÃ cài (vai chưa cài là việc của `init`, doctor nhắc).
-  for (const r of ROSTER) { const dest = `.claude/agents/${r}.md`; if (fs.existsSync(dest)) managed.push({ dest, tpl: `${r}.agent.md.template`, keys: [] }); }
+  // v1.33.0 — vai ĐÃ có trong repo: vẫn nâng (KHÔNG xoá bản chép cũ — doctor chỉ gợi ý). Công ty đã cài: thêm vai
+  // chuyên biệt có trong biên chế mà repo chưa có. Chưa có công ty: như v1.32 (vai chưa cài là việc của `init`).
+  const companyU = require('../lib/company.js');
+  const wantU = companyU.companyInstalled() && !args.local ? new Set(companyU.projectRoles(process.cwd())) : new Set();
+  if (companyU.companyInstalled() && !args.local && !companyU.readBienChe(process.cwd())) { companyU.writeBienChe(process.cwd(), companyU.suggest(process.cwd()).vai); console.log('  NEW   .ai-simple/bien-che.json — biên chế đề xuất (vai lõi ở cấp người dùng; sửa: `ai-simple team bien-che them|bo <vai>`)'); }
+  for (const r of ROSTER) { const dest = `.claude/agents/${r}.md`; if (fs.existsSync(dest) || wantU.has(r)) managed.push({ dest, tpl: `${r}.agent.md.template`, keys: [] }); }
   let held = false;
   for (const m of managed) {
     const r = mergeManaged(m.dest, stampVersion(fs.readFileSync(TPL(m.tpl), 'utf8')), { keys: m.keys, tplRel: `templates/${m.tpl}`, oldVersion, force: !!args.force });
@@ -906,6 +936,9 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['lib flow-map --self-test (bản đồ luồng bấm được)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'flow-map.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib seed-scan --self-test (quét lịch sử git tìm ứng viên nạp bộ nhớ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'seed-scan.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ui-fingerprint --self-test', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ui-fingerprint.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib ho-so-nhan-su --self-test (hồ sơ nhân sự 6 mục, chống oan agent tự viết)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ho-so-nhan-su.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib ho-so-nhan-su (mọi template vai đủ 6 mục — FAIL ở repo nguồn)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ho-so-nhan-su.js')], { cwd: PKG_ROOT })],
+    ['lib company --self-test (công ty/dự án: cài vai, biên chế, quyết định hai cấp, văn phòng tổng)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'company.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['script mutation-suite (full: 0 false-pass/0 false-block)', () => shAsync([MUT], { cwd: PKG_ROOT }), MUT, true],
   ];
   // Skill-verifier fixtures (G1 bộ chấm điểm — self-test hợp nhất): MỌI skills/*/*-verify.sh có
@@ -1317,7 +1350,7 @@ const HELP = `ai-simple v${PKG.version} — lớp máy của phương pháp ai-s
 (não — /fl, /audit, verify-on-use — sống trong Claude Code skill cùng repo)
 
 Usage:
-  npx ai-simple init [--stack supabase|prisma|custom] [--profile tiny|core|full|scale|contracts|ops|optimization|parallel|security] [--force] [--no-workflow]
+  npx ai-simple init [--stack supabase|prisma|custom] [--profile tiny|core|full|scale|contracts|ops|optimization|parallel|security] [--force] [--no-workflow] [--local]
       Cài hook + doc-health + templates + workflow, set hooksPath, chạy self-test.
       --profile tiny: chỉ CLAUDE.md + risk tier (project < 10 file); repo nhỏ được tự gợi ý.
       Các profile ngoài tiny: bộ file cài giống core — khác biệt là nguyên tắc nào BẬT (SKILL.md §Bước 0).
@@ -1341,6 +1374,14 @@ Usage:
       ghi tự động mỗi lần giao/nhận việc. check [--strict] = cổng quy trình; office [--port 4777] [--open] [--demo] =
       văn phòng trực quan realtime; report [-o file.html] = trang tĩnh để gửi người khác. v1.32.0: bao-cao [--tinh-nang NNN]
       [--phien X] = khuôn báo cáo cho chủ; trinh --tinh-nang NNN|--nhom X = một trang trình chọn phương án; truc-ban = Bản tin sáng.
+      v1.33.0: chot --cong-ty "<điều>" = quyết định cấp công ty (QC); chot "<điều>" --ngoai-le QC-xxx = dự án đi ngược;
+      bien-che [them|bo <vai>] = vai dự án dùng (.ai-simple/bien-che.json) + số byte mô tả agent mỗi phiên nạp.
+  npx ai-simple company <install [--dry-run]|status>
+      ai-simple = công ty, mỗi repo = dự án có PM (ADR 005). install: vai LÕI vào ~/.claude/agents, vai chuyên biệt vào
+      ~/.ai-simple-user/agents, /giao vào ~/.claude/commands, khối định tuyến PM vào ~/.claude/CLAUDE.md. Không đè file đã sửa (.new).
+      Sau đó init/update ở repo chỉ chép vai chuyên biệt có trong biên chế; --local = chép đủ đội như v1.32 (cho người clone).
+  npx ai-simple office --all [--repos a,b | --root <thư mục>] [--demo] [-o file.html]
+      Văn phòng tổng: mỗi dự án một phòng (đang chạy/kẹt, việc tuần, đạt lần đầu, PM tự sửa), KPI gộp theo vai, cảnh báo lật. Chỉ đọc.
   npx ai-simple ui-fingerprint [thư-mục] [--json]
       Đo "vẻ AI" của code giao diện trên cả repo (họ màu, gradient, bo góc, bóng, emoji...) so với luật
       ui-design-logic. Báo cáo — luôn exit 0, không chặn commit.
@@ -1371,6 +1412,8 @@ switch (cmd) {
   case 'doctor': cmdDoctor(); break;
   case 'ui-fingerprint': require('../lib/ui-fingerprint.js').main(process.argv.slice(3)); break;
   case 'team': require('../lib/team.js').main(process.argv.slice(3)); break;
+  case 'company': require('../lib/company.js').main(process.argv.slice(3)); break;
+  case 'office': if (process.argv.includes('--all')) require('../lib/company.js').main(['office', ...process.argv.slice(3).filter((a) => a !== '--all')]); else require('../lib/team.js').main(['office', ...process.argv.slice(3)]); break;
   case 'user': cmdUser(process.argv[3]); break;
   case 'feature': require('../lib/feature.js').main(process.argv.slice(3)); break;
   case 'ty-le': require('../lib/ty-le.js').main(process.argv.slice(3)); break;

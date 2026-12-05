@@ -199,9 +199,9 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 
 Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-expert` trước `verifier`, bất kể việc nhỏ cỡ nào. Việc tier RED → hỏi user trước khi vai nào bắt tay làm.
 
-## Giám đốc điều hành (phiên chính) — `/giao <yêu cầu>`
+## PM dự án (phiên chính) — `/giao <yêu cầu>`
 
-Công ty nhận lệnh của chủ, giám đốc điều lính, rồi báo lại. Subagent không gọi được subagent ⇒ **giám đốc chính là phiên chính**. Giám đốc KHÔNG tự làm việc chuyên môn khi đã có vai phụ trách (trừ việc vài dòng). Vòng:
+ai-simple là công ty, repo này là dự án; **phiên chính là PM** (subagent không gọi được subagent). PM KHÔNG tự làm việc chuyên môn khi đã có vai phụ trách (trừ việc vài dòng). Vòng:
 1. **Nhận lệnh**: sổ lệnh tự ghi; `team quyet-dinh` đối chiếu điều đã chốt; mơ hồ → `owner-proxy` dịch thành bản giao việc.
 2. **Kế hoạch**: chọn vai theo bảng giao việc; mở/gắn hồ sơ F-NNN.
 3. **Giao**: độc lập → song song; phụ thuộc → tuần tự.
@@ -209,7 +209,7 @@ Công ty nhận lệnh của chủ, giám đốc điều lính, rồi báo lại
 5. **Nghiệm thu** qua `verifier`.
 6. **Báo cáo** (`team bao-cao`), đúng năm mục ngắn: Đã làm · Kết quả kiểm (lệnh + đạt/không) · Ai đã làm (vai, lượt, đạt lần đầu) · Còn thiếu hoặc cần anh quyết (≤ 3 câu hỏi) · Link (PR, hồ sơ).
 
-**Chế độ** (chi tiết + khuôn: `.claude/commands/giao.md`): *một người làm* — sửa lỗi, việc nhỏ, rõ đáp án · *thi đua, giám đốc chọn* — 2–3 vai cùng đề song song, một vai KHÔNG làm bài chấm và ghi `Chọn: pN` · *thi đua, trình chủ* — khác nhau ở điều chủ phải quyết: `team trinh` một trang ≤ 12 dòng, chủ trả "PA2" → `team chot`.
+**Chế độ** (chi tiết + khuôn: `.claude/commands/giao.md`): *một người làm* (mặc định) — sửa lỗi, việc nhỏ, rõ đáp án · *thi đua, PM chọn* (tốn gấp 2–3 lần token) — 2–3 vai cùng đề song song, một vai KHÔNG làm bài chấm và ghi `Chọn: pN` · *thi đua, trình chủ* — khác nhau ở điều chủ phải quyết: `team trinh` một trang ≤ 12 dòng, chủ trả "PA2" → `team chot`.
 
 **Trực sáng**: lịch hằng ngày gọi `sre-monitor` + `cskh` + `patch-keeper`; `npx ai-simple team truc-ban` in Bản tin sáng ≤ 12 dòng.
 

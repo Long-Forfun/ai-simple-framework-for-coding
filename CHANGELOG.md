@@ -4,6 +4,21 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
+## v1.33.0 — 2026-12-05 (công ty / dự án: hồ sơ nhân sự 6 mục, vai lõi cấp người dùng, biên chế theo dự án, PM)
+
+Nguồn: chủ chốt "mỗi vị trí giống người thật: có vai trò, phạm vi, kỹ năng, bộ nhớ" + duyệt hướng "ai-simple = công ty, mỗi repo = dự án có PM". Chi tiết + giới hạn: ADR 005.
+
+- **Hồ sơ nhân sự**: 26 vai + context-router sắp lại đủ 6 mục `## Vai trò · Phạm vi · Kỹ năng · Bộ nhớ · Đầu vào / Đầu ra · Chỉ số` (giữ nội dung cũ; thêm `skills:` cho srd-expert, mobile-dev, privacy-officer, devops, verifier, doc-writer). Cổng `lib/ho-so-nhan-su.js` (+ `--self-test`, thêm tay vào `jobs`): template thiếu mục → FAIL trong `npm test`; `doctor` ở project → WARN (agent project tự viết không bị chặn).
+- **`ai-simple company install [--dry-run]`**: 10 vai LÕI → `~/.claude/agents/`, 16 vai chuyên biệt → kho `~/.ai-simple-user/agents/`, `/giao` → `~/.claude/commands/`, sổ `~/.ai-simple-user/{agent-memory,logic,quyet-dinh-cong-ty.md,cong-ty.json}`, khối định tuyến PM (1152 byte) vào `~/.claude/CLAUDE.md` (chỉ thay trong khối đánh dấu). File người dùng đã sửa → giữ, bản mới ghi `.new`.
+- **Biên chế theo dự án** `.ai-simple/bien-che.json` + `ai-simple team bien-che [them|bo <vai>]`: công ty đã cài → `init`/`update` chỉ chép vai chuyên biệt trong biên chế (đề xuất theo dấu vết repo); `--local` hoặc chưa có công ty → đủ đội như v1.32. `update` không xoá bản chép cũ; `doctor` WARN gợi ý.
+- **Đo byte mô tả agent mỗi phiên nạp** (`team bien-che`, `doctor`), số thật: kiểu v1.32 (27 vai trong repo) **11380 byte**; bản sao ForFish sau update v1.33 với công ty **9096 byte** (22 vai: 10 lõi + 11 chuyên biệt đề xuất + router; đo thật trên máy 9343 byte vì router ForFish tự viết); repo dự án gọn (chỉ lõi + router) ≈ 4,2 KB; repo KHÔNG dùng ai-simple trên máy có công ty: **3877 byte** mô tả lõi + 1152 byte khối CLAUDE.md (trước v1.33: 0) — cái giá có chủ ý.
+- **Quyết định hai cấp**: `team chot --cong-ty "<điều>" [--thay QC-xxx]` (QC-NNN); `team chot "<điều>" --ngoai-le QC-xxx` cho dự án đi ngược; hook prompt kiểm lật với cả QC và QD; `team quyet-dinh` liệt kê hai cấp.
+- **PM dự án** thay "giám đốc" trong `CLAUDE.md.template` và `/giao`; mặc định một người làm, thi đua ghi rõ tốn gấp 2–3 lần token.
+- **Hook gợi ý định tuyến** (UserPromptSubmit): một dòng "Gợi ý giao: …" theo từ khoá; không in cho câu hỏi/câu ngắn/lệnh `/`. **Đo kỷ luật PM**: PostToolUse `Edit|Write|MultiEdit` ghi `pm-tu-sua` khi phiên chính sửa file ngoài `docs/`; `team kpi` + văn phòng có "PM tự làm"; `team check` WARN F-NNN có > 3 file mã PM tự sửa mà không giao ai. Không chặn. Giới hạn: Claude Code tự quyết giao việc theo mô tả agent + CLAUDE.md — không ép được 100%; `/giao` là lối vào chắc chắn nhất.
+- **`ai-simple office --all [--repos a,b | --root dir] [--demo] [-o file]`**: văn phòng tổng — mỗi dự án một phòng (đang chạy/kẹt, việc tuần, đạt lần đầu, PM tự sửa), nhân viên KPI gộp theo vai, cảnh báo lật. Chỉ đọc.
+
+**RE-APPLY**: chạy `npx ai-simple company install` một lần trên mỗi máy (rồi `npx ai-simple update` ở từng repo — sinh `.ai-simple/bien-che.json`, ghép thêm hook `Edit|Write|MultiEdit`); repo cần chia sẻ đội cho người clone không có công ty thì giữ bản chép cũ hoặc `init --local`; khởi động lại phiên Claude Code.
+
 ## v1.32.0 — 2026-12-05 (giám đốc điều hành, thi đua best-of-N, khối Vận hành & Khách hàng, 26 vai)
 
 - **Giám đốc = phiên chính**: mục "Giám đốc điều hành" trong `CLAUDE.md.template` (nhận lệnh → kế hoạch → giao song song/tuần tự → theo dõi, tối đa 3 vòng rồi BÁO USER → nghiệm thu `verifier` → báo cáo năm mục cố định). Lệnh mới `/giao <yêu cầu>` (`templates/giao.command.md.template` → `.claude/commands/giao.md`, `update` quản gộp 3 chiều).
