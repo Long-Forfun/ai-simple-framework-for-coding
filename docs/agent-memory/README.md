@@ -158,6 +158,8 @@ npx ai-simple team done --task T-012                                   # user đ
 npx ai-simple team status                                              # việc nào đang ở trạm nào
 ```
 
+Từ v1.31.0 hook Claude Code tự ghi mỗi lượt giao/trả (`kind: bat-dau|xong`, kèm thời gian và tính năng nếu lời giao nhắc `F-NNN`) — lệnh tay ở trên vẫn dùng để ghi kết quả do trạm sau quyết, đóng việc, và dòng `BÁO USER`. Soát dây chuyền: `npx ai-simple team check`; xem trực quan: `npx ai-simple team office`.
+
 Kết quả `dat` / `chua-dat` của một vai do trạm SAU nó quyết (thường là `qa` hoặc `verifier`), không do chính vai đó tự khai.
 
 **Hồ sơ tính năng và vòng hội tụ** (ý tưởng từ github/spec-kit, NOTICE `SK-*`): tính năng mới có hồ sơ `docs/features/NNN-ten/` với mã việc `F-NNN` — dùng mã này khi ghi sổ. Hồ sơ trỏ tới ba-spec, luồng, design-spec, thiết kế ở chỗ chính của chúng, không chép. `verifier` ghi từng tiêu chí chưa đạt vào `con-thieu.md`; agent chính giao lại đúng vai ghi trên dòng đó; lặp tới khi `npx ai-simple feature status F-NNN` báo "đã hội tụ". Luật ba vòng bên dưới vẫn áp cho từng vai.
