@@ -4,7 +4,7 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
-## Chưa phát hành
+## v1.30.0 — 2026-12-05 (bộ 26 component + triết lý 54 bộ mẫu)
 
 - ui-design-logic: thêm `references/10-bo-component.md` (26 component gộp trùng từ 54 bộ mẫu FCL: cấu tạo, dùng khi/không dùng khi theo loại app, trạng thái bắt buộc, triết lý từng bộ, 10 nguyên tắc) + mẫu sống `assets/bo-component.html` (sáng/tối) + 1 dòng [DEF] trong SKILL.md + eval 12.
 
