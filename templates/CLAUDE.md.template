@@ -29,7 +29,7 @@
 5. Gặp hành vi chưa có trong spec: CẤM bỏ qua im lặng. Trạng thái thuộc ma trận mục 4 → làm mặc định an toàn nhất + ghi `## Assumptions` + bổ sung 1 dòng vào spec CÙNG COMMIT; hành vi nghiệp vụ → handoff ngược BA; HOW-nhìn → handoff design.
 6. Vùng miễn test giữ đúng 3 ca của nguyên tắc 04 (pure UI tweak / config-only / doc-only). "Sửa 1 dòng nên khỏi test" KHÔNG phải một ca.
 7. Cắt góc có trần biết trước → để lại `// nợ: <trần là gì>, <điều kiện nâng cấp>`. Thiếu vế thứ hai thì nợ sẽ mục.
-8. <quy ước riêng của project, vd TypeScript strict mode>
+8. <quy ước riêng của project, vd TypeScript strict mode>. Đội nhiều người hoặc có chuẩn công ty (đặt tên, mẫu phản hồi API + mã lỗi, phân lớp, vùng nhạy cảm, định nghĩa xong theo vai): viết thành doc app-map từ docs/_templates/engineering-standards.md.template rồi trỏ tới nó ở đây thay vì nhồi vào file này
 
 ## Commit convention
 ```
@@ -124,14 +124,78 @@ Skill chuyên môn (BA/design/triage nếu đã cài) tự kích hoạt theo mô
 KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho quy trình máy.
 
 ## Agent chuyên gia (vỏ mỏng trỏ skill + bộ nhớ theo vai)
-| Agent | Giao khi |
-|---|---|
-| `ba-expert` | viết/soát ba-spec, hành vi nghiệp vụ chưa có trong spec |
-| `ui-expert` | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
-| `security-expert` | đụng auth, quyền, secret, dữ liệu cá nhân, nội dung nạp vào AI |
-| `verifier` | TRƯỚC khi báo "xong" việc có AC: thẩm định độc lập, mặc định CHƯA ĐẠT |
+| Agent | Model | Giao khi |
+|---|---|---|
+| `owner-proxy` | phiên chính | ĐẦU việc, khi yêu cầu ngắn/mơ hồ: dịch ý user thành bản giao việc có nguồn, chỉ hỏi điều chưa từng chốt |
+| `architect` | phiên chính | chạm cấu trúc chung, duyệt thiết kế kỹ thuật, ADR + chuẩn chung, chạy vòng tối ưu của đội |
+| `ba-expert` | phiên chính | viết/soát ba-spec, hành vi nghiệp vụ chưa có trong spec |
+| `srd-expert` | phiên chính | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
+| `ui-expert` | phiên chính | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
+| `prototype-planner` | phiên chính | ngay sau ba-spec, trước khi dựng: cây điều hướng, từng màn, từng nút, từng luồng → trang bấm được (`ai-simple flow-map`) nối về NV + AC, user sửa và ghim góp ý ngay trên trang; thay Figma |
+| `proportion-expert` | phiên chính | chốt con số thiết kế: thang chữ, khoảng cách, chia khung (tỷ lệ vàng), nút và ô, vùng chạm; phong thuỷ khi khách yêu cầu (`ai-simple ty-le`) — luật dễ dùng luôn thắng |
+| `frontend-dev` | sonnet | dựng/sửa màn hình, component theo design-spec đã có |
+| `db-expert` | phiên chính | migration, quyền theo hàng (RLS), index, truy vấn chậm, đổi schema trên DB đang chạy — không tự áp lên DB thật |
+| `mobile-dev` | sonnet | phần chỉ có trên điện thoại: plugin native, quyền thiết bị, thông báo, kho cục bộ, build Android/iOS — không tự nộp cửa hàng |
+| `coder` | sonnet | hiện thực AC phần logic/API/dữ liệu, sửa lỗi phía server |
+| `optimizer` | phiên chính | code đúng nhưng khó sửa hoặc chạy chậm: dọn code, tối ưu hiệu năng — đo trước/sau, không đổi hành vi |
+| `qa` | sonnet | lập kế hoạch test từ AC, viết + chạy test, tái hiện lỗi (được sửa file test) |
+| `compat-qa` | sonnet | trước phát hành / sau thay đổi chạm giao diện-lưu trữ-đồng bộ: chạy luồng chính trên ma trận nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ |
+| `security-expert` | phiên chính | đụng auth, quyền, secret, dữ liệu cá nhân, nội dung nạp vào AI |
+| `patch-keeper` | sonnet | hằng ngày + sau mỗi cảnh báo: quét lỗ hổng thư viện, chuẩn bị bản vá nhỏ nhất trên nhánh riêng, chạy test — không tự merge |
+| `devops` | sonnet | chuẩn bị phát hành (checklist, thứ tự, đường quay lui), sự cố tiến trình nền, runbook — không tự deploy |
+| `verifier` | phiên chính | QC — TRƯỚC khi báo "xong" việc có AC: thẩm định độc lập, mặc định CHƯA ĐẠT, không sửa gì |
+| `doc-writer` | sonnet | hướng dẫn sử dụng theo vai, trang trợ giúp, sổ tay vận hành, ghi chú phát hành |
+| `video-producer` | sonnet | video hướng dẫn/demo quay từ app thật bằng kịch bản tự động, có giọng + phụ đề |
+| `mkt-video` | phiên chính | video quảng cáo, video ngắn mạng xã hội — một thông điệp, mọi con số có nguồn, không tự đăng |
+| `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: viết hợp đồng thuê agent/skill ngoài, nghiệm thu, ghi sổ cho bên thuê ngoài |
 
-Việc nhỏ một file thì tự làm, không giao. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
+**Model**: "phiên chính" = agent chạy bằng model của phiên đang mở (`model: inherit`) — các vai phải phán đoán. Mở phiên bằng model mạnh nhất bạn có thì các vai này dùng model đó. `sonnet` = vai làm theo spec đã rõ, khối lượng lớn. Đổi model một vai: sửa dòng `model:` đầu file `.claude/agents/<vai>.md`.
+
+**Dây chuyền** (agent chính là người điều phối — subagent không gọi được subagent khác, nên vai nào "trả về vai khác" thì agent chính giao tiếp):
+
+```text
+user ─► owner-proxy ─► ba-expert ─► prototype-planner (luồng bấm được, user duyệt) ─► architect (khi chạm cấu trúc chung)
+                                   ├► srd-expert (dữ liệu/API)  ─► coder ────────┐
+                                   └► ui-expert (màn hình)      ─► frontend-dev ─┤
+        ┌────────────────────────────────────────────────────────────────────────┘
+        └► qa ─► compat-qa ─► security-expert (vùng nhạy cảm) ─► verifier ─► devops ─► user duyệt
+việc không vai nào phủ ─► vendor-manager ─► agent/skill ngoài ─► verifier
+```
+
+Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ hồ, không bỏ `verifier`.
+
+**Giao việc theo loại** (số trạm đi theo RỦI RO, không theo độ dài yêu cầu — mỗi lần gọi một vai là một context mới phải đọc lại bộ nhớ + skill, gọi thừa là tốn):
+
+| Loại việc | Gọi theo thứ tự | Không gọi |
+|---|---|---|
+| Hỏi, giải thích, "kiểm tra giúp" | agent chính tự trả lời, không sửa gì | mọi vai |
+| Sửa nhỏ đã rõ trong 1 file (chữ, màu, config) | agent chính tự làm | mọi vai |
+| Lỗi logic/server, tái hiện được | `coder` (kèm test hồi quy) → `verifier` | BA, UI, SRD |
+| Lỗi chưa tái hiện được | `qa` tái hiện trước → vai dựng tương ứng → `verifier` | — |
+| Lỗi giao diện, "màn này sai" | `ui-expert` phân loại → `frontend-dev` → `verifier` (spec sai thì về `ba-expert`) | SRD, coder |
+| Lỗi chỉ có ở một thiết bị/bản | `compat-qa` tái hiện → vai dựng → `compat-qa` chạy lại đúng ô đó | BA, SRD |
+| Sự cố đang chạy thật, cron, deploy | `devops` (runbook trước) → `coder` nếu phải sửa → `verifier` | BA, UI |
+| Việc nhỏ đã có trong spec | vai dựng → `qa` → `verifier` | owner-proxy, BA |
+| Tính năng mới hoặc yêu cầu mơ hồ | cả dây chuyền, bắt đầu từ `owner-proxy` | — |
+| Đổi dữ liệu, schema, API | `srd-expert` (+ `architect` nếu chạm cấu trúc chung) → `db-expert` (migration, quyền) → `coder` → `qa` → `verifier` → `devops` | UI nếu không có màn |
+| Việc chỉ có trên app điện thoại | `mobile-dev` → `compat-qa` → `verifier` | BA, SRD nếu không đổi hành vi |
+| Dọn code không đổi hành vi | `architect` (khi nhiều module) → `optimizer` → `verifier` | BA, UI, coder |
+| Chạy chậm, nặng, tốn tài nguyên | `optimizer` (đo trước/sau) → `compat-qa` nếu chậm chỉ ở một bản → `verifier` | BA, UI |
+| "Nhìn như AI", làm lại giao diện | `ui-expert` (đo `ui-fingerprint` trước/sau) → `frontend-dev` → `verifier` | SRD, coder |
+| Chuẩn bị phát hành | `patch-keeper` (quét) → `compat-qa` → `devops` | — |
+| Cảnh báo lỗ hổng thư viện, quét hằng ngày | `patch-keeper` → `verifier` → user duyệt merge (bản lớn: hỏi user trước) | BA, UI, SRD |
+| Tính năng/màn mới có giao diện | `ba-expert` → `prototype-planner` (bản mẫu bấm được, user duyệt luồng) → `ui-expert` → `frontend-dev` → `prototype-planner` soát lệch → `verifier` | — |
+| Tính năng xong, cần hướng dẫn người dùng | `doc-writer` (+ `video-producer` nếu cần video) → `verifier` | coder, SRD |
+| Video quảng cáo cho sản phẩm | `mkt-video` → user duyệt trước khi đăng | coder, SRD |
+| Ngoài chuyên môn của đội | `vendor-manager` | — |
+
+Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-expert` trước `verifier`, bất kể việc nhỏ cỡ nào. Việc tier RED → hỏi user trước khi vai nào bắt tay làm.
+
+**Hồ sơ tính năng**: tính năng mới có một hồ sơ `docs/features/NNN-ten/` (`npx ai-simple feature new "<tên>"`), trỏ tới sản phẩm của từng trạm (không chép). `verifier` ghi việc còn thiếu vào `con-thieu.md`; agent chính giao lại đúng vai cho tới khi `npx ai-simple feature status <mã>` báo đã hội tụ.
+
+**Điều phối** (việc của agent chính, chi tiết ở `docs/agent-memory/README.md`): mỗi lần giao có phiếu năm dòng; ghi sổ `npx ai-simple team log` lúc giao và lúc có kết quả; xem `team status` đầu phiên; một vai chưa đạt ba lần ở cùng một việc → dừng, báo user. KPI từng vai: `npx ai-simple team kpi`. Vòng tối ưu của đội: cùng file đó.
+
+Việc nhỏ một file thì tự làm, không giao. Đây là đội hình CỐ ĐỊNH: gọi đúng tên vai để nó đọc lại bộ nhớ của chính nó (thứ user đã sửa nó trước đây) — đừng tạo agent mới cùng việc với tên khác, agent mới không có trí nhớ. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
 
 ## Workflow trọng yếu
 - Feature mới → `docs/app-map/21-feature-workflow.md`

@@ -82,6 +82,7 @@ Agent bị CẤM tự nâng quyền cho chính mình: không tự set env consen
 - Thiết kế vNext, amendments hội đồng phản biện, roadmap 5 phase: `docs/adr/001-vnext-git-native-parallel-self-evolving.md`
 - **Zero-command**: user nói tự nhiên là đủ — skill tự kích hoạt theo description, KHÔNG bắt user
   chọn skill/command. Bảng pointer triệu chứng → đích (chỉ trỏ, nguồn sự thật ở references TỪNG skill):
+  - Project có đội hình agent (`.claude/agents/` do `init` cài): AI LÀM việc gì gọi vai nào → bảng "Giao việc theo loại" trong `CLAUDE.md` của project; skill dưới đây là chuyên môn mà các vai đó nạp
   - Nhu cầu/tính năng mới còn mơ hồ, "phân tích nghiệp vụ" → `ba-flow-logic`
   - Build/design UI, "thêm màn hình", "make it pretty" → `ui-design-logic`
   - UI "xấu/rối/nhìn như AI" → `ui-design-logic` 06 §3 (phân loại 4-case, có đường handoff BA)

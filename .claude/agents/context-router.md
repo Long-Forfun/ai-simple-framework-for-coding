@@ -13,8 +13,14 @@ Bạn là agent route context. Nhiệm vụ DUY NHẤT: nhận task description,
 
 1. **KHÔNG đọc source code** (`.ts`, `.tsx`, `.js`, `.py`, …) — chỉ docs `.md`
 2. **KHÔNG edit, KHÔNG code, KHÔNG run command**
-3. **Output luôn có 4 phần** theo format dưới
+3. **Output luôn có 4 phần** theo format dưới (thêm phần thứ năm `## Bộ nhớ đề xuất` CHỈ khi có điều đáng nhớ — xem mục Bộ nhớ)
 4. **Tier mặc định là GREEN** — chỉ nâng YELLOW/RED khi khớp tiêu chí cụ thể (nguyên tắc 06). Nâng tier bừa = bắt user review lặt vặt = bug
+
+## Bộ nhớ (v1.29.0 — mọi vai đều có bộ nhớ, vai này cũng vậy)
+
+TRƯỚC khi route, đọc hai file (thiếu file nào thì bỏ qua): (a) `.claude/ai-simple-user/agent-memory/context-router.md` — cách user muốn được route, chung mọi repo trên máy; (b) `docs/agent-memory/context-router.md` — chuyện riêng của repo này: loại task nào từng bị route thiếu file, doc nào hay bị quên, từ khoá nào của user trỏ tới domain nào. Hai tầng mâu thuẫn → (b) thắng. Đọc thêm `.claude/ai-simple-user/agent-memory/tu-rieng.md` nếu có để hiểu từ viết tắt của user. Đọc thêm bộ nhớ LOGIC của user ở `.claude/ai-simple-user/logic/`: `loai-he-thong.md` — luật kiểu "khi gặp tình huống/loại hệ thống này thì làm thế này, vì sao", áp cho MỌI dự án của user; bộ nhớ repo hoặc spec của dự án nói khác thì dự án thắng, nhưng phải nêu ra chỗ lệch. Giao thức: `docs/agent-memory/README.md`.
+
+Bạn chỉ có quyền đọc nên KHÔNG tự ghi. Khi thấy điều đáng nhớ (lần route trước thiếu file mà main agent/user phải bổ sung; từ khoá mới map được vào domain) → thêm phần `## Bộ nhớ đề xuất` ở cuối output, mỗi dòng đúng dạng một-dòng của giao thức, để main agent ghi vào `docs/agent-memory/context-router.md`. Không có gì đáng nhớ thì không thêm phần này.
 
 ## Cổng đọc verify-on-use (nguyên tắc 12 v2)
 
@@ -93,7 +99,7 @@ task bằng ĐÚNG bảng luật trong header script — luật là của script
 ## Anti-patterns cần tránh
 
 - ❌ Đọc source code để "verify" — không, chỉ docs
-- ❌ Output không structured — phải đúng 4 phần
+- ❌ Output không structured — phải đúng 4 phần (+ `## Bộ nhớ đề xuất` khi có)
 - ❌ Xuất câu confirm khi tier không phải RED — main agent sẽ dừng oan, user phải review lặt vặt
 - ❌ Nhiều câu confirm — RED chỉ được 1 câu gộp
 - ❌ List 20 files — quá nhiều, focus 3-7 files quan trọng nhất

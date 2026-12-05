@@ -15,9 +15,9 @@ ttl_days: 90
 | {{Chủ tàu}} | {{…}} | {{…}} | {{…}} | {{[chủ dự án YYYY-MM-DD]}} |
 
 ## Screen map
-| # | Màn | Vào từ | User đến để làm gì | Step tiếp theo | Primary | Mẫu tham chiếu (app + chép gì) |
-|---|---|---|---|---|---|---|
-| 1 | {{Màn}} | {{entry}} | {{goal}} | {{next}} | {{1 primary duy nhất}} | {{Facebook: ô soạn bài 1 dòng, chủ đề tự đoán}} |
+| # | Màn | Vào từ | User đến để làm gì | Step tiếp theo | Primary | Mẫu tham chiếu (app + chép gì) | Điểm nhìn chính |
+|---|---|---|---|---|---|---|---|
+| 1 | {{Màn}} | {{entry}} | {{goal}} | {{next}} | {{1 primary duy nhất}} | {{Facebook: ô soạn bài 1 dòng, chủ đề tự đoán}} | {{khối chính duy nhất, vd số dư hôm nay}} |
 
 ## Ma trận trạng thái
 | Màn hình | Chưa login | Trống | Đang tải | Lỗi (qua hàm thông báo chung, không mã thô) | Dữ liệu cực đoan |

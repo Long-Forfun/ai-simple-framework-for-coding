@@ -98,6 +98,11 @@ Task mới cả app: đủ ma trận màn hình × viewport.
 | (C) "Xấu" nhưng thật ra THIẾU hành vi | Màn thiếu trạng thái/nghiệp vụ mà spec cũng không có | KHÔNG sửa UI — handoff BA (ba-flow-logic), spec sai/thiếu |
 | (D) App thật đang lỗi chức năng | Button không bấm được, sai dữ liệu, sai role, treo | ui-ux-triage (test như user thật, phân bucket) |
 
+**Đo trước khi sửa case B** (v1.29.0 · [DEF] · ép bởi `lib/ui-fingerprint.js`, báo cáo — không chặn): chạy `npx ai-simple ui-fingerprint`,
+ghi số TRƯỚC (số họ màu so với luật 04 §1; mật độ gradient / họ tím / bo góc lớn / bóng nặng / emoji / màu rời trên 1000 dòng),
+sửa, chạy lại ghi số SAU. "Đỡ giống AI hơn" phải là một hiệu số. Mẫu đã nằm trong design-system hoặc mục Ngoại lệ đã duyệt
+không phải vi phạm; repo dùng token thuần ra 0 họ màu là đúng.
+
 **Guardrail redesign (case A/B): đổi HOW nhìn, giữ WHAT chạy.** Được đổi: layout, spacing,
 component, hierarchy, density, mobile adaptation. KHÔNG tự đổi: AC, permission, flow, dữ liệu,
 trạng thái nghiệp vụ — muốn đổi là việc BA, handoff ngược. Đổi token toàn cục / tái cấu trúc nav

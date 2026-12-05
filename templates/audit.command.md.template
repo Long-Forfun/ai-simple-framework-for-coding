@@ -47,6 +47,11 @@ Chọn 3 doc theo **hotspot = tần suất được route (đếm trong `docs/.f
 - Đối chiếu từng khẳng định với `_generated/schema.md` + source code thật
 - Liệt kê: ĐÚNG / SAI / KHÔNG KIỂM ĐƯỢC — khẳng định SAI là phát hiện nghiêm trọng nhất của audit
 
+## Bước 2b — Đội hình agent (chỉ khi project có `docs/agent-memory/`)
+- Chạy `sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh --stats`: số lần user sửa từng vai theo tháng. Vai nào không giảm qua quý → soát bộ nhớ + skill của vai đó. Vai nào 0 lần được gọi cả quý → đề xuất gộp vai.
+- Liệt kê file `docs/agent-memory/outsource-*.md`: loại việc nào đã thuê ngoài ≥ 3 lần → đề xuất thêm vai cố định hoặc skill.
+- Đưa cả hai vào backlog ở Bước 4; việc soát do vai `architect` làm, user duyệt.
+
 ## Bước 3 — Đối chiếu bảng tín hiệu→hành động (nguyên tắc 12)
 
 Duyệt bảng tín hiệu trong `methodology/12-self-optimization.md` (hoặc bản project): tín hiệu nào ĐANG bắn mà chưa có hành động.

@@ -4,6 +4,96 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
+## v1.30.0 — 2026-12-05 (bộ 26 component + triết lý 54 bộ mẫu)
+
+- ui-design-logic: thêm `references/10-bo-component.md` (26 component gộp trùng từ 54 bộ mẫu FCL: cấu tạo, dùng khi/không dùng khi theo loại app, trạng thái bắt buộc, triết lý từng bộ, 10 nguyên tắc) + mẫu sống `assets/bo-component.html` (sáng/tối) + 1 dòng [DEF] trong SKILL.md + eval 12.
+
+## v1.29.0 — 2026-12-04 (đội hình agent cố định 22 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
+
+Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),
+gọi lại đúng vai để nó mang theo thứ đã bị sửa, không tạo agent mới mất trí nhớ. Kèm phần còn dùng được của PR #1 sau khi
+gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh chính đã viết lại hai skill đó ở v1.26.0 từ án lệ 8 repo).
+
+- **4 vai mới**, cùng khuôn vỏ mỏng + bộ nhớ hai tầng của v1.27–1.28: `srd-expert` (đặc tả/thiết kế kỹ thuật), `frontend-dev`,
+  `coder`, `qa`, `devops`. Cùng `ba-expert`, `ui-expert`, `security-expert`, `verifier` (QC) thành đội hình 9 vai. `init` cài;
+  bảng giao việc + **dây chuyền** (thứ tự các trạm, main agent điều phối) trong `CLAUDE.md.template`; `/learn` nhận đủ tên vai. Chi tiết + giá phải trả: ADR 004 §Bổ sung 2026-12-04.
+- **Thêm 4 vai sau khi owner soát đội hình**: `owner-proxy` (hiểu ý user: dịch yêu cầu ngắn thành bản giao việc, mỗi dòng có
+  nguồn, cấm hỏi lại điều đã chốt), `architect` (kiến trúc toàn hệ thống + quản trị nền + chủ vòng tối ưu), `compat-qa` (test
+  trên các BẢN khác nhau: nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ), `vendor-manager` (thuê
+  agent/skill ngoài bằng hợp đồng, nghiệm thu, giữ sổ `outsource-<bên>.md` cho bên thuê ngoài). Thêm `optimizer` (dọn code + tối ưu hiệu năng, đo trước/sau, không
+  đổi hành vi). Thêm `patch-keeper` (quét lỗ hổng thư viện hằng
+  ngày, chuẩn bị bản vá nhỏ nhất trên nhánh riêng, không tự merge) + mẫu workflow tuỳ chọn `dep-audit` chạy `npm audit` mỗi ngày.
+  Đo 2026-12-04 bằng `npm audit`: ForFish 2 nghiêm trọng + 2 cao, SDMap 3 + 11, AMS-Aqua 2 + 3, CRM 8 + 27; không repo nào có
+  quét tự động. Tổng 15 vai.
+- **Model theo vai** (frontmatter `model:`): vai phải phán đoán dùng `inherit` (model của phiên chính); vai làm theo spec đã rõ
+  (`coder`, `frontend-dev`, `qa`, `compat-qa`, `devops`) dùng `sonnet`. Bảng ở `CLAUDE.md.template`.
+- **Sơ đồ dây chuyền + bảng "giao việc theo loại"** trong `CLAUDE.md.template`: 20 loại việc → gọi vai nào theo thứ tự nào, vai nào
+  KHÔNG gọi (hỏi và sửa nhỏ 1 file thì agent chính tự làm). Bảng vòng tối ưu ba vòng nằm ở `docs/agent-memory/README.md`.
+- **Nối đội hình vào phần còn lại của framework** (soát tương thích, 6 chỗ hở): `update` quản luôn file agent đã cài (gộp 3
+  chiều — đo: nâng từ v1.28.0, luật riêng project thêm vào `ba-expert` còn nguyên, bản vá mới vào đủ); `doctor` WARN khi thiếu
+  vai; `/audit` có Bước 2b chạy `--stats` + đếm thuê ngoài; `/fl` trỏ bảng giao việc; vai dựng theo nguyên tắc 13 khi chạy song
+  song (chỉ sửa trong lot đã claim); vai nạp skill có đội con (`ba-flow-logic`, `ui-ux-triage`) làm tuần tự vì subagent không
+  dựng được đội con; skill nền có dòng trỏ tới bảng giao việc.
+- **Sổ điều phối `ai-simple team`** (`lib/team.js`, zero-dep, 12 fixture): agent chính ghi `team log` lúc giao và lúc có kết quả;
+  `team status` cho biết việc nào đang ở trạm nào; `team kpi` cho từng vai: lượt giao, đạt lần đầu, chưa đạt, bị chặn, user sửa.
+  Luật ba vòng: một vai chưa đạt ba lần ở cùng một việc → cờ BÁO USER. Sổ ở `docs/team/runs.jsonl` trong git.
+- **Rà lại github.com/msitarzewski/agency-agents tại `dca2ec4`**: lấy ý người điều phối giữ trạng thái + phiếu bàn giao
+  (NOTICE `AG-orchestrator`); thêm hai vai mà 4 repo tiêu thụ thật sự thiếu — `db-expert` (migration, RLS, index; CRM có 1.183
+  migration, AMS-Aqua 144) và `mobile-dev` (3/4 repo có bản cài điện thoại). Các vai khác của nguồn (i18n, data, pháp lý,
+  marketing…) đi qua `vendor-manager`, không thành vai cố định.
+- **Nạp trí nhớ từ lịch sử + dùng một nhân viên ở nhiều project**: `ai-simple seed-scan` lọc ứng viên từ `git log` (revert, lần chủ
+  dự án bắt sửa, lần "chốt"; chỉ đọc; 5 fixture). `ai-simple user status|sync` + biến `AI_SIMPLE_USER_REMOTE`: kho nhớ cấp user
+  có thể là clone của một repo riêng tư của user — máy khác và phiên cloud lấy về; lệch thì dừng, không tự gộp (6 fixture).
+  Mặc định vẫn chỉ trên máy. Đo `seed-scan` 2026-12-04: ForFish 55 ứng viên / 1.510 commit, SDMap 7 / 866, CRM 5 / 5.374,
+  AMS-Aqua 0 / 780. Thêm `--docs`: quét dòng quyết định trong *.md đã commit (bỏ heading, changelog, _generated),
+  evidence = path:dòng — đo trên 10 repo của owner: tổng 958 ứng viên (AMS-Aqua 472 dòng tài liệu dù 0 ứng viên commit).
+- **Bộ nhớ LOGIC theo lĩnh vực** (`~/.ai-simple-user/logic/<lĩnh-vực>.md`, tầng user): luật dạng "khi gặp X thì làm Y, vì Z" áp cho
+  mọi dự án — 16 lĩnh vực (thẩm mỹ, nút và chữ, câu chữ và ngôn ngữ, mật độ thông tin, cây điều hướng, thiết bị, bản đồ,
+  trải nghiệm, xác thực, quản trị, dữ liệu, triển khai, loại hệ thống, cách làm việc, video-tài liệu…); mỗi vai đọc đúng lĩnh vực của mình. Luật font của `ui-design-logic`: gu
+  "cấm ở mọi dự án tôi làm" sống ở `logic/tham-my.md` (+1 eval).
+- **`ai-simple flow-map`** (`lib/flow-map.js`, zero-dep, 10 fixture): từ một file JSON (màn, nút, luồng, NV, AC) dựng trang HTML tự chứa —
+  mọi màn trên một màn hình, mũi tên theo nút, chọn luồng để làm sáng, bấm nút sang màn kế, cột phải hiện NV/AC/trạng thái;
+  máy bắt nút chết, màn mồ côi, luồng đứt, thiếu/thừa nút chính, thiếu trạng thái. Thay Figma ở khâu lập kế hoạch.
+  User sửa thẳng trên trang (nhãn, nút dẫn đi đâu, thêm/xoá màn và nút), ghim góp ý vào từng màn/nút, lưu ra file
+  `.flows.json`; trang dùng chính hàm kiểm của CLI nên máy kiểm lại sau mỗi lần sửa; `prototype-planner` xử lý từng góp ý.
+- **Nguyên tắc "làm cho đẹp"** (`ui-design-logic/references/09-lam-cho-dep.md`, 11 nguyên tắc có con số): một điểm nhìn chính mỗi màn,
+  ba tầng thứ bậc, lưới thẻ số đều, một màu nhấn dưới 10% diện tích, bề mặt sạch, dữ liệu như thật, khoảng giữa khối gấp đôi khoảng
+  trong khối, chuyển động theo ngân sách của loại màn, đổi bố cục theo khổ, chụp đủ 4 khổ. Ý tưởng từ quan sát Flutter Component
+  Library (NOTICE `FCL-*`). design-spec template thêm cột `Điểm nhìn chính`; `design-verify` WARN khi thiếu (không BLOCK); +1 eval.
+  Khôi phục dòng `ui-fingerprint` trong SKILL.md bị mất khi gộp nhánh chính.
+- **Hồ sơ tính năng + vòng hội tụ** (`lib/feature.js`, `ai-simple feature new|status`, 8 fixture): mỗi tính năng một thư mục
+  `docs/features/NNN-ten/` trỏ tới sản phẩm của từng trạm; `verifier` ghi tiêu chí chưa đạt vào `con-thieu.md`, agent chính giao lại
+  tới khi `feature status` báo đã hội tụ (nghiệm thu ĐẠT + không còn việc mở). Ý tưởng từ github/spec-kit tại `be0c8d6` (NOTICE `SK-*`).
+- **`ai-simple ty-le`** (`lib/ty-le.js`, 10 fixture) + vai `proportion-expert`: thang chữ, thang khoảng cách, chia khung theo tỷ lệ
+  (cả tỷ lệ vàng), độ rộng cột chữ, vùng chạm, mệnh ngũ hành theo năm → màu hợp/tránh. Mọi thang đối chiếu luật dễ dùng (sàn 14px,
+  tối đa 4 cỡ, lưới 4, vùng chạm 44/48); tỷ lệ vàng bị nhắc khi quá dốc cho màn app; phong thuỷ ghi rõ là tham khảo văn hoá và
+  không bao giờ thắng luật dễ dùng.
+- **Thêm 4 vai**: `prototype-planner` (lập luồng + bản mẫu bấm được, thay `figma-expert` theo yêu cầu owner: không phụ thuộc Figma), `doc-writer` (HDSD + vận hành), `video-producer` (video hướng dẫn quay từ app thật),
+  `mkt-video` (video quảng cáo). Tổng 21 vai.
+- **Mọi vai đều có bộ nhớ**: `context-router` (trước giờ không có) nay đọc bộ nhớ hai tầng và trả phần "Bộ nhớ đề xuất" để agent
+  chính ghi (router vẫn chỉ có quyền đọc). Bảng "ai nhớ ở đâu, ai ghi" trong `docs/agent-memory/README.md`.
+- **Sổ "từ riêng" của user** (`tu-rieng.md`, tầng user, mọi vai đọc): từ viết tắt và cách gọi riêng; gặp từ lạ thì hỏi đúng
+  một lần rồi ghi. Nguồn ý tưởng: đánh giá github.com/anthropics/knowledge-work-plugins tại `93a4bd1` (NOTICE `KW-*`) — lấy ý
+  "tổ chức theo phòng ban" và "bộ nhớ giải mã cách nói riêng"; KHÔNG lấy nội dung skill của nguồn (danh mục chung của nghề).
+- **`ai-simple ui-fingerprint`** (`lib/ui-fingerprint.js`, báo cáo — luôn exit 0): số họ màu so với luật 04 §1 và mật độ 9 mẫu
+  hay gặp ở UI do máy sinh trên 1000 dòng; thêm phần ĐỘ PHỨC TẠP: số cỡ chữ, bo góc, kiểu nổi khối, độ đậm, khoảng cách tự đặt
+  khác nhau đang dùng, so với mốc của chuẩn rút gọn (4 / 3 / 1 / 2 / 0). Đo 2026-12-05: ForFish 18 cỡ chữ · 10 bo góc · 6 kiểu bóng;
+  SDMap 8 · 9 · 5; AMS-Aqua 39 · 18 · 22; CRM 22 · 12 · 11. 06 §3 case B ghi số trước/sau; +1 eval. Đo 2026-11-16: ForFish/SDMap 0 họ màu
+  (token thuần); AMS-Aqua 10 họ có sắc; CRM 16 họ có sắc + 3 neutral, họ tím 424 chỗ (luật: 5 và 1).
+- **`doctor` soi spec ĐANG NẰM TRÊN ĐĨA** bằng verifier của package: chỉ PASS/WARN. Cổng commit chỉ soi file staged — đo
+  2026-11-16 ForFish có 3/10 ba-spec 0 AC trên nhánh chính.
+- **`engineering-standards.md.template`, `tech-design.md.template`**: hai doc tuỳ chọn, không gate, cài vào `docs/_templates/`.
+- **`triage-verify.sh` chạy được dưới dash** (CI Ubuntu từng đỏ vì here-string `<<<`).
+
+Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 22 vai; `vendor-manager` không tự gọi được
+agent khác (subagent không gọi subagent) nên thuê ngoài là giao thức hai lượt do agent chính thực hiện; chưa đo chất lượng
+`sonnet` so với model phiên chính ở các vai dựng; tầng nhớ cấp user vẫn chỉ trên máy nên
+phiên cloud và máy khác chỉ thấy tầng repo.
+
+**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 18 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
+**RE-APPLY**: `context-router` không được `update` tự sửa (project nào cũng viết lại nó) — muốn router có bộ nhớ thì chép mục "## Bộ nhớ" từ `templates/context-router.agent.md.template` vào `.claude/agents/context-router.md` của project
+
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)
 
 Nguồn: owner hỏi "cùng một con thiết kế có học và tích luỹ qua các repo không" — v1.27.0 mới nhớ theo từng repo; gu của user sửa ở repo A không sang được repo B. Owner chốt nơi lưu: chỉ trên máy, không remote. Chi tiết: ADR 004 §Vòng 3.

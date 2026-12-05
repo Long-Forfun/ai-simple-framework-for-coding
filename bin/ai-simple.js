@@ -42,6 +42,29 @@ function sh(scriptAndArgs, opts = {}) {
   return { status: r.status === null ? 1 : r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
 }
 
+// v1.27.0 — spec ĐANG NẰM TRÊN ĐĨA có qua cổng không. Cổng commit chỉ soi file staged, nên spec viết trước
+// khi có cổng (hoặc commit lúc junction chưa cài) nằm trên nhánh chính mà không ai biết — đo 2026-11-16:
+// 3/10 ba-spec của ForFish có 0 AC. Chạy verifier CỦA PACKAGE (không qua junction: 3/4 repo tiêu thụ không
+// có junction ba-flow-logic, 1 repo giữ bản copy cũ). Chỉ PASS/WARN — không bao giờ FAIL doctor: spec cũ
+// viết theo luật cũ không phải setup hỏng. Không có spec / không có sh → im lặng hoặc WARN.
+function specOnDiskChecks(cwd) {
+  const out = [];
+  const ver = require(path.join(PKG_ROOT, 'package.json')).version;
+  for (const [skill, script, label] of [['ba-flow-logic', 'ba-verify.sh', 'ba-spec'], ['ui-design-logic', 'design-verify.sh', 'design-spec']]) {
+    const r = sh([path.join(PKG_ROOT, 'skills', skill, script)], { cwd });
+    if (r.status === 127) { out.push({ name: `${label} trên đĩa`, status: 'WARN', note: 'không tìm thấy sh — chưa kiểm được' }); continue; }
+    const parts = (r.stdout + r.stderr).split('── lint ').slice(1);
+    if (parts.length === 0) continue; // không có spec loại này
+    const bad = parts.filter((seg) => /\bBLOCK\b/.test(seg)).map((seg) => seg.split('\n')[0].trim());
+    out.push({
+      name: `${label} trên đĩa qua cổng (${parts.length} file, luật v${ver})`,
+      status: bad.length ? 'WARN' : 'PASS',
+      note: bad.length ? `${bad.length} file không qua ${script}: ${bad.slice(0, 3).map((f) => path.basename(f)).join(', ')}${bad.length > 3 ? '…' : ''} — cổng commit chỉ soi file staged nên spec cũ lọt` : '',
+    });
+  }
+  return out;
+}
+
 function git(args, opts = {}) {
   const r = spawnSync('git', args, { encoding: 'utf8', cwd: opts.cwd || process.cwd() });
   return { status: r.status === null ? 1 : r.status, stdout: (r.stdout || '').trim(), stderr: r.stderr || '' };
@@ -69,6 +92,12 @@ function stampVersion(content, version = PKG.version) {
 // lịch sử git của package (repo nguồn); vẫn không có → KHÔNG ghi đè, để `<dest>.ai-simple-new` (--force = hành vi cũ).
 const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.github/workflows/doc-health.yml']);
+// v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
+// sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager'];
+// context-router KHÔNG do update quản: mỗi project viết lại nó theo bộ tài liệu riêng (đo khi nâng ForFish 1.25 → 1.29:
+// router đã viết lại hẳn → gộp 3 chiều xung đột 2 chỗ). Đoạn bộ nhớ của router thêm tay theo RE-APPLY.
+for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
 const normEol = (s) => s.replace(/\r\n/g, '\n');
 function writeBase(dest, raw) {
   const p = path.join(BASE_DIR, dest);
@@ -294,7 +323,17 @@ function installSkillJunction(src, dst, name, { replaceStale = false, log = cons
 const USER_LINK = path.join('.claude', 'ai-simple-user');
 function userHomeDir() { return process.env.AI_SIMPLE_USER_HOME || path.join(os.homedir(), '.ai-simple-user'); }
 function ensureUserHome({ home = userHomeDir(), link = USER_LINK, log = console.log } = {}) {
-  for (const d of ['agent-memory', 'learning']) fs.mkdirSync(path.join(home, d), { recursive: true });
+  // v1.29.0 — owner muốn một nhân viên đã nạp trí nhớ dùng được ở mọi repo, mọi máy, mọi phiên cloud: kho nhớ cấp user
+  // có thể là clone của MỘT repo riêng tư do user chỉ định qua AI_SIMPLE_USER_REMOTE (đặt ở môi trường, ngoài thứ agent
+  // ghi được). Chỉ clone khi kho chưa tồn tại — không bao giờ đè kho đang có.
+  const remote = process.env.AI_SIMPLE_USER_REMOTE;
+  const empty = !fs.existsSync(home) || fs.readdirSync(home).length === 0;
+  if (remote && empty) {
+    const r = spawnSync('git', ['clone', '-q', remote, home], { encoding: 'utf8' });
+    log(r.status === 0 ? `  OK    ${home} — kho nhớ cấp user lấy về từ remote của user (đồng bộ: \`ai-simple user sync\`)`
+      : `  WARN  không clone được kho nhớ cấp user từ AI_SIMPLE_USER_REMOTE — dùng kho trống trên máy (${(r.stderr || '').trim().split('\n').pop() || 'lỗi git'})`);
+  }
+  for (const d of ['agent-memory', 'learning', 'logic']) fs.mkdirSync(path.join(home, d), { recursive: true });
   if (!fs.existsSync(path.join(home, '.git'))) {
     const r = spawnSync('git', ['init', '-q', home], { encoding: 'utf8' });
     log(r.status === 0 ? `  OK    ${home} — kho nhớ cấp user, git local không remote (sửa sai bằng git revert)`
@@ -309,6 +348,44 @@ function ensureUserHome({ home = userHomeDir(), link = USER_LINK, log = console.
     log(`  OK    ${link} → ${home} (agent mọi repo đọc chung gu của user theo vai)`);
     return 'created';
   } catch (e) { log(`  WARN  ${link}: không tạo được liên kết (${e.code || e.message}) — agent chỉ còn bộ nhớ của repo`); return 'err'; }
+}
+// `ai-simple user status|sync` — xem và đồng bộ kho nhớ cấp user. sync = pull --ff-only rồi push; hai bên lệch nhau thì
+// DỪNG và báo (không tự gộp, không stash, không force — trí nhớ của user không được mất vì một lần gộp máy).
+function userGit(home, args) { return spawnSync('git', ['-C', home, ...args], { encoding: 'utf8' }); }
+function userStatus(home = userHomeDir()) {
+  const L = [`── kho nhớ cấp user: ${home}`];
+  if (!fs.existsSync(path.join(home, '.git'))) { L.push('  chưa có — chạy `ai-simple init` ở một project'); return { code: 0, out: L.join('\n') }; }
+  const remote = userGit(home, ['remote', 'get-url', 'origin']);
+  L.push(remote.status === 0 ? `  remote: có (origin) — dùng chung được ở máy khác và phiên cloud` : '  remote: KHÔNG — chỉ trên máy này (máy khác và phiên cloud không thấy)');
+  const dirty = userGit(home, ['status', '--porcelain']).stdout.trim();
+  if (dirty) L.push(`  có ${dirty.split('\n').length} thay đổi chưa commit — commit trước khi sync`);
+  const md = path.join(home, 'agent-memory');
+  if (fs.existsSync(md)) for (const f of fs.readdirSync(md).filter((x) => x.endsWith('.md') && x !== 'README.md').sort()) {
+    const n = (fs.readFileSync(path.join(md, f), 'utf8').match(/^- \[M-\d+\]/gm) || []).length;
+    L.push(`  ${f.replace(/\.md$/, '')}: ${n} mục`);
+  }
+  return { code: 0, out: L.join('\n') };
+}
+function userSync(home = userHomeDir()) {
+  if (!fs.existsSync(path.join(home, '.git'))) return { code: 1, out: 'chưa có kho nhớ cấp user — chạy `ai-simple init` ở một project' };
+  if (userGit(home, ['remote', 'get-url', 'origin']).status !== 0) return { code: 1, out: 'kho nhớ cấp user chưa có remote — user tự thêm: git -C ' + home + ' remote add origin <repo riêng tư của bạn> (agent không tự thêm remote)' };
+  if (userGit(home, ['status', '--porcelain']).stdout.trim()) return { code: 1, out: 'còn thay đổi chưa commit trong kho nhớ cấp user — commit rồi sync lại' };
+  const hasHead = userGit(home, ['rev-parse', '--verify', '-q', 'HEAD']).status === 0;
+  const br = hasHead ? userGit(home, ['rev-parse', '--abbrev-ref', 'HEAD']).stdout.trim() : '';
+  const fetch = userGit(home, ['fetch', '-q', 'origin']);
+  if (fetch.status !== 0) return { code: 1, out: 'không tới được remote: ' + (fetch.stderr || '').trim().split('\n').pop() };
+  const remoteHas = br && userGit(home, ['rev-parse', '--verify', '-q', `origin/${br}`]).status === 0;
+  if (remoteHas) {
+    const pull = userGit(home, ['merge', '--ff-only', '-q', `origin/${br}`]);
+    if (pull.status !== 0) return { code: 1, out: 'kho trên máy và remote đã LỆCH nhau (cả hai bên có sửa) — không tự gộp. Xem: git -C ' + home + ' log --oneline --graph --all -10, gộp tay rồi sync lại' };
+  }
+  if (!hasHead) return { code: 0, out: 'kho trên máy chưa có commit nào — chưa có gì để đẩy' };
+  const push = userGit(home, ['push', '-q', '-u', 'origin', br]);
+  return push.status === 0 ? { code: 0, out: `đã đồng bộ kho nhớ cấp user (${br})` } : { code: 1, out: 'push bị từ chối: ' + (push.stderr || '').trim().split('\n').pop() };
+}
+function cmdUser(sub) {
+  const r = sub === 'sync' ? userSync() : sub === 'status' || !sub ? userStatus() : { code: 2, out: 'dùng: ai-simple user <status|sync>' };
+  console.log(r.out); process.exit(r.code);
 }
 function ensureUserLayer() {
   try {
@@ -365,6 +442,26 @@ const FILES = [
   { tpl: 'ui-expert.agent.md.template',       dest: '.claude/agents/ui-expert.md',            stackable: false },
   { tpl: 'security-expert.agent.md.template', dest: '.claude/agents/security-expert.md',      stackable: false },
   { tpl: 'verifier.agent.md.template',        dest: '.claude/agents/verifier.md',             stackable: false },
+  // v1.29.0 — đủ đội hình cố định theo vòng đời việc: đặc tả kỹ thuật → dựng giao diện / code logic → kiểm thử (QC = verifier ở trên)
+  { tpl: 'srd-expert.agent.md.template',      dest: '.claude/agents/srd-expert.md',           stackable: false },
+  { tpl: 'frontend-dev.agent.md.template',    dest: '.claude/agents/frontend-dev.md',         stackable: false },
+  { tpl: 'coder.agent.md.template',           dest: '.claude/agents/coder.md',                stackable: false },
+  { tpl: 'qa.agent.md.template',              dest: '.claude/agents/qa.md',                   stackable: false },
+  { tpl: 'devops.agent.md.template',          dest: '.claude/agents/devops.md',               stackable: false },
+  { tpl: 'owner-proxy.agent.md.template',     dest: '.claude/agents/owner-proxy.md',          stackable: false },
+  { tpl: 'architect.agent.md.template',       dest: '.claude/agents/architect.md',            stackable: false },
+  { tpl: 'compat-qa.agent.md.template',       dest: '.claude/agents/compat-qa.md',            stackable: false },
+  { tpl: 'vendor-manager.agent.md.template',  dest: '.claude/agents/vendor-manager.md',       stackable: false },
+  { tpl: 'optimizer.agent.md.template',       dest: '.claude/agents/optimizer.md',            stackable: false },
+  { tpl: 'patch-keeper.agent.md.template',    dest: '.claude/agents/patch-keeper.md',         stackable: false },
+  { tpl: 'db-expert.agent.md.template',       dest: '.claude/agents/db-expert.md',            stackable: false },
+  { tpl: 'mobile-dev.agent.md.template',      dest: '.claude/agents/mobile-dev.md',           stackable: false },
+  { tpl: 'prototype-planner.agent.md.template',    dest: '.claude/agents/prototype-planner.md',         stackable: false },
+  { tpl: 'proportion-expert.agent.md.template', dest: '.claude/agents/proportion-expert.md',   stackable: false },
+  { tpl: 'doc-writer.agent.md.template',      dest: '.claude/agents/doc-writer.md',           stackable: false },
+  { tpl: 'video-producer.agent.md.template',  dest: '.claude/agents/video-producer.md',       stackable: false },
+  { tpl: 'mkt-video.agent.md.template',       dest: '.claude/agents/mkt-video.md',            stackable: false },
+  { tpl: 'dep-audit.workflow.yml.template',   dest: 'docs/_templates/dep-audit.workflow.yml.template', stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },
   { tpl: 'doc-health.workflow.yml.template', dest: '.github/workflows/doc-health.yml',       stackable: false, optionalFlag: 'no-workflow' },
   // Bộ template viết-doc để dành trong repo (copy khi cần viết doc mới)
@@ -375,6 +472,9 @@ const FILES = [
   { tpl: 'ops-schedules.md.template',        dest: 'docs/_templates/ops-schedules.md.template',        stackable: false },
   { tpl: 'ops-external-services.md.template',dest: 'docs/_templates/ops-external-services.md.template',stackable: false },
   { tpl: 'contract-doc.md.template',         dest: 'docs/_templates/contract-doc.md.template',         stackable: false },
+  // v1.27.0 — 2 doc TUỲ CHỌN, không gate: chuẩn kỹ thuật chung (quy ước của công ty/đội) + thiết kế kỹ thuật cho phần không UI
+  { tpl: 'engineering-standards.md.template',dest: 'docs/_templates/engineering-standards.md.template',stackable: false },
+  { tpl: 'tech-design.md.template',          dest: 'docs/_templates/tech-design.md.template',          stackable: false },
   // Wave 3 — template SỐNG TRONG SKILL (self-contained; tpl chứa '/' = path từ PKG_ROOT, không qua templates/)
   { tpl: 'skills/security-logic/security-review.md.template', dest: 'docs/_templates/security-review.md.template', stackable: false },
   { tpl: 'skills/ui-design-logic/design-spec.md.template',    dest: 'docs/_templates/design-spec.md.template',     stackable: false },
@@ -624,6 +724,13 @@ async function cmdDoctor() {
     }
   }
 
+  // v1.29.0 — đội hình: project đã dùng agent (có docs/agent-memory) mà thiếu vai → WARN, không FAIL.
+  if (fs.existsSync('docs/agent-memory')) {
+    const missing = ROSTER.filter((r) => !fs.existsSync(path.join('.claude', 'agents', `${r}.md`)));
+    add(`đội hình agent (${ROSTER.length - missing.length}/${ROSTER.length} vai)`, missing.length ? 'WARN' : 'PASS', missing.length ? `thiếu: ${missing.join(', ')} — chạy \`ai-simple init\` (file đã có được giữ nguyên)` : '');
+  }
+  for (const c of specOnDiskChecks(process.cwd())) add(c.name, c.status, c.note);
+
   let fail = 0;
   for (const c of checks) {
     console.log(`  ${c.status.padEnd(5)} ${c.name}${c.note ? ' — ' + c.note : ''}`);
@@ -656,6 +763,8 @@ function cmdUpdate(args) {
   for (const [dest, keys] of Object.entries(PRESERVE)) managed.push({ dest, tpl: SRC[dest], keys });
   for (const [dest, tpl] of Object.entries(CMD_SRC)) if (fs.existsSync(dest)) managed.push({ dest, tpl, keys: [] });
   if (fs.existsSync('.github/workflows/doc-health.yml') || args.workflow) managed.push({ dest: '.github/workflows/doc-health.yml', tpl: 'doc-health.workflow.yml.template', keys: [] });
+  // v1.29.0 — file agent của đội hình: chỉ vai project ĐÃ cài (vai chưa cài là việc của `init`, doctor nhắc).
+  for (const r of ROSTER) { const dest = `.claude/agents/${r}.md`; if (fs.existsSync(dest)) managed.push({ dest, tpl: `${r}.agent.md.template`, keys: [] }); }
   let held = false;
   for (const m of managed) {
     const r = mergeManaged(m.dest, stampVersion(fs.readFileSync(TPL(m.tpl), 'utf8')), { keys: m.keys, tplRel: `templates/${m.tpl}`, oldVersion, force: !!args.force });
@@ -780,6 +889,12 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['script perf-budget (hook <=20s o quy mo 20 doc/80 path)', () => nodeAsync([path.join(PKG_ROOT, 'scripts', 'perf-budget.js')], { cwd: PKG_ROOT }), path.join(PKG_ROOT, 'scripts', 'perf-budget.js'), true],
     ['script eval-runner --self-test (schema evals + tách dữ liệu blind)', () => nodeAsync([path.join(PKG_ROOT, 'scripts', 'eval-runner.js'), '--self-test'], { cwd: PKG_ROOT }), path.join(PKG_ROOT, 'scripts', 'eval-runner.js')],
     ['script mutation-suite --self-test', () => shAsync([MUT, '--self-test'], { cwd: PKG_ROOT }), MUT],
+    ['lib team --self-test (sổ điều phối: tiến độ + KPI từng vai)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'team.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib feature --self-test (hồ sơ tính năng + vòng hội tụ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'feature.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib ty-le --self-test (con số thiết kế: tỷ lệ, công thái học, phong thuỷ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ty-le.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib flow-map --self-test (bản đồ luồng bấm được)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'flow-map.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib seed-scan --self-test (quét lịch sử git tìm ứng viên nạp bộ nhớ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'seed-scan.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib ui-fingerprint --self-test', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ui-fingerprint.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['script mutation-suite (full: 0 false-pass/0 false-block)', () => shAsync([MUT], { cwd: PKG_ROOT }), MUT, true],
   ];
   // Skill-verifier fixtures (G1 bộ chấm điểm — self-test hợp nhất): MỌI skills/*/*-verify.sh có
@@ -972,6 +1087,40 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     fs.rmSync(ut, { recursive: true, force: true });
     if (uOk) console.log('PASS user-memory-fixture (tạo kho + git local + liên kết; idempotent; không đè thư mục thật)');
   }
+  // v1.29.0 — đồng bộ kho nhớ cấp user qua remote của user (YELLOW): máy A đẩy, máy B (hoặc phiên cloud) lấy về;
+  // lệch thì DỪNG, không tự gộp; không remote thì không làm gì ra ngoài.
+  if (spawnSync('git', ['--version']).status === 0) {
+    const st = fs.mkdtempSync(path.join(os.tmpdir(), 'ais-usync-'));
+    const bare = path.join(st, 'remote.git'), A = path.join(st, 'A'), B = path.join(st, 'B');
+    const g = (cwd, ...args) => spawnSync('git', ['-C', cwd, '-c', 'user.email=t@t.t', '-c', 'user.name=t', ...args], { encoding: 'utf8' });
+    spawnSync('git', ['init', '-q', '--bare', bare]);
+    const silent = () => {};
+    ensureUserHome({ home: A, link: path.join(st, 'pa', '.claude', 'ai-simple-user'), log: silent });
+    const noRemote = userSync(A);
+    fs.writeFileSync(path.join(A, 'agent-memory', 'ui-expert.md'), '# ui-expert\n- [M-001] Bang admin day dac | scope: user | evidence: event:e1 | last_verified: 2026-12-04 | bo khi: user doi y\n');
+    const dirty = userSync(A);
+    g(A, 'add', '-A'); g(A, 'commit', '-qm', 'ui-expert: M-001'); g(A, 'remote', 'add', 'origin', bare);
+    const pushA = userSync(A);
+    const saveEnv = process.env.AI_SIMPLE_USER_REMOTE; process.env.AI_SIMPLE_USER_REMOTE = bare;
+    ensureUserHome({ home: B, link: path.join(st, 'pb', '.claude', 'ai-simple-user'), log: silent });
+    if (saveEnv === undefined) delete process.env.AI_SIMPLE_USER_REMOTE; else process.env.AI_SIMPLE_USER_REMOTE = saveEnv;
+    const gotB = fs.existsSync(path.join(B, 'agent-memory', 'ui-expert.md'));
+    // hai bên cùng sửa → lệch → phải dừng
+    fs.appendFileSync(path.join(A, 'agent-memory', 'ui-expert.md'), '- [M-002] A | evidence: a | last_verified: 2026-12-04 | bo khi: b\n'); g(A, 'commit', '-qam', 'A');
+    fs.appendFileSync(path.join(B, 'agent-memory', 'ui-expert.md'), '- [M-002] B | evidence: b | last_verified: 2026-12-04 | bo khi: c\n'); g(B, 'commit', '-qam', 'B');
+    const pushA2 = userSync(A); const divB = userSync(B);
+    const bKept = fs.readFileSync(path.join(B, 'agent-memory', 'ui-expert.md'), 'utf8').includes('[M-002] B');
+    const us = [
+      ['kho không remote → sync từ chối, không đẩy đi đâu (chống đẩy nhầm)', noRemote.code === 1 && /chưa có remote/.test(noRemote.out)],
+      ['còn thay đổi chưa commit → sync từ chối', dirty.code === 1],
+      ['máy A có remote → sync đẩy lên', pushA.code === 0],
+      ['máy B đặt AI_SIMPLE_USER_REMOTE → init lấy được trí nhớ của A', gotB],
+      ['hai bên cùng sửa → sync DỪNG, bản trên máy B còn nguyên (không tự gộp, không mất)', pushA2.code === 0 && divB.code === 1 && /LỆCH/.test(divB.out) && bKept],
+      ['status đếm mục theo vai', /ui-expert: 2 mục/.test(userStatus(A).out) && /remote: có/.test(userStatus(A).out)],
+    ];
+    for (const [n, ok] of us) { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} user-sync: ${n}`); }
+    fs.rmSync(st, { recursive: true, force: true });
+  }
   // Cross-cut coverage guard: 4 skill anh em PHẢI nhắc security-logic (sơ đồ 5-skill / handoff) —
   // identity-numbers chỉ đếm số, guard này bắt "skill thiếu sơ đồ" (reviewer cuối trừ điểm đúng lỗ này).
   let xcutOk = true;
@@ -1041,6 +1190,23 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     if (rb === null && git(['rev-parse', '--show-toplevel'], { cwd: PKG_ROOT }).status !== 0) console.log('INFO update-merge: package không nằm trong git → bỏ qua ca dựng bản gốc từ lịch sử');
     else mu.push(['dựng bản gốc v1.23.0 từ lịch sử git package', !!rb && /ai-simple-version: 1\.23\.0/.test(rb) && !/1\.24 — ky tu bidi/.test(rb)]);
     for (const [n, ok] of mu) { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} update-merge: ${n}`); }
+  }
+
+  // v1.27.0 — doctor soi spec trên đĩa (YELLOW): 3 fixture, quan trọng nhất là KHÔNG BAO GIỜ ra FAIL.
+  {
+    const mk = (files) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ais-spec-')); fs.mkdirSync(path.join(d, 'docs', 'app-map'), { recursive: true }); for (const [n, c] of Object.entries(files)) fs.writeFileSync(path.join(d, 'docs', 'app-map', n), c); return d; };
+    const FM = '# x\n> Load khi: t\ncovers: src/x\nlast_verified: 2026-01-01\nttl_days: 90\n';
+    const good = FM + '## 10. Acceptance\n### AC-1 a · Test: e2e\n- **Given** x\n- **When** y\n- **Then** z\n- **Assert** count(x)==0\n';
+    const d0 = mk({}), d1 = mk({ '08-ba-spec-a.md': FM + '## 1. JTBD\nchua co AC\n', '09-ba-spec-b.md': good }), d2 = mk({ '08-ba-spec-a.md': good });
+    const c0 = specOnDiskChecks(d0), c1 = specOnDiskChecks(d1), c2 = specOnDiskChecks(d2);
+    const st = [
+      ['repo không có spec → không dòng nào (im lặng)', c0.length === 0],
+      ['ba-spec 0 AC trên đĩa → WARN nêu đúng 1/2 file, KHÔNG FAIL', c1.length === 1 && c1[0].status === 'WARN' && /^1 file/.test(c1[0].note) && c1[0].note.includes('08-ba-spec-a.md') && c1[0].name.includes('2 file')],
+      ['spec hợp lệ → PASS, không WARN (chống-oan)', c2.length === 1 && c2[0].status === 'PASS'],
+      ['không ca nào sinh trạng thái FAIL (doctor không đỏ vì spec cũ)', [...c0, ...c1, ...c2].every((c) => c.status !== 'FAIL')],
+    ];
+    for (const [n, ok] of st) { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} doctor-spec: ${n}`); }
+    for (const d of [d0, d1, d2]) fs.rmSync(d, { recursive: true, force: true });
   }
 
   // Update-channel fixtures (YELLOW — đổi hành vi doctor/update): fixture chống-oan là bắt buộc,
@@ -1144,6 +1310,26 @@ Usage:
       Cài hook + doc-health + templates + workflow, set hooksPath, chạy self-test.
       --profile tiny: chỉ CLAUDE.md + risk tier (project < 10 file); repo nhỏ được tự gợi ý.
       Các profile ngoài tiny: bộ file cài giống core — khác biệt là nguyên tắc nào BẬT (SKILL.md §Bước 0).
+  npx ai-simple feature new "<tên>" | feature status [mã]
+      Hồ sơ một tính năng ở docs/features/NNN-ten/: trỏ tới bản giao việc, ba-spec, luồng, design-spec, thiết kế, việc,
+      nghiệm thu; con-thieu.md là vòng hội tụ do verifier ghi. status cho biết trạm nào có, còn thiếu gì, đã hội tụ chưa.
+  npx ai-simple ty-le <chu|khoang|chia|dong|cham|menh> [...]
+      Con số thiết kế: thang chữ, thang khoảng cách, chia khung theo tỷ lệ (cả tỷ lệ vàng), độ rộng cột chữ, vùng chạm,
+      mệnh ngũ hành theo năm → màu hợp/tránh (tham khảo văn hoá). Đối chiếu luật dễ dùng trước khi đưa số.
+  npx ai-simple flow-map <flows.json> [-o out.html]
+      Bản đồ luồng bấm được: mọi màn, mọi nút, mọi luồng trên một trang; bấm nút sang màn tiếp theo; mỗi màn nối về
+      NV + AC. Máy bắt nút trỏ màn không có, màn không ai tới được, luồng đứt, thiếu nút chính, thiếu trạng thái.
+  npx ai-simple seed-scan <repo>... [--owner "tên chủ dự án"] [--max N] [--docs] [--json]
+      Quét lịch sử git tìm ứng viên nạp bộ nhớ cho đội hình (revert, lần chủ dự án bắt sửa, lần "chốt"). Chỉ đọc.
+  npx ai-simple user <status|sync>
+      Kho nhớ cấp user (gu của bạn theo từng vai, dùng chung mọi repo). Đặt AI_SIMPLE_USER_REMOTE = repo riêng tư của bạn
+      để máy khác và phiên cloud lấy về; sync = pull --ff-only rồi push, lệch thì dừng chứ không tự gộp.
+  npx ai-simple team <log|done|status|kpi>
+      Sổ điều phối của đội hình agent: tiến độ từng việc, KPI từng vai (lượt giao, đạt lần đầu, chưa đạt, bị chặn,
+      user sửa). Sổ ở docs/team/runs.jsonl trong git.
+  npx ai-simple ui-fingerprint [thư-mục] [--json]
+      Đo "vẻ AI" của code giao diện trên cả repo (họ màu, gradient, bo góc, bóng, emoji...) so với luật
+      ui-design-logic. Báo cáo — luôn exit 0, không chặn commit.
   npx ai-simple parallel <plan|claim|extend|renew|status|ready|merge|recover|release|self-test>
       Nguyên tắc 13 — chia lot MECE, claim atomic có lease, worktree per lot, merge queue.
   npx ai-simple doctor
@@ -1169,6 +1355,13 @@ switch (cmd) {
   case 'parallel': require('../lib/parallel.js').main(process.argv.slice(3)); break;
   case 'init': cmdInit(args); break;
   case 'doctor': cmdDoctor(); break;
+  case 'ui-fingerprint': require('../lib/ui-fingerprint.js').main(process.argv.slice(3)); break;
+  case 'team': require('../lib/team.js').main(process.argv.slice(3)); break;
+  case 'user': cmdUser(process.argv[3]); break;
+  case 'feature': require('../lib/feature.js').main(process.argv.slice(3)); break;
+  case 'ty-le': require('../lib/ty-le.js').main(process.argv.slice(3)); break;
+  case 'flow-map': require('../lib/flow-map.js').main(process.argv.slice(3)); break;
+  case 'seed-scan': require('../lib/seed-scan.js').main(process.argv.slice(3)); break;
   case 'update': cmdUpdate(args); break;
   case 'doc-status': passthrough(['--status']); break;
   case 'doc-health': passthrough(args.ci ? ['--ci'] : []); break;
