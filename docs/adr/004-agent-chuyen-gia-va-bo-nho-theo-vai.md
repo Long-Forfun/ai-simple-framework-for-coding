@@ -163,6 +163,8 @@ Quyết định "chỉ trên máy" của owner KHÔNG bị đảo: mặc định
 
 Owner chỉ ra bộ nhớ nạp từ lịch sử toàn là sự thật riêng từng repo, trong khi cái cần là LOGIC: "hệ loại này thì xác thực/quản trị/UI ra sao", "font Be Vietnam Pro cấm ở mọi dự án". Thêm tầng `logic/<lĩnh-vực>.md` trong kho nhớ cấp user (giao thức: `docs/agent-memory/README.md` §Bộ nhớ logic), mỗi vai đọc đúng các lĩnh vực của mình. Luật font của skill `ui-design-logic` đổi chỗ cất gu: chỉ một dự án → Anti-references; mọi dự án của user → `logic/tham-my.md` (trước đó án lệ 2026-08-13 chỉ có đường per-project).
 
-Bốn vai cuối theo yêu cầu owner: `figma-expert` (Figma ↔ design-spec, cây điều hướng, mật độ từng khung), `doc-writer` (HDSD + vận hành), `video-producer` (video hướng dẫn quay từ app thật — ForFish đã có dây chuyền `scripts/video-hdsd/`), `mkt-video` (video quảng cáo). "Chuyên gia test" owner nêu đã có: `qa` + `compat-qa`. Tổng 21 vai.
+Bốn vai cuối theo yêu cầu owner: `prototype-planner` (Figma ↔ design-spec, cây điều hướng, mật độ từng khung), `doc-writer` (HDSD + vận hành), `video-producer` (video hướng dẫn quay từ app thật — ForFish đã có dây chuyền `scripts/video-hdsd/`), `mkt-video` (video quảng cáo). "Chuyên gia test" owner nêu đã có: `qa` + `compat-qa`. Tổng 21 vai.
 
-Giới hạn: connector Figma phải được user kết nối (phiên cloud đo ngày này: kết nối lỗi) — không có thì `figma-expert` dừng, không vẽ từ trí nhớ. Video cần ffmpeg và giọng đọc của project; đăng lên kênh công khai luôn là việc của user.
+Giới hạn: connector Figma phải được user kết nối (phiên cloud đo ngày này: kết nối lỗi) — không có thì `prototype-planner` dừng, không vẽ từ trí nhớ. Video cần ffmpeg và giọng đọc của project; đăng lên kênh công khai luôn là việc của user.
+
+Đổi cùng ngày: owner nói rõ "figma" là làm THEO kiểu Figma — từng màn, từng nút, luồng bấm được trên một màn hình, thông minh hơn Figma ở chỗ thể hiện luồng và nối BA với UI — và tự làm, không cần Figma. `figma-expert` đổi thành `prototype-planner`, đứng ngay sau `ba-expert` trong dây chuyền; công cụ `ai-simple flow-map` dựng trang bấm được từ file luồng JSON và kiểm luồng bằng máy. Figma chỉ còn là tham chiếu tuỳ chọn.

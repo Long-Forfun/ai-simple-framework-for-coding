@@ -94,7 +94,7 @@ const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.github/workflows/doc-health.yml']);
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
-const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'figma-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager'];
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager'];
 for (const r of [...ROSTER, 'context-router']) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
 const normEol = (s) => s.replace(/\r\n/g, '\n');
 function writeBase(dest, raw) {
@@ -454,7 +454,7 @@ const FILES = [
   { tpl: 'patch-keeper.agent.md.template',    dest: '.claude/agents/patch-keeper.md',         stackable: false },
   { tpl: 'db-expert.agent.md.template',       dest: '.claude/agents/db-expert.md',            stackable: false },
   { tpl: 'mobile-dev.agent.md.template',      dest: '.claude/agents/mobile-dev.md',           stackable: false },
-  { tpl: 'figma-expert.agent.md.template',    dest: '.claude/agents/figma-expert.md',         stackable: false },
+  { tpl: 'prototype-planner.agent.md.template',    dest: '.claude/agents/prototype-planner.md',         stackable: false },
   { tpl: 'doc-writer.agent.md.template',      dest: '.claude/agents/doc-writer.md',           stackable: false },
   { tpl: 'video-producer.agent.md.template',  dest: '.claude/agents/video-producer.md',       stackable: false },
   { tpl: 'mkt-video.agent.md.template',       dest: '.claude/agents/mkt-video.md',            stackable: false },
@@ -887,6 +887,7 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['script eval-runner --self-test (schema evals + tách dữ liệu blind)', () => nodeAsync([path.join(PKG_ROOT, 'scripts', 'eval-runner.js'), '--self-test'], { cwd: PKG_ROOT }), path.join(PKG_ROOT, 'scripts', 'eval-runner.js')],
     ['script mutation-suite --self-test', () => shAsync([MUT, '--self-test'], { cwd: PKG_ROOT }), MUT],
     ['lib team --self-test (sổ điều phối: tiến độ + KPI từng vai)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'team.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib flow-map --self-test (bản đồ luồng bấm được)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'flow-map.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib seed-scan --self-test (quét lịch sử git tìm ứng viên nạp bộ nhớ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'seed-scan.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ui-fingerprint --self-test', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ui-fingerprint.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['script mutation-suite (full: 0 false-pass/0 false-block)', () => shAsync([MUT], { cwd: PKG_ROOT }), MUT, true],
@@ -1304,6 +1305,9 @@ Usage:
       Cài hook + doc-health + templates + workflow, set hooksPath, chạy self-test.
       --profile tiny: chỉ CLAUDE.md + risk tier (project < 10 file); repo nhỏ được tự gợi ý.
       Các profile ngoài tiny: bộ file cài giống core — khác biệt là nguyên tắc nào BẬT (SKILL.md §Bước 0).
+  npx ai-simple flow-map <flows.json> [-o out.html]
+      Bản đồ luồng bấm được: mọi màn, mọi nút, mọi luồng trên một trang; bấm nút sang màn tiếp theo; mỗi màn nối về
+      NV + AC. Máy bắt nút trỏ màn không có, màn không ai tới được, luồng đứt, thiếu nút chính, thiếu trạng thái.
   npx ai-simple seed-scan <repo>... [--owner "tên chủ dự án"] [--max N] [--docs] [--json]
       Quét lịch sử git tìm ứng viên nạp bộ nhớ cho đội hình (revert, lần chủ dự án bắt sửa, lần "chốt"). Chỉ đọc.
   npx ai-simple user <status|sync>
@@ -1343,6 +1347,7 @@ switch (cmd) {
   case 'ui-fingerprint': require('../lib/ui-fingerprint.js').main(process.argv.slice(3)); break;
   case 'team': require('../lib/team.js').main(process.argv.slice(3)); break;
   case 'user': cmdUser(process.argv[3]); break;
+  case 'flow-map': require('../lib/flow-map.js').main(process.argv.slice(3)); break;
   case 'seed-scan': require('../lib/seed-scan.js').main(process.argv.slice(3)); break;
   case 'update': cmdUpdate(args); break;
   case 'doc-status': passthrough(['--status']); break;

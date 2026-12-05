@@ -1,7 +1,7 @@
 # Bộ nhớ theo vai của agent chuyên gia
 <!-- ai-simple-version: 1.29.0 -->
 
-> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `patch-keeper`, `db-expert`, `mobile-dev`, `figma-expert`, `doc-writer`, `video-producer`, `mkt-video`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
+> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `patch-keeper`, `db-expert`, `mobile-dev`, `prototype-planner`, `doc-writer`, `video-producer`, `mkt-video`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
 > File nằm trong git: mọi máy, mọi phiên, mọi công cụ AI đọc cùng một bản; sửa sai bằng `git revert`.
 > Đây là nguồn DUY NHẤT của giao thức — file agent chỉ trỏ về đây, không chép lại.
 
@@ -32,9 +32,9 @@ Bộ nhớ theo VAI nhớ "vai này ở repo này đã bị sửa gì". Bộ nh�
 
 | Lĩnh vực | Nhớ gì | Vai đọc |
 |---|---|---|
-| `tham-my` | font, màu, hình khối, thứ user thấy xấu — vd "cấm Be Vietnam Pro ở mọi dự án" | ui-expert, figma-expert, frontend-dev, mobile-dev, video-producer, mkt-video, verifier |
-| `mat-do-thong-tin` | tỷ lệ thông tin trên giao diện: dày/thoáng, bao nhiêu khối mỗi màn, chữ giải thích | ui-expert, figma-expert, frontend-dev |
-| `cay-dieu-huong` | cách dựng cây điều hướng: theo đối tượng hay theo vai, số mục cấp 1, tab dưới/sidebar/dock | ui-expert, figma-expert, ba-expert |
+| `tham-my` | font, màu, hình khối, thứ user thấy xấu — vd "cấm Be Vietnam Pro ở mọi dự án" | ui-expert, prototype-planner, frontend-dev, mobile-dev, video-producer, mkt-video, verifier |
+| `mat-do-thong-tin` | tỷ lệ thông tin trên giao diện: dày/thoáng, bao nhiêu khối mỗi màn, chữ giải thích | ui-expert, prototype-planner, frontend-dev |
+| `cay-dieu-huong` | cách dựng cây điều hướng: theo đối tượng hay theo vai, số mục cấp 1, tab dưới/sidebar/dock | ui-expert, prototype-planner, ba-expert |
 | `video-tai-lieu` | video hướng dẫn, video quảng cáo, tài liệu HDSD: khổ hình, giọng, nhạc, thứ không được quay | video-producer, mkt-video, doc-writer |
 | `trai-nghiem` | luồng, số chạm, chữ trên màn, nhãn nút, cách hỏi người dùng | ui-expert, frontend-dev, mobile-dev, ba-expert, owner-proxy, qa, compat-qa, verifier |
 | `xac-thuc` | cách đăng nhập, phiên, phân quyền theo loại hệ thống | security-expert, srd-expert, coder, db-expert, architect |

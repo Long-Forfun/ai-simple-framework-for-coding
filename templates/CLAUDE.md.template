@@ -131,7 +131,7 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `ba-expert` | phiên chính | viết/soát ba-spec, hành vi nghiệp vụ chưa có trong spec |
 | `srd-expert` | phiên chính | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
 | `ui-expert` | phiên chính | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
-| `figma-expert` | phiên chính | có file Figma: chuyển khung → design-spec + token + cây điều hướng; soát giao diện đã dựng so với Figma |
+| `prototype-planner` | phiên chính | ngay sau ba-spec, trước khi dựng: cây điều hướng, từng màn, từng nút, từng luồng → trang bấm được (`ai-simple flow-map`) nối về NV + AC; thay Figma |
 | `frontend-dev` | sonnet | dựng/sửa màn hình, component theo design-spec đã có |
 | `db-expert` | phiên chính | migration, quyền theo hàng (RLS), index, truy vấn chậm, đổi schema trên DB đang chạy — không tự áp lên DB thật |
 | `mobile-dev` | sonnet | phần chỉ có trên điện thoại: plugin native, quyền thiết bị, thông báo, kho cục bộ, build Android/iOS — không tự nộp cửa hàng |
@@ -153,7 +153,7 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 **Dây chuyền** (agent chính là người điều phối — subagent không gọi được subagent khác, nên vai nào "trả về vai khác" thì agent chính giao tiếp):
 
 ```text
-user ─► owner-proxy ─► ba-expert ─► architect (khi chạm cấu trúc chung)
+user ─► owner-proxy ─► ba-expert ─► prototype-planner (luồng bấm được, user duyệt) ─► architect (khi chạm cấu trúc chung)
                                    ├► srd-expert (dữ liệu/API)  ─► coder ────────┐
                                    └► ui-expert (màn hình)      ─► frontend-dev ─┤
         ┌────────────────────────────────────────────────────────────────────────┘
@@ -183,7 +183,7 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 | "Nhìn như AI", làm lại giao diện | `ui-expert` (đo `ui-fingerprint` trước/sau) → `frontend-dev` → `verifier` | SRD, coder |
 | Chuẩn bị phát hành | `patch-keeper` (quét) → `compat-qa` → `devops` | — |
 | Cảnh báo lỗ hổng thư viện, quét hằng ngày | `patch-keeper` → `verifier` → user duyệt merge (bản lớn: hỏi user trước) | BA, UI, SRD |
-| Có thiết kế Figma cần làm theo | `figma-expert` → `ui-expert` (bổ trạng thái thiếu) → `frontend-dev` → `figma-expert` soát lệch → `verifier` | — |
+| Tính năng/màn mới có giao diện | `ba-expert` → `prototype-planner` (bản mẫu bấm được, user duyệt luồng) → `ui-expert` → `frontend-dev` → `prototype-planner` soát lệch → `verifier` | — |
 | Tính năng xong, cần hướng dẫn người dùng | `doc-writer` (+ `video-producer` nếu cần video) → `verifier` | coder, SRD |
 | Video quảng cáo cho sản phẩm | `mkt-video` → user duyệt trước khi đăng | coder, SRD |
 | Ngoài chuyên môn của đội | `vendor-manager` | — |
