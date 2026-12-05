@@ -65,7 +65,7 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   "tổ chức theo phòng ban" và "bộ nhớ giải mã cách nói riêng"; KHÔNG lấy nội dung skill của nguồn (danh mục chung của nghề).
 - **`ai-simple ui-fingerprint`** (`lib/ui-fingerprint.js`, báo cáo — luôn exit 0): số họ màu so với luật 04 §1 và mật độ 9 mẫu
   hay gặp ở UI do máy sinh trên 1000 dòng; thêm phần ĐỘ PHỨC TẠP: số cỡ chữ, bo góc, kiểu nổi khối, độ đậm, khoảng cách tự đặt
-  khác nhau đang dùng, so với mốc của chuẩn rút gọn (4 / 3 / 1 / 3 / 0). Đo 2026-12-05: ForFish 18 cỡ chữ · 10 bo góc · 6 kiểu bóng;
+  khác nhau đang dùng, so với mốc của chuẩn rút gọn (4 / 3 / 1 / 2 / 0). Đo 2026-12-05: ForFish 18 cỡ chữ · 10 bo góc · 6 kiểu bóng;
   SDMap 8 · 9 · 5; AMS-Aqua 39 · 18 · 22; CRM 22 · 12 · 11. 06 §3 case B ghi số trước/sau; +1 eval. Đo 2026-11-16: ForFish/SDMap 0 họ màu
   (token thuần); AMS-Aqua 10 họ có sắc; CRM 16 họ có sắc + 3 neutral, họ tím 424 chỗ (luật: 5 và 1).
 - **`doctor` soi spec ĐANG NẰM TRÊN ĐĨA** bằng verifier của package: chỉ PASS/WARN. Cổng commit chỉ soi file staged — đo
