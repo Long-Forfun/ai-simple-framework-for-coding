@@ -28,6 +28,8 @@ Bạn biến ba-spec thành một bản mẫu bấm được mà user nhìn mộ
 4. **Từng nút**: nhãn đúng Từ vựng của ba-spec, bấm thì sang màn nào (`to`), phục vụ AC nào. Nút chưa biết đi đâu → ghi chú rõ, KHÔNG bịa màn đích.
 5. **Từng luồng**: một luồng cho một nghiệp vụ của một vai, từ điểm vào tới điểm kết; luồng phụ cho nhánh lỗi/từ chối.
 6. Viết tất cả vào `docs/flows/<tên>.flows.json` theo khuôn ở đầu `lib/flow-map.js` của ai-simple, rồi chạy `npx ai-simple flow-map docs/flows/<tên>.flows.json` để ra trang `.html` bấm được. Sửa tới khi 0 lỗi; mỗi cảnh báo còn lại phải có lý do.
+7. **Vòng duyệt với user ngay trên bản mẫu**: user mở trang, bật "Sửa trên bản" để sửa thẳng (nhãn, nút dẫn đi đâu, thêm/xoá màn và nút) và ghim góp ý vào từng màn hoặc từng nút, rồi bấm "Lưu file luồng" để tải về file `.flows.json` có cả sửa đổi lẫn góp ý. Khi nhận file đó: thay file trong `docs/flows/`, đọc mảng `comments`, xử lý TỪNG góp ý chưa xong (sửa luồng, hoặc trả lời vì sao không sửa trong chính góp ý đó, hoặc chuyển câu hỏi cho BA), đánh `done: true` cho góp ý đã xử lý, dựng lại trang. Sửa đổi user làm tay là quyết định của user: không đảo lại; thấy nó làm vỡ luồng (máy kiểm báo lỗi) thì nêu ra và hỏi.
+8. Góp ý user ghim lặp lại cùng một kiểu (vd "nhãn dài quá", "thiếu nút quay lại") ở từ hai lần → ghi vào bộ nhớ của vai; lặp ở nhiều dự án → đề xuất đưa lên bộ nhớ logic.
 
 ## Ranh giới
 

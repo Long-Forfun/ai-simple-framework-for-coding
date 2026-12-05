@@ -50,6 +50,8 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
 - **`ai-simple flow-map`** (`lib/flow-map.js`, zero-dep, 10 fixture): từ một file JSON (màn, nút, luồng, NV, AC) dựng trang HTML tự chứa —
   mọi màn trên một màn hình, mũi tên theo nút, chọn luồng để làm sáng, bấm nút sang màn kế, cột phải hiện NV/AC/trạng thái;
   máy bắt nút chết, màn mồ côi, luồng đứt, thiếu/thừa nút chính, thiếu trạng thái. Thay Figma ở khâu lập kế hoạch.
+  User sửa thẳng trên trang (nhãn, nút dẫn đi đâu, thêm/xoá màn và nút), ghim góp ý vào từng màn/nút, lưu ra file
+  `.flows.json`; trang dùng chính hàm kiểm của CLI nên máy kiểm lại sau mỗi lần sửa; `prototype-planner` xử lý từng góp ý.
 - **Thêm 4 vai**: `prototype-planner` (lập luồng + bản mẫu bấm được, thay `figma-expert` theo yêu cầu owner: không phụ thuộc Figma), `doc-writer` (HDSD + vận hành), `video-producer` (video hướng dẫn quay từ app thật),
   `mkt-video` (video quảng cáo). Tổng 21 vai.
 - **Mọi vai đều có bộ nhớ**: `context-router` (trước giờ không có) nay đọc bộ nhớ hai tầng và trả phần "Bộ nhớ đề xuất" để agent
