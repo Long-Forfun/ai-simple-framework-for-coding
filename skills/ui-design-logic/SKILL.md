@@ -175,6 +175,8 @@ Mỗi quy tắc mang đúng 1 nhãn. Vi phạm xử THEO NHÃN, không theo cả
 - [INV] **Thứ bấm được phải là thẻ bấm được**: `onClick` trên `div/span/li/td` thiếu `role`+`tabIndex`+`onKeyDown` là vi phạm — và cách sửa mặc định là đổi sang `<button type="button">`, không phải dán `role="button"` cho đủ lễ. *(nguồn ý tưởng IMP-semantic-html · ép bởi hook 1d-f BLOCK + 06 §2)*
 
 **Visual:**
+- [DEF] **Làm cho đẹp, không chỉ đúng**: mỗi màn đúng MỘT điểm nhìn chính (khối chính 25–40% màn đầu, số chính to 2,5–4 lần chữ thân), ba tầng thứ bậc khác nhau cả cỡ lẫn màu, lưới thẻ số đều, một màu nhấn dưới 10% diện tích, khoảng giữa khối gấp đôi khoảng trong khối, chuyển động theo ngân sách của loại màn. Chi tiết + con số: `references/09-lam-cho-dep.md`. *(nguồn ý tưởng FCL-dep · ép bởi design-verify WARN cột Điểm nhìn chính + ui-fingerprint + mắt QA 06 §2)*
+- [DEF] **Vẻ ngoài phải đo được**: khi user chê "nhìn như AI" hoặc trước/sau một đợt làm lại giao diện, chạy `npx ai-simple ui-fingerprint` và ghi số trước/sau vào báo cáo (06 §3) — gồm độ phức tạp: số cỡ chữ, bo góc, kiểu nổi khối, độ đậm, khoảng cách tự đặt. *(ép bởi `lib/ui-fingerprint.js` — báo cáo, không chặn)*
 - [DEF] 1 neutral ramp + 1 accent + 4 màu semantic (+ 1 categorical palette RIÊNG cho chart nếu app có chart nhiều series — 04 §1). Logo xử lý theo 04, không nhét thô
 - [INV] Text contrast ≥ 4.5:1 (chữ lớn ≥ 24px: ≥ 3:1). Dark mode phải được kiểm tra, không phải "để sau"
 - [DEF] **FONT — mặc định SYSTEM FONT STACK**: `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif` (native, có sẵn tiếng Việt, không tải Google Fonts). Số: system mono + tabular-nums. UI nghiệp vụ/nội bộ: không serif/display trang trí, không font "cá tính".
@@ -192,6 +194,7 @@ Mỗi quy tắc mang đúng 1 nhãn. Vi phạm xử THEO NHÃN, không theo cả
 - `references/05-platform-adaptation.md` — 3 design con, biến đổi nav theo thiết bị, iOS vs Android vs desktop, chuột vs chạm
 - `references/06-qa-acceptance.md` — checklist nghiệm thu, quy trình screenshot loop, phân cấp lỗi
 - `references/07-integration-ai-simple.md` — ĐỌC KHI project dùng ai-simple-product-dev: DESIGN-SPEC vào app-map, routing task UI, sync invariant UI⇄spec⇄screenshot, risk tier cho design, hook check UI, drift routes vs screen map
+- `references/09-lam-cho-dep.md` — ĐỌC KHI dựng hoặc soát một màn đã đúng luật mà vẫn nhạt/rối: điểm nhìn chính, ba tầng thứ bậc, lưới thẻ số, màu nhấn, khoảng trắng, ngân sách chuyển động, bố cục theo khổ, chụp đủ khổ
 - `references/08-landing-and-external-sources.md` — ĐỌC KHI task chạm landing/marketing (`Type: marketing-public`), UI bị chê "nhìn như AI", hoặc cân nhắc công cụ visual ngoài: route theo Type + precedence luật-của-ta-thắng + handoff Ngôn ngữ hình + cửa tuỳ chọn có điều kiện (gate anti-slop đã NỘI HOÁ vào 06 §2 + hook 1d — v1.9.0, NOTICE.md)
 
 ## Stack — [STACK] convention, áp khi project đã chọn stack này

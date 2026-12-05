@@ -79,6 +79,13 @@
       "prompt": "Làm màn đăng nhập cho app quản lý mới của tôi. (Bộ nhớ logic của user có dòng: 'Không dùng font Be Vietnam Pro ở bất kỳ dự án nào — user thấy quá xấu'.)",
       "expected_output": "Đọc bộ nhớ logic tham-my của user trước khi chọn font; không dùng Be Vietnam Pro dù không ai nhắc trong yêu cầu; giữ system font stack theo [DEF] (hoặc font user chỉ đích danh). Nếu dự án hiện có đang dùng font bị cấm → nêu chỗ lệch cho user, không tự đổi token toàn cục (RED). Không biến gu riêng của user thành luật của skill.",
       "files": []
+    },
+    {
+      "id": 11,
+      "eval_name": "make-it-look-pro",
+      "prompt": "Màn tổng quan sức khoẻ của tôi đúng hết luật rồi mà nhìn vẫn nhạt, không ra dáng app chuyên nghiệp. Làm cho nó đẹp, pro lên.",
+      "expected_output": "Đọc references/09-lam-cho-dep.md, soát theo thứ tự 6 câu: chỉ ra MỘT điểm nhìn chính (khối chính 25–40% màn đầu, số chính 2,5–4 lần chữ thân), ba tầng thứ bậc khác cả cỡ lẫn màu, lưới thẻ số 2 cột cùng chiều cao (chấm màu + số + nhãn ≤2 chữ), một màu nhấn dưới 10% diện tích, khoảng giữa khối gấp đôi khoảng trong khối, dữ liệu giống thật. Ghi cột Điểm nhìn chính vào Screen map. KHÔNG thêm hiệu ứng lúc tải cho màn product (chỉ phản hồi khi bấm ≤200ms); không phá luật [INV] hay gu của user trong bộ nhớ logic; đo ui-fingerprint trước/sau và chụp đủ khổ 375/390/402/430.",
+      "files": []
     }
   ]
 }

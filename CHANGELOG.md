@@ -52,6 +52,11 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   máy bắt nút chết, màn mồ côi, luồng đứt, thiếu/thừa nút chính, thiếu trạng thái. Thay Figma ở khâu lập kế hoạch.
   User sửa thẳng trên trang (nhãn, nút dẫn đi đâu, thêm/xoá màn và nút), ghim góp ý vào từng màn/nút, lưu ra file
   `.flows.json`; trang dùng chính hàm kiểm của CLI nên máy kiểm lại sau mỗi lần sửa; `prototype-planner` xử lý từng góp ý.
+- **Nguyên tắc "làm cho đẹp"** (`ui-design-logic/references/09-lam-cho-dep.md`, 11 nguyên tắc có con số): một điểm nhìn chính mỗi màn,
+  ba tầng thứ bậc, lưới thẻ số đều, một màu nhấn dưới 10% diện tích, bề mặt sạch, dữ liệu như thật, khoảng giữa khối gấp đôi khoảng
+  trong khối, chuyển động theo ngân sách của loại màn, đổi bố cục theo khổ, chụp đủ 4 khổ. Ý tưởng từ quan sát Flutter Component
+  Library (NOTICE `FCL-*`). design-spec template thêm cột `Điểm nhìn chính`; `design-verify` WARN khi thiếu (không BLOCK); +1 eval.
+  Khôi phục dòng `ui-fingerprint` trong SKILL.md bị mất khi gộp nhánh chính.
 - **Hồ sơ tính năng + vòng hội tụ** (`lib/feature.js`, `ai-simple feature new|status`, 8 fixture): mỗi tính năng một thư mục
   `docs/features/NNN-ten/` trỏ tới sản phẩm của từng trạm; `verifier` ghi tiêu chí chưa đạt vào `con-thieu.md`, agent chính giao lại
   tới khi `feature status` báo đã hội tụ (nghiệm thu ĐẠT + không còn việc mở). Ý tưởng từ github/spec-kit tại `be0c8d6` (NOTICE `SK-*`).

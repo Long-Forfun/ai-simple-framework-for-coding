@@ -79,6 +79,8 @@ lint_one() {
       echo "$HDR" | grep -qiE 'làm gì|lam gi|đến để|den de|goal|mục đích|muc dich' || { echo "  BLOCK: Screen map thieu cot 'den de lam gi' (user goal, 01 §4)"; rc=1; }
       echo "$HDR" | grep -qiE 'tiếp theo|tiep theo|step tiếp|step tiep|tiếp mong muốn|tiep mong muon|next step' || { echo "  BLOCK: Screen map thieu cot 'Step tiep theo' (desired next step, 01 §4)"; rc=1; }
       echo "$HDR" | grep -qiE 'primary|hành động chính|hanh dong chinh' || { echo "  BLOCK: Screen map thieu cot 'Primary action' (1 man = 1 primary, 01 §5)"; rc=1; }
+      # v1.29.0 — cột Điểm nhìn chính (09 §1): WARN, KHÔNG BLOCK — mọi spec viết trước v1.29 đều thiếu cột này.
+      echo "$HDR" | grep -qiE 'điểm nhìn|Điểm nhìn|diem nhin|tiêu điểm|Tiêu điểm|tieu diem|hero|focal' || echo "  WARN: Screen map chua co cot 'Diem nhin chinh' (moi man dung mot khoi chinh, 09 §1)"
       # đếm dòng dữ liệu: bỏ header (dòng 1) + bỏ dòng separator (chỉ | - : space)
       ROWS=$(echo "$TBL" | awk 'NR==1{next} { t=$0; gsub(/[ \t|:-]/,"",t); if(t!="") print }')
       if [ -z "$ROWS" ]; then
@@ -221,6 +223,12 @@ if [ "$MODE" = "--self-test" ]; then
   ( cd "$TS9/r" && PATH="$TS9/stub:$PATH" sh "$SELFV" --staged ) >/dev/null 2>&1; RC9=$?
   [ "$RC9" -ne 0 ] && echo "PASS: mktemp fail nhanh --staged -> exit $RC9 (fail-fast, khong PASS gia)" || { echo "FAIL: mktemp fail nhanh --staged van PASS gia"; RC=1; }
   rm -rf "$TS9"
+  # v1.29.0 — cot Diem nhin chinh: spec thieu cot -> WARN khong BLOCK; co cot -> het WARN
+  SMHDR2='## Screen map\n| # | Màn hình | Vào từ | User đến để làm gì | Step tiếp theo mong muốn | Primary action | Điểm nhìn chính |\n|---|---|---|---|---|---|---|\n| 1 | Dashboard | login | Nắm tình hình | xử lý cảnh báo | + Tạo đơn | số đơn chờ |\n'
+  printf "# DESIGN-SPEC x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE}" > "$T/dn0.md"
+  R2=$(lint_one "$T/dn0.md"); echo "$R2" | grep -q "Diem nhin chinh" && ! echo "$R2" | grep -q BLOCK && echo "PASS: spec thieu cot Diem nhin chinh -> WARN, khong BLOCK (chong-oan)" || { echo "FAIL: cot Diem nhin chinh sai muc: $R2"; RC=1; }
+  printf "# DESIGN-SPEC x\n${FM}${LADDER}${SMHDR2}${STATE}" > "$T/dn.md"
+  R2=$(lint_one "$T/dn.md"); echo "$R2" | grep -q "Diem nhin chinh" && { echo "FAIL: co cot ma van WARN: $R2"; RC=1; } || echo "PASS: co cot Diem nhin chinh -> khong WARN"
   rm -rf "$T"
   [ "$RC" -eq 0 ] && echo "design-verify self-test: ALL PASS" || echo "design-verify self-test: CO FAIL"
   exit $RC
