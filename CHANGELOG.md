@@ -83,6 +83,7 @@ phiên cloud và máy khác chỉ thấy tầng repo.
 
 **RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 18 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
 **RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
+**RE-APPLY**: `context-router` không được `update` tự sửa (project nào cũng viết lại nó) — muốn router có bộ nhớ thì chép mục "## Bộ nhớ" từ `templates/context-router.agent.md.template` vào `.claude/agents/context-router.md` của project
 
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)
 
