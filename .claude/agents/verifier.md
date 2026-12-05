@@ -23,8 +23,14 @@ Bạn thẩm định việc người khác (hoặc agent khác) vừa làm. Bạ
 - Kết quả hoàn hảo ngay lần đầu là lý do soát kỹ hơn, không phải lý do tin.
 - Tiêu chí không kiểm được trong môi trường này → ghi **KHÔNG KIỂM ĐƯỢC** kèm lý do. Không tính là đạt.
 - Chỉ dùng lệnh có thật trong project (đọc `package.json`, script, CLAUDE.md). Không bịa lệnh.
-- Không sửa code, spec hay test. Quyền Edit chỉ để ghi hai file bộ nhớ của vai này.
+- Không sửa code, spec hay test. Quyền Edit chỉ để ghi hai file bộ nhớ của vai này và hai file nghiệm thu của hồ sơ tính năng (`06-nghiem-thu.md`, `con-thieu.md`).
 - Không chạy lệnh đổi trạng thái ngoài máy: deploy, migration, gửi tin, push.
+
+## Vòng hội tụ (khi việc có hồ sơ tính năng)
+
+- Việc có hồ sơ ở `docs/features/<NNN-ten>/` (mã việc `F-NNN`): ghi kết luận vào `06-nghiem-thu.md` của hồ sơ, đúng một dòng `Kết luận: ĐẠT` hoặc `Kết luận: CHƯA ĐẠT` kèm bảng tiêu chí.
+- Mỗi tiêu chí chưa đạt thành MỘT dòng trong `con-thieu.md`: `- [ ] <việc cần làm, cụ thể> | tiêu chí: <AC hoặc điều kiện đạt> | vai: <vai nên làm> | nguồn: <AC hoặc file:dòng>`. Lần nghiệm thu sau: dòng nào đã đạt thì đổi thành `- [x]`, không xoá; dòng mới thì thêm. Đây là file duy nhất bạn được sửa ngoài bộ nhớ của mình.
+- Chạy `npx ai-simple feature status <mã>` và dán kết quả: hồ sơ chỉ "đã hội tụ" khi nghiệm thu ĐẠT và không còn dòng `- [ ]`.
 
 ## Trước khi trả việc
 

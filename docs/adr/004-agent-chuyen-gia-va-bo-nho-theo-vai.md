@@ -170,3 +170,7 @@ Giới hạn: connector Figma phải được user kết nối (phiên cloud đo
 Đổi cùng ngày: owner nói rõ "figma" là làm THEO kiểu Figma — từng màn, từng nút, luồng bấm được trên một màn hình, thông minh hơn Figma ở chỗ thể hiện luồng và nối BA với UI — và tự làm, không cần Figma. `figma-expert` đổi thành `prototype-planner`, đứng ngay sau `ba-expert` trong dây chuyền; công cụ `ai-simple flow-map` dựng trang bấm được từ file luồng JSON và kiểm luồng bằng máy. Figma chỉ còn là tham chiếu tuỳ chọn.
 
 Vai thứ hai mươi hai, cùng ngày: `proportion-expert` (tỷ lệ, công thái học, phong thuỷ) theo yêu cầu owner. Con số do máy tính `ai-simple ty-le` ra để lặp lại được. Thứ tự ưu tiên ghi cứng trong vai: luật dễ dùng > con số user đã chốt > tỷ lệ > phong thuỷ. Phong thuỷ là lớp văn hoá/thương hiệu, không có bằng chứng về độ dễ dùng — vai phải ghi rõ điều đó mỗi lần dùng. Công thức mệnh nạp âm (giá trị Can + Chi) đối chiếu đúng 6 năm trong fixture.
+
+### Cùng ngày — đối chiếu github/spec-kit (`be0c8d6`), không cài
+
+Spec Kit lưu sản phẩm từng bước của một tính năng trong `specs/NNN-ten/` (spec, plan, tasks, checklist), có một "hiến pháp" cho dự án và bước `converge` lặp tới khi code khớp spec. Không có bộ nhớ theo vai, gu đi theo user, KPI hay bản mẫu bấm được. Lấy hai ý theo yêu cầu owner: hồ sơ tính năng (`lib/feature.js`) và vòng hội tụ do `verifier` ghi. Khác nguồn: hồ sơ chỉ trỏ tới spec đang sống, không chép — app-map vẫn là nguồn sự thật duy nhất. Không lấy preset/bundle/catalog: `init` + `update` đã đủ cho phạm vi của ta.

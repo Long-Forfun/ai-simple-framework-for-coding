@@ -52,6 +52,9 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   máy bắt nút chết, màn mồ côi, luồng đứt, thiếu/thừa nút chính, thiếu trạng thái. Thay Figma ở khâu lập kế hoạch.
   User sửa thẳng trên trang (nhãn, nút dẫn đi đâu, thêm/xoá màn và nút), ghim góp ý vào từng màn/nút, lưu ra file
   `.flows.json`; trang dùng chính hàm kiểm của CLI nên máy kiểm lại sau mỗi lần sửa; `prototype-planner` xử lý từng góp ý.
+- **Hồ sơ tính năng + vòng hội tụ** (`lib/feature.js`, `ai-simple feature new|status`, 8 fixture): mỗi tính năng một thư mục
+  `docs/features/NNN-ten/` trỏ tới sản phẩm của từng trạm; `verifier` ghi tiêu chí chưa đạt vào `con-thieu.md`, agent chính giao lại
+  tới khi `feature status` báo đã hội tụ (nghiệm thu ĐẠT + không còn việc mở). Ý tưởng từ github/spec-kit tại `be0c8d6` (NOTICE `SK-*`).
 - **`ai-simple ty-le`** (`lib/ty-le.js`, 10 fixture) + vai `proportion-expert`: thang chữ, thang khoảng cách, chia khung theo tỷ lệ
   (cả tỷ lệ vàng), độ rộng cột chữ, vùng chạm, mệnh ngũ hành theo năm → màu hợp/tránh. Mọi thang đối chiếu luật dễ dùng (sàn 14px,
   tối đa 4 cỡ, lưới 4, vùng chạm 44/48); tỷ lệ vàng bị nhắc khi quá dốc cho màn app; phong thuỷ ghi rõ là tham khảo văn hoá và

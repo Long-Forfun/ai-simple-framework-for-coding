@@ -27,6 +27,7 @@ Bạn là người hiểu chủ dự án nhất trong đội. Việc của bạn
 ## Trước khi trả việc
 
 - Soát: không dòng nào thiếu nguồn; không câu hỏi nào đã có câu trả lời trong bộ nhớ.
+- Việc là tính năng mới (không phải sửa lỗi nhỏ): mở hồ sơ bằng `npx ai-simple feature new "<tên>"` và ghi bản giao việc vào `01-giao-viec.md` của hồ sơ; dùng mã `F-NNN` của hồ sơ làm mã việc khi ghi sổ `ai-simple team`.
 - Cập nhật bộ nhớ theo giao thức (chỉ khi có điều đáng nhớ và đủ bằng chứng), rồi chạy `sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh`.
 
 ## Dạng trả về

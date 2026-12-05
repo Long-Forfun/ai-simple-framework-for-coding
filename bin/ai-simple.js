@@ -888,6 +888,7 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['script eval-runner --self-test (schema evals + tách dữ liệu blind)', () => nodeAsync([path.join(PKG_ROOT, 'scripts', 'eval-runner.js'), '--self-test'], { cwd: PKG_ROOT }), path.join(PKG_ROOT, 'scripts', 'eval-runner.js')],
     ['script mutation-suite --self-test', () => shAsync([MUT, '--self-test'], { cwd: PKG_ROOT }), MUT],
     ['lib team --self-test (sổ điều phối: tiến độ + KPI từng vai)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'team.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib feature --self-test (hồ sơ tính năng + vòng hội tụ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'feature.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ty-le --self-test (con số thiết kế: tỷ lệ, công thái học, phong thuỷ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ty-le.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib flow-map --self-test (bản đồ luồng bấm được)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'flow-map.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib seed-scan --self-test (quét lịch sử git tìm ứng viên nạp bộ nhớ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'seed-scan.js'), '--self-test'], { cwd: PKG_ROOT })],
@@ -1307,6 +1308,9 @@ Usage:
       Cài hook + doc-health + templates + workflow, set hooksPath, chạy self-test.
       --profile tiny: chỉ CLAUDE.md + risk tier (project < 10 file); repo nhỏ được tự gợi ý.
       Các profile ngoài tiny: bộ file cài giống core — khác biệt là nguyên tắc nào BẬT (SKILL.md §Bước 0).
+  npx ai-simple feature new "<tên>" | feature status [mã]
+      Hồ sơ một tính năng ở docs/features/NNN-ten/: trỏ tới bản giao việc, ba-spec, luồng, design-spec, thiết kế, việc,
+      nghiệm thu; con-thieu.md là vòng hội tụ do verifier ghi. status cho biết trạm nào có, còn thiếu gì, đã hội tụ chưa.
   npx ai-simple ty-le <chu|khoang|chia|dong|cham|menh> [...]
       Con số thiết kế: thang chữ, thang khoảng cách, chia khung theo tỷ lệ (cả tỷ lệ vàng), độ rộng cột chữ, vùng chạm,
       mệnh ngũ hành theo năm → màu hợp/tránh (tham khảo văn hoá). Đối chiếu luật dễ dùng trước khi đưa số.
@@ -1352,6 +1356,7 @@ switch (cmd) {
   case 'ui-fingerprint': require('../lib/ui-fingerprint.js').main(process.argv.slice(3)); break;
   case 'team': require('../lib/team.js').main(process.argv.slice(3)); break;
   case 'user': cmdUser(process.argv[3]); break;
+  case 'feature': require('../lib/feature.js').main(process.argv.slice(3)); break;
   case 'ty-le': require('../lib/ty-le.js').main(process.argv.slice(3)); break;
   case 'flow-map': require('../lib/flow-map.js').main(process.argv.slice(3)); break;
   case 'seed-scan': require('../lib/seed-scan.js').main(process.argv.slice(3)); break;

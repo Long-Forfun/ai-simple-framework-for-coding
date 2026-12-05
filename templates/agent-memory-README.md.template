@@ -160,6 +160,8 @@ npx ai-simple team status                                              # việc 
 
 Kết quả `dat` / `chua-dat` của một vai do trạm SAU nó quyết (thường là `qa` hoặc `verifier`), không do chính vai đó tự khai.
 
+**Hồ sơ tính năng và vòng hội tụ** (ý tưởng từ github/spec-kit, NOTICE `SK-*`): tính năng mới có hồ sơ `docs/features/NNN-ten/` với mã việc `F-NNN` — dùng mã này khi ghi sổ. Hồ sơ trỏ tới ba-spec, luồng, design-spec, thiết kế ở chỗ chính của chúng, không chép. `verifier` ghi từng tiêu chí chưa đạt vào `con-thieu.md`; agent chính giao lại đúng vai ghi trên dòng đó; lặp tới khi `npx ai-simple feature status F-NNN` báo "đã hội tụ". Luật ba vòng bên dưới vẫn áp cho từng vai.
+
 **3. Luật ba vòng** — một vai nhận `chua-dat` lần thứ ba cho cùng một việc thì `team status` gắn cờ BÁO USER: agent chính dừng giao lại và đưa user quyết (đổi cách làm, đổi vai, hay sửa spec). Giao lại lần thứ tư với cùng lời dặn là đốt thời gian.
 
 **KPI từng vai** — `npx ai-simple team kpi [--since YYYY-MM-DD]`:
