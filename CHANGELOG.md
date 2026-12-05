@@ -4,7 +4,7 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
-## v1.29.0 — 2026-12-04 (đội hình agent cố định 21 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
+## v1.29.0 — 2026-12-04 (đội hình agent cố định 22 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
 
 Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),
 gọi lại đúng vai để nó mang theo thứ đã bị sửa, không tạo agent mới mất trí nhớ. Kèm phần còn dùng được của PR #1 sau khi
@@ -52,6 +52,10 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   máy bắt nút chết, màn mồ côi, luồng đứt, thiếu/thừa nút chính, thiếu trạng thái. Thay Figma ở khâu lập kế hoạch.
   User sửa thẳng trên trang (nhãn, nút dẫn đi đâu, thêm/xoá màn và nút), ghim góp ý vào từng màn/nút, lưu ra file
   `.flows.json`; trang dùng chính hàm kiểm của CLI nên máy kiểm lại sau mỗi lần sửa; `prototype-planner` xử lý từng góp ý.
+- **`ai-simple ty-le`** (`lib/ty-le.js`, 10 fixture) + vai `proportion-expert`: thang chữ, thang khoảng cách, chia khung theo tỷ lệ
+  (cả tỷ lệ vàng), độ rộng cột chữ, vùng chạm, mệnh ngũ hành theo năm → màu hợp/tránh. Mọi thang đối chiếu luật dễ dùng (sàn 14px,
+  tối đa 4 cỡ, lưới 4, vùng chạm 44/48); tỷ lệ vàng bị nhắc khi quá dốc cho màn app; phong thuỷ ghi rõ là tham khảo văn hoá và
+  không bao giờ thắng luật dễ dùng.
 - **Thêm 4 vai**: `prototype-planner` (lập luồng + bản mẫu bấm được, thay `figma-expert` theo yêu cầu owner: không phụ thuộc Figma), `doc-writer` (HDSD + vận hành), `video-producer` (video hướng dẫn quay từ app thật),
   `mkt-video` (video quảng cáo). Tổng 21 vai.
 - **Mọi vai đều có bộ nhớ**: `context-router` (trước giờ không có) nay đọc bộ nhớ hai tầng và trả phần "Bộ nhớ đề xuất" để agent
@@ -67,12 +71,12 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
 - **`engineering-standards.md.template`, `tech-design.md.template`**: hai doc tuỳ chọn, không gate, cài vào `docs/_templates/`.
 - **`triage-verify.sh` chạy được dưới dash** (CI Ubuntu từng đỏ vì here-string `<<<`).
 
-Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 21 vai; `vendor-manager` không tự gọi được
+Chỗ hở: `srd-expert` chưa có cổng máy; chưa đo tỉ lệ chọn đúng vai giữa 22 vai; `vendor-manager` không tự gọi được
 agent khác (subagent không gọi subagent) nên thuê ngoài là giao thức hai lượt do agent chính thực hiện; chưa đo chất lượng
 `sonnet` so với model phiên chính ở các vai dựng; tầng nhớ cấp user vẫn chỉ trên máy nên
 phiên cloud và máy khác chỉ thấy tầng repo.
 
-**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 17 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
+**RE-APPLY**: chạy `ai-simple update` (vá 4 agent đã cài, giữ phần project tự sửa) rồi `ai-simple init` ở từng project (file đã có được giữ nguyên) để nhận 18 vai mới; chép lại bảng "Agent chuyên gia" từ `CLAUDE.md.template` vào CLAUDE.md của project
 **RE-APPLY**: chạy `ai-simple doctor` và `npx ai-simple ui-fingerprint` ở project, ghi số hiện tại làm mốc
 
 ## v1.28.0 — 2026-11-26 (bộ nhớ theo vai hai tầng: gu của user dùng chung mọi repo trên máy)

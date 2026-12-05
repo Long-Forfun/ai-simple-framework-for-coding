@@ -132,6 +132,7 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `srd-expert` | phiên chính | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
 | `ui-expert` | phiên chính | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
 | `prototype-planner` | phiên chính | ngay sau ba-spec, trước khi dựng: cây điều hướng, từng màn, từng nút, từng luồng → trang bấm được (`ai-simple flow-map`) nối về NV + AC, user sửa và ghim góp ý ngay trên trang; thay Figma |
+| `proportion-expert` | phiên chính | chốt con số thiết kế: thang chữ, khoảng cách, chia khung (tỷ lệ vàng), nút và ô, vùng chạm; phong thuỷ khi khách yêu cầu (`ai-simple ty-le`) — luật dễ dùng luôn thắng |
 | `frontend-dev` | sonnet | dựng/sửa màn hình, component theo design-spec đã có |
 | `db-expert` | phiên chính | migration, quyền theo hàng (RLS), index, truy vấn chậm, đổi schema trên DB đang chạy — không tự áp lên DB thật |
 | `mobile-dev` | sonnet | phần chỉ có trên điện thoại: plugin native, quyền thiết bị, thông báo, kho cục bộ, build Android/iOS — không tự nộp cửa hàng |
