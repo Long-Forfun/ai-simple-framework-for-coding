@@ -33,6 +33,10 @@ Bộ nhớ theo VAI nhớ "vai này ở repo này đã bị sửa gì". Bộ nh�
 | Lĩnh vực | Nhớ gì | Vai đọc |
 |---|---|---|
 | `tham-my` | font, màu, hình khối, thứ user thấy xấu — vd "cấm Be Vietnam Pro ở mọi dự án" | ui-expert, prototype-planner, frontend-dev, mobile-dev, video-producer, mkt-video, verifier |
+| `nut-va-chu` | số nút mỗi màn/hàng, nút chính, kích thước nút và vùng chạm, tiêu đề, số chữ mỗi nhãn, số dòng, thang cỡ chữ | ui-expert, prototype-planner, frontend-dev, mobile-dev, verifier |
+| `cau-chu-ngon-ngu` | ghi chú/hint/trạng thái trống/thông báo lỗi viết thế nào, giọng, từ cấm, thuật ngữ, ngôn ngữ và bản dịch | ui-expert, prototype-planner, frontend-dev, ba-expert, doc-writer, video-producer, mkt-video, owner-proxy, verifier |
+| `thiet-bi` | máy tính / máy tính bảng / điện thoại khác nhau ra sao, breakpoint, khi nào thanh dưới khi nào sidebar, bảng thành thẻ | ui-expert, prototype-planner, frontend-dev, mobile-dev, compat-qa |
+| `ban-do` | app có bản đồ: tỷ lệ che bản đồ, số nút nổi, bảng lớp, thẻ nổi | ui-expert, prototype-planner, frontend-dev, mobile-dev, compat-qa |
 | `mat-do-thong-tin` | tỷ lệ thông tin trên giao diện: dày/thoáng, bao nhiêu khối mỗi màn, chữ giải thích | ui-expert, prototype-planner, frontend-dev |
 | `cay-dieu-huong` | cách dựng cây điều hướng: theo đối tượng hay theo vai, số mục cấp 1, tab dưới/sidebar/dock | ui-expert, prototype-planner, ba-expert |
 | `video-tai-lieu` | video hướng dẫn, video quảng cáo, tài liệu HDSD: khổ hình, giọng, nhạc, thứ không được quay | video-producer, mkt-video, doc-writer |

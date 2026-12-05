@@ -44,8 +44,8 @@ gộp nhánh chính (phần sửa skill BA/design của PR #1 BỎ — nhánh ch
   AMS-Aqua 0 / 780. Thêm `--docs`: quét dòng quyết định trong *.md đã commit (bỏ heading, changelog, _generated),
   evidence = path:dòng — đo trên 10 repo của owner: tổng 958 ứng viên (AMS-Aqua 472 dòng tài liệu dù 0 ứng viên commit).
 - **Bộ nhớ LOGIC theo lĩnh vực** (`~/.ai-simple-user/logic/<lĩnh-vực>.md`, tầng user): luật dạng "khi gặp X thì làm Y, vì Z" áp cho
-  mọi dự án — 12 lĩnh vực (thẩm mỹ, mật độ thông tin, cây điều hướng, trải nghiệm, xác thực, quản trị, dữ liệu, triển khai,
-  loại hệ thống, cách làm việc, video-tài liệu…); mỗi vai đọc đúng lĩnh vực của mình. Luật font của `ui-design-logic`: gu
+  mọi dự án — 16 lĩnh vực (thẩm mỹ, nút và chữ, câu chữ và ngôn ngữ, mật độ thông tin, cây điều hướng, thiết bị, bản đồ,
+  trải nghiệm, xác thực, quản trị, dữ liệu, triển khai, loại hệ thống, cách làm việc, video-tài liệu…); mỗi vai đọc đúng lĩnh vực của mình. Luật font của `ui-design-logic`: gu
   "cấm ở mọi dự án tôi làm" sống ở `logic/tham-my.md` (+1 eval).
 - **`ai-simple flow-map`** (`lib/flow-map.js`, zero-dep, 10 fixture): từ một file JSON (màn, nút, luồng, NV, AC) dựng trang HTML tự chứa —
   mọi màn trên một màn hình, mũi tên theo nút, chọn luồng để làm sáng, bấm nút sang màn kế, cột phải hiện NV/AC/trạng thái;
