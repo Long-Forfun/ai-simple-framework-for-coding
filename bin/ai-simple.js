@@ -91,10 +91,10 @@ function stampVersion(content, version = PKG.version) {
 // khác cũng có), lần sau gộp 3 chiều ours/base/new bằng `git merge-file`. Không có bản gốc → dựng lại từ
 // lịch sử git của package (repo nguồn); vẫn không có → KHÔNG ghi đè, để `<dest>.ai-simple-new` (--force = hành vi cũ).
 const BASE_DIR = path.join('.ai-simple', 'base');
-const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.github/workflows/doc-health.yml']);
+const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.claude/commands/giao.md', '.github/workflows/doc-health.yml']);
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
-const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager'];
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager', 'sre-monitor', 'cskh', 'data-analyst', 'privacy-officer'];
 // context-router KHÔNG do update quản: mỗi project viết lại nó theo bộ tài liệu riêng (đo khi nâng ForFish 1.25 → 1.29:
 // router đã viết lại hẳn → gộp 3 chiều xung đột 2 chỗ). Đoạn bộ nhớ của router thêm tay theo RE-APPLY.
 for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
@@ -436,6 +436,7 @@ const FILES = [
   { tpl: 'fl.command.md.template',           dest: '.claude/commands/fl.md',                 stackable: false },
   { tpl: 'audit.command.md.template',        dest: '.claude/commands/audit.md',              stackable: false },
   { tpl: 'learn.command.md.template',        dest: '.claude/commands/learn.md',              stackable: false },
+  { tpl: 'giao.command.md.template',         dest: '.claude/commands/giao.md',               stackable: false },
   { tpl: 'context-router.agent.md.template', dest: '.claude/agents/context-router.md',       stackable: false },
   // v1.27.0 (ADR 004) — agent chuyên gia = vỏ mỏng trỏ skill + bộ nhớ theo vai trong git (docs/agent-memory)
   { tpl: 'ba-expert.agent.md.template',       dest: '.claude/agents/ba-expert.md',            stackable: false },
@@ -461,6 +462,11 @@ const FILES = [
   { tpl: 'doc-writer.agent.md.template',      dest: '.claude/agents/doc-writer.md',           stackable: false },
   { tpl: 'video-producer.agent.md.template',  dest: '.claude/agents/video-producer.md',       stackable: false },
   { tpl: 'mkt-video.agent.md.template',       dest: '.claude/agents/mkt-video.md',            stackable: false },
+  // v1.32.0 — khối Vận hành & Khách hàng + hai vai chuyên môn thiếu (ADR 004 §v1.32)
+  { tpl: 'sre-monitor.agent.md.template',     dest: '.claude/agents/sre-monitor.md',          stackable: false },
+  { tpl: 'cskh.agent.md.template',            dest: '.claude/agents/cskh.md',                 stackable: false },
+  { tpl: 'data-analyst.agent.md.template',    dest: '.claude/agents/data-analyst.md',         stackable: false },
+  { tpl: 'privacy-officer.agent.md.template', dest: '.claude/agents/privacy-officer.md',      stackable: false },
   { tpl: 'dep-audit.workflow.yml.template',   dest: 'docs/_templates/dep-audit.workflow.yml.template', stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },
   { tpl: 'doc-health.workflow.yml.template', dest: '.github/workflows/doc-health.yml',       stackable: false, optionalFlag: 'no-workflow' },
@@ -758,7 +764,7 @@ function cmdUpdate(args) {
   // và `copyTemplate` SKIP khi file tồn tại ⇒ mọi project init trước v1.18.0 giữ "14 nguyên tắc" VĨNH VIỄN,
   // /audit chấm thiếu hẳn NT15 mà không lệnh nào sửa được. Không có CONFIG người dùng trong các file này,
   // nhưng vẫn backup .bak trước khi ghi (user có thể đã sửa tay).
-  const CMD_SRC = { '.claude/commands/audit.md': 'audit.command.md.template', '.claude/commands/fl.md': 'fl.command.md.template', '.claude/commands/learn.md': 'learn.command.md.template' };
+  const CMD_SRC = { '.claude/commands/audit.md': 'audit.command.md.template', '.claude/commands/fl.md': 'fl.command.md.template', '.claude/commands/learn.md': 'learn.command.md.template', '.claude/commands/giao.md': 'giao.command.md.template' };
 
   // v1.25.0 — GỘP 3 CHIỀU thay vì ghi đè (xem mergeManaged). Hook/report luôn quản; command chỉ khi project
   // đang dùng; workflow khi đã có hoặc --workflow.
@@ -1329,11 +1335,12 @@ Usage:
   npx ai-simple user <status|sync>
       Kho nhớ cấp user (gu của bạn theo từng vai, dùng chung mọi repo). Đặt AI_SIMPLE_USER_REMOTE = repo riêng tư của bạn
       để máy khác và phiên cloud lấy về; sync = pull --ff-only rồi push, lệch thì dừng chứ không tự gộp.
-  npx ai-simple team <log|done|status|kpi|check|office|report>
+  npx ai-simple team <log|done|status|kpi|check|chot|quyet-dinh|bao-cao|trinh|truc-ban|office|report>
       Sổ điều phối của đội hình agent: tiến độ từng việc, KPI từng vai (lượt giao, đạt lần đầu, chưa đạt, bị chặn,
       user sửa, TB phút). Sổ ở docs/team/runs.jsonl trong git; hook Claude Code (init/update ghép vào .claude/settings.json)
       ghi tự động mỗi lần giao/nhận việc. check [--strict] = cổng quy trình; office [--port 4777] [--open] [--demo] =
-      văn phòng trực quan realtime; report [-o file.html] = trang tĩnh để gửi người khác.
+      văn phòng trực quan realtime; report [-o file.html] = trang tĩnh để gửi người khác. v1.32.0: bao-cao [--tinh-nang NNN]
+      [--phien X] = khuôn báo cáo cho chủ; trinh --tinh-nang NNN|--nhom X = một trang trình chọn phương án; truc-ban = Bản tin sáng.
   npx ai-simple ui-fingerprint [thư-mục] [--json]
       Đo "vẻ AI" của code giao diện trên cả repo (họ màu, gradient, bo góc, bóng, emoji...) so với luật
       ui-design-logic. Báo cáo — luôn exit 0, không chặn commit.

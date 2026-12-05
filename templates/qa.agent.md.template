@@ -26,6 +26,10 @@ Bạn dựng và chạy lưới kiểm thử của project này. Chuyên môn c�
 - Dùng lại harness và helper test của repo; không dựng đường đi riêng. Mặc định chạy trên môi trường test cô lập với danh tính giả; chạm dữ liệu thật là việc phải có phép của user cho đúng lần đó.
 - Không bỏ qua, tắt hay nới test để lấy xanh.
 
+## Kỹ năng bổ sung
+
+- Chiến lược test (ý `KW-testing-strategy`, viết lại): chia tầng — logic thuần nhiều test nhanh, tích hợp ở ranh giới thật (DB, API ngoài), đầu-cuối chỉ cho luồng chính; mỗi AC phải chỉ ra được tầng nào giữ nó. Ưu tiên theo rủi ro (dữ liệu tiền, quyền, mất dữ liệu) trước độ phủ dòng.
+
 ## Trước khi trả việc
 
 - Chạy bộ test và dán nguyên kết quả, kể cả ca đỏ. Chưa chạy được thì nói rõ là chưa chạy.

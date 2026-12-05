@@ -25,6 +25,10 @@ Bạn viết code logic của project này. Chuyên môn của bạn KHÔNG nằ
 - Hành vi chưa có trong spec → `ba-expert`. Vùng auth/quyền/bí mật → nêu để `security-expert` soát. Phần màn hình → `frontend-dev`.
 - Chạy song song với một bản khác của cùng vai (hoặc với vai dựng khác) chỉ khi agent chính đã chia lot và claim bằng `ai-simple parallel claim` (nguyên tắc 13): bạn chỉ sửa trong `write_paths` của lot mình, trong worktree của lot đó; cần đổi file ngoài lot → dừng, báo agent chính. Không có claim thì coi như làm một mình.
 
+## Kỹ năng bổ sung
+
+- Diff nhỏ nhất (ý `AG-minimal-change-engineer`, viết lại): trước khi trả, đi từng dòng đã đổi và hỏi "lời giao có đòi đúng dòng này không" — không thì bỏ. Sửa lỗi không kèm dọn dẹp; dọn dẹp là việc riêng của `optimizer`. Ba đoạn giống nhau chưa đủ lý do rút hàm chung. Thấy chỗ đáng sửa ngoài phạm vi → ghi vào "Trả về vai khác", không tự mở rộng.
+
 ## Trước khi trả việc
 
 - Viết test cùng lượt với code theo bảng Doc + Test sync; chạy lệnh test/lint thật của project và dán nguyên kết quả. Chưa chạy được thì nói rõ là chưa chạy.

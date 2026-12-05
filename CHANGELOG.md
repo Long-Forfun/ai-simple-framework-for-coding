@@ -4,6 +4,19 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
+## v1.32.0 — 2026-12-05 (giám đốc điều hành, thi đua best-of-N, khối Vận hành & Khách hàng, 26 vai)
+
+- **Giám đốc = phiên chính**: mục "Giám đốc điều hành" trong `CLAUDE.md.template` (nhận lệnh → kế hoạch → giao song song/tuần tự → theo dõi, tối đa 3 vòng rồi BÁO USER → nghiệm thu `verifier` → báo cáo năm mục cố định). Lệnh mới `/giao <yêu cầu>` (`templates/giao.command.md.template` → `.claude/commands/giao.md`, `update` quản gộp 3 chiều).
+- **Chế độ thi đua**: một người làm / thi đua giám đốc chọn / thi đua trình chủ chọn. Lượt giao mang `[thi-dua <nhom> pN]`, người chấm `[cham <nhom>]` + dòng `Chọn: pN`; hook ghi trường `nhom`, `phuong_an`, `chon` vào `runs.jsonl`; `team log --nhom --phuong-an --chon`; `team kpi` thêm dòng "Được chọn trong thi đua".
+- `ai-simple team bao-cao [--tinh-nang NNN] [--phien X]`: khuôn báo cáo cho chủ điền sẵn từ sổ (vai, lượt, đạt lần đầu, nghiệm thu, việc còn thiếu, lệnh có thể lật QD); phần kết quả kiểm để `<điền>`, máy không bịa.
+- `ai-simple team trinh --tinh-nang NNN | --nhom X`: một trang trình chủ ≤ 12 dòng từ `trinh.json` (Cần anh quyết · bảng PA Được/Mất/Chi phí/Rủi ro · đề xuất + điểm · link); ô > 8 chữ bị cắt kèm CẢNH BÁO.
+- `ai-simple team truc-ban`: Bản tin sáng từ sổ trực mới nhất `docs/ops/truc-ban/<ngày>.md` + `docs/khach-hang/hop-thu.md`; không gọi mạng.
+- **4 vai mới** (26 vai): `sre-monitor` (trực hệ thống, chỉ đọc), `cskh` (trực khách, không tự gửi, che dữ liệu cá nhân), `data-analyst` (số kiểm được), `privacy-officer` (dữ liệu cá nhân). Lý do không gộp: ADR 004 §Bổ sung 2026-12-05.
+- **Kỹ năng bổ sung** cho 8 vai có sẵn (devops ← KW-deploy-checklist + KW-incident-response; coder ← AG-minimal-change-engineer; qa ← KW-testing-strategy; patch-keeper ← KW-tech-debt; ba-expert ← KW-write-spec; mobile-dev ← AG-mobile-release-engineer; frontend-dev ← AG-i18n-engineer; doc-writer ← KW-kb-article). Chỉ ý, viết lại; NOTICE ghi hash HEAD.
+- Văn phòng: bàn **Giám đốc** đầu phòng Điều hành, sáng khi chủ vừa ra lệnh; hồ sơ bay từ giám đốc tới vai đầu tiên mỗi lượt; thi đua phát 2–3 tập hồ sơ cùng lúc rồi gom về bàn người chấm; phòng mới "Vận hành & Khách hàng"; khối "Trực ban hôm nay" (đèn từng hệ) + "Khách hàng" (số mới, top 3).
+
+**RE-APPLY**: chạy `npx ai-simple init` sau `update` để cài 4 file agent mới + `.claude/commands/giao.md` (file đã có được giữ nguyên); bật lịch trực sáng (scheduled task gọi `sre-monitor` + `cskh` + `patch-keeper`) nếu muốn Bản tin sáng.
+
 ## v1.31.0 — 2026-12-05 (đội agent thành "công ty chạy thật": log tự động, cổng quy trình, văn phòng trực quan)
 
 - **Log tự động qua hook Claude Code**: `ai-simple team hook <pre|post>` đọc JSON hook (PreToolUse/PostToolUse, matcher `Task|Agent`), ghi `{ts, kind:"bat-dau"|"xong", vai, viec, phien, ms, ket_qua?, tinh_nang?}` vào `docs/team/runs.jsonl`. Ghép cặp theo `tool_use_id` (hoặc phiên+vai+việc), đoán tính năng từ `docs/features/NNN-` / `F-NNN`, kết quả chỉ ghi khi phản hồi nói rõ (`Kết luận: ĐẠT|CHƯA ĐẠT`, BLOCK, BỊ CHẶN). Chỉ lưu 120 ký tự đầu của description, không lưu prompt. Hook luôn exit 0, không mạng, chỉ đọc đuôi sổ 256 KB. `kpi`/`status` đọc chung dòng cũ và dòng mới; `kpi` thêm cột TB phút.

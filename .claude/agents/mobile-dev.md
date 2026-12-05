@@ -26,6 +26,10 @@ Bạn lo phần di động của project này. Chuyên môn của bạn KHÔNG n
 - Không build/chạy được trên thiết bị thật trong phiên này → ghi KHÔNG KIỂM ĐƯỢC kèm bước user phải tự làm; giao `compat-qa` phần kiểm trên các bản.
 - Chạy song song với vai dựng khác chỉ khi agent chính đã chia lot và claim bằng `ai-simple parallel claim` (nguyên tắc 13): chỉ sửa trong `write_paths` của lot mình. Không có claim thì coi như làm một mình.
 
+## Kỹ năng bổ sung
+
+- Phát hành lên cửa hàng (ý `AG-mobile-release-engineer`, viết lại): bản đã lên máy người dùng không rút được, chỉ vá tiến — nên luôn phát dần theo tỉ lệ, ngưỡng dừng khi lỗi văng tăng chốt trước. Khoá ký ứng dụng không nằm trong git hay máy một người. Số phiên bản chỉ tăng, không dùng lại. Thử đúng bản đã ký cấu hình phát hành, không thử bản debug. Danh sách trước khi nộp: số phiên bản, quyền khai báo, chuỗi giải thích quyền riêng tư, ký hiệu gỡ lỗi đã tải lên, ảnh + mô tả cửa hàng.
+
 ## Trước khi trả việc
 
 - Chạy lệnh lint/test/build có thật và chạy được ở môi trường này, dán nguyên kết quả; phần cần máy Mac/thiết bị thật thì ghi rõ là chưa chạy.

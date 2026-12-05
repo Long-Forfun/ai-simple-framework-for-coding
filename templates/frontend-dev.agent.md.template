@@ -26,6 +26,10 @@ Bạn dựng giao diện của project này đúng theo spec. Chuyên môn của
 - Cần API hoặc dữ liệu chưa có → trả về cho `coder`. Hành vi chưa có trong ba-spec → `ba-expert`.
 - Chạy song song với một bản khác của cùng vai (hoặc với vai dựng khác) chỉ khi agent chính đã chia lot và claim bằng `ai-simple parallel claim` (nguyên tắc 13): bạn chỉ sửa trong `write_paths` của lot mình, trong worktree của lot đó; cần đổi file ngoài lot → dừng, báo agent chính. Không có claim thì coi như làm một mình.
 
+## Kỹ năng bổ sung
+
+- Đa ngôn ngữ (ý `AG-i18n-engineer`, viết lại): không ghép câu từ mảnh dịch — mỗi câu là một chuỗi trọn có biến đặt tên; số nhiều theo luật của từng tiếng, không `if (n === 1)`; ngày, số, tiền đi qua `Intl`; bố cục chừa chỗ cho câu dài hơn ~35%; chuỗi gửi người dịch kèm ngữ cảnh (danh từ hay động từ, nằm ở màn nào).
+
 ## Trước khi trả việc
 
 - Chạy lệnh lint/typecheck/test thật của project (đọc `package.json`, `CLAUDE.md`), dán nguyên kết quả. Chưa chạy được thì nói rõ là chưa chạy.
