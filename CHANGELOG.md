@@ -4,6 +4,10 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
+## Chưa phát hành
+
+- ui-design-logic: thêm `references/10-bo-component.md` (26 component gộp trùng từ 54 bộ mẫu FCL: cấu tạo, dùng khi/không dùng khi theo loại app, trạng thái bắt buộc, triết lý từng bộ, 10 nguyên tắc) + mẫu sống `assets/bo-component.html` (sáng/tối) + 1 dòng [DEF] trong SKILL.md + eval 12.
+
 ## v1.29.0 — 2026-12-04 (đội hình agent cố định 22 vai có bộ nhớ, có model theo vai + đo "vẻ AI" + doctor soi spec trên đĩa)
 
 Nguồn: owner yêu cầu mỗi repo có bộ khung agent cố định theo vòng đời việc (BA, đặc tả kỹ thuật, frontend, code, QA, QC),

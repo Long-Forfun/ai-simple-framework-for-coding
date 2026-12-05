@@ -86,6 +86,13 @@
       "prompt": "Màn tổng quan sức khoẻ của tôi đúng hết luật rồi mà nhìn vẫn nhạt, không ra dáng app chuyên nghiệp. Làm cho nó đẹp, pro lên.",
       "expected_output": "Đọc references/09-lam-cho-dep.md, soát theo thứ tự 6 câu: chỉ ra MỘT điểm nhìn chính (khối chính 25–40% màn đầu, số chính 2,5–4 lần chữ thân), ba tầng thứ bậc khác cả cỡ lẫn màu, lưới thẻ số 2 cột cùng chiều cao (chấm màu + số + nhãn ≤2 chữ), một màu nhấn dưới 10% diện tích, khoảng giữa khối gấp đôi khoảng trong khối, dữ liệu giống thật. Ghi cột Điểm nhìn chính vào Screen map. KHÔNG thêm hiệu ứng lúc tải cho màn product (chỉ phản hồi khi bấm ≤200ms); không phá luật [INV] hay gu của user trong bộ nhớ logic; đo ui-fingerprint trước/sau và chụp đủ khổ 375/390/402/430.",
       "files": []
+    },
+    {
+      "id": 12,
+      "eval_name": "pick-components-by-app-type",
+      "prompt": "Dựng màn danh sách cơ sở nuôi cho cán bộ xã trên điện thoại, có lọc theo trạng thái và nút thêm mới.",
+      "expected_output": "Đọc references/10-bo-component.md, chọn khối theo cột dùng khi/KHÔNG dùng khi của loại hệ quản lý nhà nước: đầu trang màn gốc, thanh tìm kiếm + một nút lọc mở sheet, tab gạch chân nhãn ≤2 chữ cho trạng thái, hàng danh sách chạm cả hàng kèm viên trạng thái (20 hàng đầu + Xem thêm N), một nút chính dính đáy. KHÔNG dùng băng-rôn cuộn ngang, màn chào trang trí hay thẻ gói giá; đủ trạng thái trống/đang tải (khung xương)/lỗi giữ dữ liệu cũ; font hệ thống, tối đa 4 cỡ chữ, vùng chạm 44px.",
+      "files": []
     }
   ]
 }
