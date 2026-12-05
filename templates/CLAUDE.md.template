@@ -147,6 +147,10 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `doc-writer` | sonnet | hướng dẫn sử dụng theo vai, trang trợ giúp, sổ tay vận hành, ghi chú phát hành |
 | `video-producer` | sonnet | video hướng dẫn/demo quay từ app thật bằng kịch bản tự động, có giọng + phụ đề |
 | `mkt-video` | phiên chính | video quảng cáo, video ngắn mạng xã hội — một thông điệp, mọi con số có nguồn, không tự đăng |
+| `sre-monitor` | sonnet | trực hệ thống mỗi sáng hoặc khi nghi có chuyện: đọc chỉ số/log, ghi `docs/ops/truc-ban/<ngày>.md` xanh/vàng/đỏ, mở hồ sơ sự cố — CHỈ ĐỌC |
+| `cskh` | sonnet | trực khách mỗi sáng: gom phản hồi các kênh đã nối, phân loại, gộp trùng, chấm mức, chuyển đúng vai, soạn trả lời nháp — không tự gửi, che dữ liệu cá nhân |
+| `data-analyst` | phiên chính | câu hỏi cần số, bảng KPI, số đi vào báo cáo gửi khách/cơ quan — định nghĩa chỉ số, kiểm trước khi trình, chỉ đọc |
+| `privacy-officer` | phiên chính | thu/lưu/chia dữ liệu cá nhân (CCCD, SĐT, vị trí, trẻ em), xuất dữ liệu cho đối tác, sự cố lộ dữ liệu — sổ xử lý dữ liệu cá nhân |
 | `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: viết hợp đồng thuê agent/skill ngoài, nghiệm thu, ghi sổ cho bên thuê ngoài |
 
 **Model**: "phiên chính" = agent chạy bằng model của phiên đang mở (`model: inherit`) — các vai phải phán đoán. Mở phiên bằng model mạnh nhất bạn có thì các vai này dùng model đó. `sonnet` = vai làm theo spec đã rõ, khối lượng lớn. Đổi model một vai: sửa dòng `model:` đầu file `.claude/agents/<vai>.md`.
@@ -187,17 +191,33 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 | Tính năng/màn mới có giao diện | `ba-expert` → `prototype-planner` (bản mẫu bấm được, user duyệt luồng) → `ui-expert` → `frontend-dev` → `prototype-planner` soát lệch → `verifier` | — |
 | Tính năng xong, cần hướng dẫn người dùng | `doc-writer` (+ `video-producer` nếu cần video) → `verifier` | coder, SRD |
 | Video quảng cáo cho sản phẩm | `mkt-video` → user duyệt trước khi đăng | coder, SRD |
+| Hệ thống chậm/lỗi, "có sao không" | `sre-monitor` (đọc, mở hồ sơ sự cố) → `devops` / `db-expert` / `coder` → `verifier` | BA, UI |
+| Khách phản hồi, góp ý, khiếu nại | `cskh` → lỗi: `qa`/`ui-expert` · muốn thêm: `owner-proxy` (chờ chủ duyệt) · hỏi cách dùng: `doc-writer` | — |
+| Câu hỏi cần số, báo cáo KPI | `data-analyst` → `verifier` nếu số gửi ra ngoài | coder |
+| Thu/lưu/chia dữ liệu cá nhân | `privacy-officer` (+ `security-expert` nếu chạm quyền) → vai dựng → `verifier` | — |
 | Ngoài chuyên môn của đội | `vendor-manager` | — |
 
 Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-expert` trước `verifier`, bất kể việc nhỏ cỡ nào. Việc tier RED → hỏi user trước khi vai nào bắt tay làm.
+
+## PM dự án (phiên chính) — `/giao <yêu cầu>`
+
+ai-simple là công ty, repo này là dự án; **phiên chính là PM** (subagent không gọi được subagent). PM KHÔNG tự làm việc chuyên môn khi đã có vai phụ trách (trừ việc vài dòng). Vòng:
+1. **Nhận lệnh**: sổ lệnh tự ghi; `team quyet-dinh` đối chiếu điều đã chốt; mơ hồ → `owner-proxy` dịch thành bản giao việc.
+2. **Kế hoạch**: chọn vai theo bảng giao việc; mở/gắn hồ sơ F-NNN.
+3. **Giao**: độc lập → song song; phụ thuộc → tuần tự.
+4. **Theo dõi**: chưa đạt → giao lại đúng vai; tối đa 3 vòng rồi BÁO USER.
+5. **Nghiệm thu** qua `verifier`.
+6. **Báo cáo** (`team bao-cao`), đúng năm mục ngắn: Đã làm · Kết quả kiểm (lệnh + đạt/không) · Ai đã làm (vai, lượt, đạt lần đầu) · Còn thiếu hoặc cần anh quyết (≤ 3 câu hỏi) · Link (PR, hồ sơ).
+
+**Chế độ** (chi tiết + khuôn: `.claude/commands/giao.md`): *một người làm* (mặc định) — sửa lỗi, việc nhỏ, rõ đáp án · *thi đua, PM chọn* (tốn gấp 2–3 lần token) — 2–3 vai cùng đề song song, một vai KHÔNG làm bài chấm và ghi `Chọn: pN` · *thi đua, trình chủ* — khác nhau ở điều chủ phải quyết: `team trinh` một trang ≤ 12 dòng, chủ trả "PA2" → `team chot`.
+
+**Trực sáng**: lịch hằng ngày gọi `sre-monitor` + `cskh` + `patch-keeper`; `npx ai-simple team truc-ban` in Bản tin sáng ≤ 12 dòng.
 
 **Hồ sơ tính năng**: tính năng mới có một hồ sơ `docs/features/NNN-ten/` (`npx ai-simple feature new "<tên>"`), trỏ tới sản phẩm của từng trạm (không chép). `verifier` ghi việc còn thiếu vào `con-thieu.md`; agent chính giao lại đúng vai cho tới khi `npx ai-simple feature status <mã>` báo đã hội tụ.
 
 **Điều phối** (việc của agent chính, chi tiết ở `docs/agent-memory/README.md`): mỗi lần giao có phiếu năm dòng; ghi sổ `npx ai-simple team log` lúc giao và lúc có kết quả; xem `team status` đầu phiên; một vai chưa đạt ba lần ở cùng một việc → dừng, báo user. KPI từng vai: `npx ai-simple team kpi`. Vòng tối ưu của đội: cùng file đó.
 
-**Log tự động** (v1.31.0): hook Claude Code (`.claude/settings.json`, PreToolUse/PostToolUse matcher `Task|Agent`, `init`/`update` ghép vào) tự ghi mỗi lượt giao và trả việc vào `docs/team/runs.jsonl` — vai, 120 ký tự đầu của mô tả, thời gian, kết quả nếu phản hồi có dòng `Kết luận: ĐẠT|CHƯA ĐẠT` hoặc BLOCK; nhắc `docs/features/NNN-…` hay `F-NNN` trong lời giao thì dòng gắn tính năng. `team log` tay vẫn dùng cho lúc ghi kết quả/BÁO USER. `npx ai-simple team check` soát dây chuyền (giao frontend-dev/mobile-dev khi chưa có design-spec, ĐẠT mà không có verifier, coder trước ba-expert, ba lần chưa đạt mà không BÁO USER) — WARN, `--strict` mới chặn. `npx ai-simple team office` mở văn phòng trực quan realtime (`--demo` để xem thử); `team report -o file.html` xuất trang tĩnh gửi người khác.
-
-**Lệnh của chủ** (v1.31.0): hook `UserPromptSubmit` ghi mỗi câu user gõ vào `docs/team/lenh.jsonl` (che bí mật). Điều user CHỐT ghi bằng `npx ai-simple team chot "<điều>" [--tinh-nang NNN]` vào `docs/team/quyet-dinh.md`; xem `team quyet-dinh`. Hook nhắc "có thể ngược QD-…" → hỏi user đúng một câu (thay hay giữ), thay thì `team chot … --thay QD-…`. Không lặng lẽ làm theo lệnh ngược điều đã chốt.
+**Log tự động + lệnh của chủ**: hook trong `.claude/settings.json` (`init`/`update` ghép) tự ghi lượt giao vào `docs/team/runs.jsonl` và mỗi câu user gõ vào `docs/team/lenh.jsonl` (che bí mật). Điều user CHỐT: `team chot "<điều>"` → `docs/team/quyet-dinh.md`; hook nhắc "có thể ngược QD-…" → hỏi user đúng một câu, thay thì `--thay QD-…`. `team check` soát dây chuyền (WARN), `team office` mở văn phòng realtime, `team report -o` xuất trang tĩnh. Chi tiết: `docs/agent-memory/README.md`.
 
 Việc nhỏ một file thì tự làm, không giao. Đây là đội hình CỐ ĐỊNH: gọi đúng tên vai để nó đọc lại bộ nhớ của chính nó (thứ user đã sửa nó trước đây) — đừng tạo agent mới cùng việc với tên khác, agent mới không có trí nhớ. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
 

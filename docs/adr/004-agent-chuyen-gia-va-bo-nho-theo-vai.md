@@ -174,3 +174,16 @@ Vai thứ hai mươi hai, cùng ngày: `proportion-expert` (tỷ lệ, công th�
 ### Cùng ngày — đối chiếu github/spec-kit (`be0c8d6`), không cài
 
 Spec Kit lưu sản phẩm từng bước của một tính năng trong `specs/NNN-ten/` (spec, plan, tasks, checklist), có một "hiến pháp" cho dự án và bước `converge` lặp tới khi code khớp spec. Không có bộ nhớ theo vai, gu đi theo user, KPI hay bản mẫu bấm được. Lấy hai ý theo yêu cầu owner: hồ sơ tính năng (`lib/feature.js`) và vòng hội tụ do `verifier` ghi. Khác nguồn: hồ sơ chỉ trỏ tới spec đang sống, không chép — app-map vẫn là nguồn sự thật duy nhất. Không lấy preset/bundle/catalog: `init` + `update` đã đủ cho phạm vi của ta.
+
+## Bổ sung 2026-12-05 (v1.32.0) — bốn vai mới, giám đốc là phiên chính
+
+Đảo một phần câu "không thêm data-engineer / pháp lý" ở trên, vì số đo ở chủ đổi: chủ nêu thẳng khoảng trống "không ai trực giám sát, không ai trực khách", và ba repo tiêu thụ cùng có loại việc lặp lại đã thuê ngoài nhiều lần (luật 3 lần của `vendor-manager`).
+
+| Vai | Vì sao không gộp vào vai cũ |
+|---|---|
+| `sre-monitor` | `devops` lo phát hành + runbook (ghi, có đường quay lui); trực giám sát là việc ĐỌC hằng ngày, khác quyền và khác nhịp. Gộp thì vai devops vừa đọc vừa được phép sửa prod |
+| `cskh` | không vai nào đọc phản hồi khách; `owner-proxy` nghe CHỦ, không nghe khách. Ranh giới khác hẳn: không tự gửi, che dữ liệu cá nhân |
+| `data-analyst` | số gửi khách/cơ quan (AMS báo cáo tỉnh, CRM KPI, SDFish premium) cần định nghĩa chỉ số + kiểm trước khi trình; `coder` viết truy vấn nhưng không chịu trách nhiệm con số |
+| `privacy-officer` | `security-expert` lo lỗ hổng kỹ thuật; thu/giữ/chia dữ liệu cá nhân (CCCD ở AMS, vị trí ở SDFish, dữ liệu trẻ em ở app gia đình) là câu hỏi mục đích + căn cứ pháp lý |
+
+Không thêm: release-manager (trùng `devops` + `patch-keeper`), product-manager (trùng `owner-proxy` + `ba-expert`), code-reviewer (trùng `verifier`). Giám đốc KHÔNG phải file agent: subagent không gọi được subagent, nên vai điều phối chỉ có thể là phiên chính — thể hiện bằng mục trong `CLAUDE.md.template` + lệnh `/giao`, bàn `giam-doc` trong văn phòng không có template.
