@@ -533,6 +533,8 @@ function cmdInit(args) {
     if (r.action === 'OK' && UPDATE_MANAGED.has(f.dest)) writeBase(f.dest, stampVersion(fs.readFileSync(TPL(f.tpl), 'utf8')));
   }
 
+  // v1.31.0 — log đội TỰ ĐỘNG: chép lib/team.js thành .claude/hooks/ai-simple-team.js + GHÉP (không đè) hook vào .claude/settings.json
+  for (const m of require('../lib/team.js').installTeamHook(process.cwd(), path.join(PKG_ROOT, 'lib', 'team.js'))) console.log(`  ${m.status.padEnd(5)} ${m.msg}`);
   const hp = git(['config', 'core.hooksPath', '.githooks']);
   console.log(`  ${hp.status === 0 ? 'OK   ' : 'FAIL '} git config core.hooksPath .githooks`);
 
@@ -729,6 +731,7 @@ async function cmdDoctor() {
     const missing = ROSTER.filter((r) => !fs.existsSync(path.join('.claude', 'agents', `${r}.md`)));
     add(`đội hình agent (${ROSTER.length - missing.length}/${ROSTER.length} vai)`, missing.length ? 'WARN' : 'PASS', missing.length ? `thiếu: ${missing.join(', ')} — chạy \`ai-simple init\` (file đã có được giữ nguyên)` : '');
   }
+  if (fs.existsSync('.claude')) { const h = require('../lib/team.js').teamHookHealth(process.cwd()); add('log đội tự động (hook Task|Agent → docs/team/runs.jsonl)', h.status, h.note); }
   for (const c of specOnDiskChecks(process.cwd())) add(c.name, c.status, c.note);
 
   let fail = 0;
@@ -805,6 +808,7 @@ function cmdUpdate(args) {
       }
     }
   }
+  if (fs.existsSync('.claude')) for (const m of require('../lib/team.js').installTeamHook(process.cwd(), path.join(PKG_ROOT, 'lib', 'team.js'))) console.log(`  ${m.status.padEnd(5)} ${m.msg}`);
   ensureUserLayer();
   console.log('\nSelf-test:');
   let failed = false;
@@ -890,6 +894,7 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['script eval-runner --self-test (schema evals + tách dữ liệu blind)', () => nodeAsync([path.join(PKG_ROOT, 'scripts', 'eval-runner.js'), '--self-test'], { cwd: PKG_ROOT }), path.join(PKG_ROOT, 'scripts', 'eval-runner.js')],
     ['script mutation-suite --self-test', () => shAsync([MUT, '--self-test'], { cwd: PKG_ROOT }), MUT],
     ['lib team --self-test (sổ điều phối: tiến độ + KPI từng vai)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'team.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib office --self-test (văn phòng trực quan: HTML + SSE + demo không ghi sổ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'office.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib feature --self-test (hồ sơ tính năng + vòng hội tụ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'feature.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ty-le --self-test (con số thiết kế: tỷ lệ, công thái học, phong thuỷ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ty-le.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib flow-map --self-test (bản đồ luồng bấm được)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'flow-map.js'), '--self-test'], { cwd: PKG_ROOT })],
@@ -1324,9 +1329,11 @@ Usage:
   npx ai-simple user <status|sync>
       Kho nhớ cấp user (gu của bạn theo từng vai, dùng chung mọi repo). Đặt AI_SIMPLE_USER_REMOTE = repo riêng tư của bạn
       để máy khác và phiên cloud lấy về; sync = pull --ff-only rồi push, lệch thì dừng chứ không tự gộp.
-  npx ai-simple team <log|done|status|kpi>
+  npx ai-simple team <log|done|status|kpi|check|office|report>
       Sổ điều phối của đội hình agent: tiến độ từng việc, KPI từng vai (lượt giao, đạt lần đầu, chưa đạt, bị chặn,
-      user sửa). Sổ ở docs/team/runs.jsonl trong git.
+      user sửa, TB phút). Sổ ở docs/team/runs.jsonl trong git; hook Claude Code (init/update ghép vào .claude/settings.json)
+      ghi tự động mỗi lần giao/nhận việc. check [--strict] = cổng quy trình; office [--port 4777] [--open] [--demo] =
+      văn phòng trực quan realtime; report [-o file.html] = trang tĩnh để gửi người khác.
   npx ai-simple ui-fingerprint [thư-mục] [--json]
       Đo "vẻ AI" của code giao diện trên cả repo (họ màu, gradient, bo góc, bóng, emoji...) so với luật
       ui-design-logic. Báo cáo — luôn exit 0, không chặn commit.

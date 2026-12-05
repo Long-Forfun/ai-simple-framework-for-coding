@@ -195,6 +195,10 @@ Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-exper
 
 **Điều phối** (việc của agent chính, chi tiết ở `docs/agent-memory/README.md`): mỗi lần giao có phiếu năm dòng; ghi sổ `npx ai-simple team log` lúc giao và lúc có kết quả; xem `team status` đầu phiên; một vai chưa đạt ba lần ở cùng một việc → dừng, báo user. KPI từng vai: `npx ai-simple team kpi`. Vòng tối ưu của đội: cùng file đó.
 
+**Log tự động** (v1.31.0): hook Claude Code (`.claude/settings.json`, PreToolUse/PostToolUse matcher `Task|Agent`, `init`/`update` ghép vào) tự ghi mỗi lượt giao và trả việc vào `docs/team/runs.jsonl` — vai, 120 ký tự đầu của mô tả, thời gian, kết quả nếu phản hồi có dòng `Kết luận: ĐẠT|CHƯA ĐẠT` hoặc BLOCK; nhắc `docs/features/NNN-…` hay `F-NNN` trong lời giao thì dòng gắn tính năng. `team log` tay vẫn dùng cho lúc ghi kết quả/BÁO USER. `npx ai-simple team check` soát dây chuyền (giao frontend-dev/mobile-dev khi chưa có design-spec, ĐẠT mà không có verifier, coder trước ba-expert, ba lần chưa đạt mà không BÁO USER) — WARN, `--strict` mới chặn. `npx ai-simple team office` mở văn phòng trực quan realtime (`--demo` để xem thử); `team report -o file.html` xuất trang tĩnh gửi người khác.
+
+**Lệnh của chủ** (v1.31.0): hook `UserPromptSubmit` ghi mỗi câu user gõ vào `docs/team/lenh.jsonl` (che bí mật). Điều user CHỐT ghi bằng `npx ai-simple team chot "<điều>" [--tinh-nang NNN]` vào `docs/team/quyet-dinh.md`; xem `team quyet-dinh`. Hook nhắc "có thể ngược QD-…" → hỏi user đúng một câu (thay hay giữ), thay thì `team chot … --thay QD-…`. Không lặng lẽ làm theo lệnh ngược điều đã chốt.
+
 Việc nhỏ một file thì tự làm, không giao. Đây là đội hình CỐ ĐỊNH: gọi đúng tên vai để nó đọc lại bộ nhớ của chính nó (thứ user đã sửa nó trước đây) — đừng tạo agent mới cùng việc với tên khác, agent mới không có trí nhớ. Bộ nhớ từng vai: `docs/agent-memory/<vai>.md` (giao thức: `docs/agent-memory/README.md`) — nằm trong git, duyệt diff như duyệt code.
 
 ## Workflow trọng yếu
