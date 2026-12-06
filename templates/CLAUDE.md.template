@@ -151,7 +151,8 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `cskh` | sonnet | trực khách mỗi sáng: gom phản hồi các kênh đã nối, phân loại, gộp trùng, chấm mức, chuyển đúng vai, soạn trả lời nháp — không tự gửi, che dữ liệu cá nhân |
 | `data-analyst` | phiên chính | câu hỏi cần số, bảng KPI, số đi vào báo cáo gửi khách/cơ quan — định nghĩa chỉ số, kiểm trước khi trình, chỉ đọc |
 | `privacy-officer` | phiên chính | thu/lưu/chia dữ liệu cá nhân (CCCD, SĐT, vị trí, trẻ em), xuất dữ liệu cho đối tác, sự cố lộ dữ liệu — sổ xử lý dữ liệu cá nhân |
-| `payment-officer` | phiên chính | thu tiền (mua trong app, VietQR, cổng thanh toán), chính sách giá/hoàn tiền, hoá đơn, đối soát, hồ sơ thương mại điện tử | chuyển tiền, xuất hoá đơn thật, nộp hồ sơ |
+| `payment-officer` | phiên chính | thu tiền, chính sách giá/hoàn tiền, hoá đơn, đối soát, hồ sơ TMĐT | chuyển tiền, xuất hoá đơn, nộp hồ sơ |
+| `arch-critic` | phiên chính | phản biện kiến trúc việc lớn | viết lại kiến trúc |
 | `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: viết hợp đồng thuê agent/skill ngoài, nghiệm thu, ghi sổ cho bên thuê ngoài |
 
 **Model**: "phiên chính" = agent chạy bằng model của phiên đang mở (`model: inherit`) — các vai phải phán đoán. Mở phiên bằng model mạnh nhất bạn có thì các vai này dùng model đó. `sonnet` = vai làm theo spec đã rõ, khối lượng lớn. Đổi model một vai: sửa dòng `model:` đầu file `.claude/agents/<vai>.md`.

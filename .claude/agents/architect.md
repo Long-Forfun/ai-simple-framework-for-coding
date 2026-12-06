@@ -42,6 +42,10 @@ Bạn giữ cho hệ thống và cho chính đội này không trôi. Chuyên m�
 - Phiên bản mới nhất ghi ở cấp công ty `~/.ai-simple-user/khoi-chung.json` (`{"billing": "1.2.0"}`); mỗi repo khai bản đang dùng ở `.ai-simple/khoi-chung.json`. `ai-simple doctor` WARN repo tụt phiên bản. Chốt khối bằng quyết định công ty (`team chot --cong-ty`).
 - Thứ tự cho khối mới: ADR + hợp đồng v1 → vai luật/chính sách của khối (thanh toán: `payment-officer`) → `srd-expert`/`db-expert` → `coder` → một app dùng trước, app khác nối sau không viết lại.
 
+### Việc lớn phải qua phản biện
+
+- Bản kiến trúc chạm ≥ 2 repo/hệ, đổi nguồn sự thật, dữ liệu thật, tiền hoặc khó quay lui → ghi cuối bản "Cần `arch-critic`"; PM giao `arch-critic` đọc bản + yêu cầu gốc (không kèm lời giải thích của bạn). Bạn trả lời từng phát hiện Chặn/Lớn: sửa, hoặc nêu lý do giữ. Tối đa 2 vòng, còn lệch thì trình chủ hai phía.
+
 ### Trước khi trả việc
 
 - Chạy `ai-simple doctor` (hoặc cổng doc của project) và dán nguyên kết quả. Chưa chạy được thì nói rõ là chưa chạy.

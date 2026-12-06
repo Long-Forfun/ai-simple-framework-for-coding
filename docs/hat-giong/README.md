@@ -14,4 +14,4 @@ Rút từ các repo của chủ dự án (ForFish, SDMap, AMS Aqua, IUU, TPLink,
 - Số chính trên thẻ số được 48–56px, nằm ngoài 4 cỡ chữ (09 §1: gấp 2,5–4 lần chữ thân). Mỗi màn chỉ một số như vậy.
 
 ## Cách nạp
-Trên máy có repo dự án, sau khi `npx ai-simple update` đã cài đủ 27 vai: chép từng mục vào đúng file đích ở bảng trên, giữ nguyên dòng `[M-NNN] … | evidence: … | last_verified: …`, rồi chạy `sh skills/ai-simple-product-dev/agent-memory-verify.sh` để kiểm định dạng.
+Trên máy có repo dự án, sau khi `npx ai-simple update` đã cài đủ 28 vai: chép từng mục vào đúng file đích ở bảng trên, giữ nguyên dòng `[M-NNN] … | evidence: … | last_verified: …`, rồi chạy `sh skills/ai-simple-product-dev/agent-memory-verify.sh` để kiểm định dạng.

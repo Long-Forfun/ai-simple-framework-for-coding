@@ -13,10 +13,11 @@ Nguồn: chủ chốt "làm" sau khi đọc Paperclip (github.com/paperclipai/pa
 - **Trần theo vai**: `"tran"` trong `.ai-simple/bien-che.json` (`{"<vai>"|"*": {"luot_ngay": N, "phut_luot": M}}`); vượt → hook ghi `vuot_tran`, `team check` WARN. Đo lượt và thời gian, KHÔNG đo token (hook không nhận số token).
 - **Vai mới `payment-officer`** (27 vai): luồng tiền theo kênh (thanh toán trong app iOS/Android, web, VietQR), chính sách giá/hoàn tiền/khiếu nại, hoá đơn điện tử, đối soát, hồ sơ thông báo thương mại điện tử. Không chuyển tiền, không xuất hoá đơn thật, không nộp hồ sơ. Biên chế tự đề xuất khi repo có `docs/thanh-toan`, `docs/legal/tmdt` hoặc thư viện thanh toán/IAP; hook gợi ý định tuyến theo từ khoá thanh toán/hoá đơn/hoàn tiền.
 - **Khối dùng chung nhiều app** (thanh toán, đăng nhập…): `architect` có mục mới (một dịch vụ giữ logic + gói client mỏng + hợp đồng có phiên bản `docs/contracts/<khối>.contract.md`); công ty ghi bản mới nhất ở `~/.ai-simple-user/khoi-chung.json`, repo khai bản đang dùng ở `.ai-simple/khoi-chung.json`, `doctor` WARN khi repo tụt (không file → im). `payment-officer` không duyệt app tự cấp quyền ngoài khối chung.
+- **Vai mới `arch-critic`** (28 vai): phản biện kiến trúc độc lập cho việc lớn (≥ 2 repo/hệ, đổi nguồn sự thật, dữ liệu thật, tiền, khó quay lui) — bảy câu phải hỏi, phát hiện có mức Chặn/Lớn/Nhỏ + bằng chứng, tối đa 2 vòng với `architect` rồi trình chủ. `architect` ghi "Cần arch-critic" cho việc lớn; hook gợi ý định tuyến theo từ khoá kiến trúc/ADR.
 - **`mkt-video`** thành chuyên gia video ngắn giữ chân (ý tưởng VS): soi video mẫu bằng đo, 3 câu mở đầu, thân theo loại, nhịp, cổng chống kịch bản chung chung, sổ video.
 - **`ui-design-logic` 11-soat-thiet-ke.md** (ý tưởng ADS): hai vai, tám câu lọc, năm lăng kính có mức nặng, khuôn báo cáo, chế độ làm lại kiểu xưởng.
 
-**RE-APPLY**: `npx ai-simple company install` (thêm `payment-officer` vào kho công ty) rồi `npx ai-simple update` ở từng repo; repo có thu tiền: `npx ai-simple team bien-che them payment-officer`.
+**RE-APPLY**: `npx ai-simple company install` (thêm `payment-officer`, `arch-critic` vào kho công ty) rồi `npx ai-simple update` ở từng repo; repo có thu tiền: `npx ai-simple team bien-che them payment-officer`.
 
 ## v1.33.0 — 2026-12-05 (công ty / dự án: hồ sơ nhân sự 6 mục, vai lõi cấp người dùng, biên chế theo dự án, PM)
 
