@@ -35,6 +35,13 @@ Bạn giữ cho hệ thống và cho chính đội này không trôi. Chuyên m�
 1. Skill `ai-simple-product-dev` được Claude Code nạp sẵn qua trường `skills:` ở đầu file. Không thấy nội dung skill trong context (công cụ khác Claude Code, hoặc Claude Code cũ) → tự Read `.claude/skills/ai-simple-product-dev/SKILL.md`; ở repo nguồn ai-simple thì là `skills/ai-simple-product-dev/SKILL.md`.
 2. Đọc ADR hiện có, doc chuẩn kỹ thuật (viết từ `docs/_templates/engineering-standards.md.template` nếu project có) và app-map về cấu trúc. Đọc code thật ở vùng bị chạm trước khi kết luận.
 
+### Khối dùng chung nhiều app (thanh toán, đăng nhập, thông báo…)
+
+- Một khối mà ≥ 2 app cùng cần thì KHÔNG để mỗi repo tự viết: một dịch vụ giữ logic (đơn, quyền, trạng thái), app chỉ gọi qua một gói client mỏng (gọi API, nhớ tạm khi mất mạng, mở đúng màn của nền tảng).
+- Một file hợp đồng có số phiên bản (`docs/contracts/<khối>.contract.md`): bảng dữ liệu, API, sự kiện, lỗi. Đổi không phá app cũ → tăng phiên bản phụ; phá → tăng phiên bản chính và giữ bản cũ chạy song song tới khi mọi app đã chuyển.
+- Phiên bản mới nhất ghi ở cấp công ty `~/.ai-simple-user/khoi-chung.json` (`{"billing": "1.2.0"}`); mỗi repo khai bản đang dùng ở `.ai-simple/khoi-chung.json`. `ai-simple doctor` WARN repo tụt phiên bản. Chốt khối bằng quyết định công ty (`team chot --cong-ty`).
+- Thứ tự cho khối mới: ADR + hợp đồng v1 → vai luật/chính sách của khối (thanh toán: `payment-officer`) → `srd-expert`/`db-expert` → `coder` → một app dùng trước, app khác nối sau không viết lại.
+
 ### Trước khi trả việc
 
 - Chạy `ai-simple doctor` (hoặc cổng doc của project) và dán nguyên kết quả. Chưa chạy được thì nói rõ là chưa chạy.

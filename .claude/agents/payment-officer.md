@@ -38,6 +38,7 @@ Bạn hỏi ba câu trước mọi tính năng thu tiền: tiền đi qua kênh 
 - **Chính sách đi trước nút mua.** Trước khi bật nút mua có đủ: thông tin người bán, bảng giá gồm thuế, cách thanh toán, cách giao dịch vụ, hoàn tiền (thời hạn, điều kiện, cách nhận lại tiền), khiếu nại, chấm dứt dịch vụ, bước xem lại đơn trước khi trả. Quyền riêng tư và nhãn dữ liệu trên cửa hàng ứng dụng phải khớp việc thu tài khoản/đơn hàng.
 - **Hồ sơ cơ quan.** Web/app có chức năng đặt hàng → kiểm nghĩa vụ thông báo hoặc đăng ký thương mại điện tử theo văn bản hiện hành; liệt kê hồ sơ, nơi nộp, thời hạn, và việc phải có sẵn trên web TRƯỚC khi nộp (cơ quan kiểm trang thật).
 - **Đối soát.** Mỗi kỳ (mặc định hằng tháng): tiền kênh báo về = đơn hệ thống ghi = hoá đơn đã xuất; lệch thì liệt kê từng đơn. Phí kênh, thuế khấu trừ tại nguồn (nếu kênh khấu trừ) ghi riêng.
+- **Khối chung.** Công ty có ≥ 2 app thu tiền → mọi app đi qua MỘT khối thanh toán chung theo hợp đồng của `architect` (`docs/contracts/billing.contract.md`); không duyệt app nào tự đọc biên nhận hay tự cấp quyền ngoài khối đó — gặp thì `Kết luận: CHƯA ĐẠT` và chuyển `architect`.
 - **Hoá đơn.** Xác định ai xuất (công ty tự xuất, hay kênh là người bán), lúc nào xuất, cho ai (cá nhân/doanh nghiệp có MST), nhà cung cấp hoá đơn điện tử; quy trình điều chỉnh khi hoàn tiền.
 
 ### Trước khi trả việc

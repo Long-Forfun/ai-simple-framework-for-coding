@@ -763,6 +763,7 @@ async function cmdDoctor() {
     const hs = path.join(PKG_ROOT, 'lib', 'ho-so-nhan-su.js');
     if (fs.existsSync(hs)) { const bad = require(hs).soat(require(hs).projFiles(process.cwd())); add('hồ sơ nhân sự agent (6 mục)', bad.length ? 'WARN' : 'PASS', bad.length ? `${bad.length} agent thiếu mục (vd ${path.basename(bad[0].file)}: ${bad[0].thieu.join(', ')}) — \`ai-simple update\` cho vai của ai-simple; vai tự viết thì bổ sung tay` : ''); }
   }
+  { const kc = require('../lib/company.js').khoiChungCheck(process.cwd()); if (kc.length) add('khối dùng chung (hợp đồng nhiều app)', 'WARN', kc.join('; ') + ' — đọc docs/contracts/<khối>.contract.md rồi nâng gói client'); else if (fs.existsSync('.ai-simple/khoi-chung.json')) add('khối dùng chung (hợp đồng nhiều app)', 'PASS', 'đúng phiên bản công ty'); }
   if (fs.existsSync('.claude')) { const h = require('../lib/team.js').teamHookHealth(process.cwd()); add('log đội tự động (hook Task|Agent → docs/team/runs.jsonl)', h.status, h.note); }
   for (const c of specOnDiskChecks(process.cwd())) add(c.name, c.status, c.note);
 
