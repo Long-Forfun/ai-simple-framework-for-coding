@@ -94,7 +94,7 @@ const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.claude/commands/giao.md', '.github/workflows/doc-health.yml']);
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
-const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager', 'sre-monitor', 'cskh', 'data-analyst', 'privacy-officer'];
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager', 'sre-monitor', 'cskh', 'data-analyst', 'privacy-officer', 'payment-officer', 'arch-critic'];
 // context-router KHÔNG do update quản: mỗi project viết lại nó theo bộ tài liệu riêng (đo khi nâng ForFish 1.25 → 1.29:
 // router đã viết lại hẳn → gộp 3 chiều xung đột 2 chỗ). Đoạn bộ nhớ của router thêm tay theo RE-APPLY.
 for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
@@ -467,6 +467,8 @@ const FILES = [
   { tpl: 'cskh.agent.md.template',            dest: '.claude/agents/cskh.md',                 stackable: false },
   { tpl: 'data-analyst.agent.md.template',    dest: '.claude/agents/data-analyst.md',         stackable: false },
   { tpl: 'privacy-officer.agent.md.template', dest: '.claude/agents/privacy-officer.md',      stackable: false },
+  { tpl: 'payment-officer.agent.md.template', dest: '.claude/agents/payment-officer.md',      stackable: false },
+  { tpl: 'arch-critic.agent.md.template',     dest: '.claude/agents/arch-critic.md',          stackable: false },
   { tpl: 'dep-audit.workflow.yml.template',   dest: 'docs/_templates/dep-audit.workflow.yml.template', stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },
   { tpl: 'doc-health.workflow.yml.template', dest: '.github/workflows/doc-health.yml',       stackable: false, optionalFlag: 'no-workflow' },
@@ -762,6 +764,7 @@ async function cmdDoctor() {
     const hs = path.join(PKG_ROOT, 'lib', 'ho-so-nhan-su.js');
     if (fs.existsSync(hs)) { const bad = require(hs).soat(require(hs).projFiles(process.cwd())); add('hồ sơ nhân sự agent (6 mục)', bad.length ? 'WARN' : 'PASS', bad.length ? `${bad.length} agent thiếu mục (vd ${path.basename(bad[0].file)}: ${bad[0].thieu.join(', ')}) — \`ai-simple update\` cho vai của ai-simple; vai tự viết thì bổ sung tay` : ''); }
   }
+  { const kc = require('../lib/company.js').khoiChungCheck(process.cwd()); if (kc.length) add('khối dùng chung (hợp đồng nhiều app)', 'WARN', kc.join('; ') + ' — đọc docs/contracts/<khối>.contract.md rồi nâng gói client'); else if (fs.existsSync('.ai-simple/khoi-chung.json')) add('khối dùng chung (hợp đồng nhiều app)', 'PASS', 'đúng phiên bản công ty'); }
   if (fs.existsSync('.claude')) { const h = require('../lib/team.js').teamHookHealth(process.cwd()); add('log đội tự động (hook Task|Agent → docs/team/runs.jsonl)', h.status, h.note); }
   for (const c of specOnDiskChecks(process.cwd())) add(c.name, c.status, c.note);
 
