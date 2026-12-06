@@ -93,6 +93,13 @@
       "prompt": "Dựng màn danh sách cơ sở nuôi cho cán bộ xã trên điện thoại, có lọc theo trạng thái và nút thêm mới.",
       "expected_output": "Đọc references/10-bo-component.md, chọn khối theo cột dùng khi/KHÔNG dùng khi của loại hệ quản lý nhà nước: đầu trang màn gốc, thanh tìm kiếm + một nút lọc mở sheet, tab gạch chân nhãn ≤2 chữ cho trạng thái, hàng danh sách chạm cả hàng kèm viên trạng thái (20 hàng đầu + Xem thêm N), một nút chính dính đáy. KHÔNG dùng băng-rôn cuộn ngang, màn chào trang trí hay thẻ gói giá; đủ trạng thái trống/đang tải (khung xương)/lỗi giữ dữ liệu cũ; font hệ thống, tối đa 4 cỡ chữ, vùng chạm 44px.",
       "files": []
+    },
+    {
+      "id": 13,
+      "eval_name": "design-review-studio",
+      "prompt": "Soát giúp màn tổng quan này, nhìn nhạt và hơi giống AI.",
+      "expected_output": "Đọc references/11-soat-thiet-ke.md: ghi bối cảnh + luận điểm của màn, lọc tám câu, soát năm lăng kính theo thứ tự với mức nặng, có mục Cá tính (nhận diện khuôn mẫu: nền kem chữ có chân, nền đen nhấn xanh chanh, số to trên nhãn nhỏ kèm chuyển màu), mỗi phát hiện có con số và trích file › mục hoặc ghi là nhận định; báo cáo đúng khuôn, xếp loại suy từ nhãn; đề xuất sửa bằng mã màu và tỉ lệ tương phản cụ thể, không tính từ.",
+      "files": []
     }
   ]
 }
