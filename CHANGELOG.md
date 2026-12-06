@@ -4,6 +4,19 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
+## v1.34.0 — 2026-12-06 (mục tiêu đi kèm việc, khoá việc, trần theo vai, vai thanh toán, video ngắn, soát thiết kế)
+
+Nguồn: chủ chốt "làm" sau khi đọc Paperclip (github.com/paperclipai/paperclip, ý tưởng PC, viết lại) + yêu cầu từ dự án MAC "cần một agent lo thanh toán, chính sách thanh toán, hoá đơn, tuân thủ các kênh".
+
+- **Mục tiêu đi kèm việc**: hook ghi trường `muc_tieu` từ dòng `Mục tiêu: …` trong prompt giao việc (che secret, ≤ 160); `/giao` bắt buộc dòng đó; `team check` WARN số lượt giao thiếu mục tiêu.
+- **Khoá việc (cờ, không chặn)**: lượt giao cùng tính năng F-NNN + cùng vai trong khi một phiên KHÁC còn lượt mở → hook ghi `trung_phien`; `team check` WARN "hai phiên có thể giẫm nhau". Lượt thi đua (`nhom`) không tính.
+- **Trần theo vai**: `"tran"` trong `.ai-simple/bien-che.json` (`{"<vai>"|"*": {"luot_ngay": N, "phut_luot": M}}`); vượt → hook ghi `vuot_tran`, `team check` WARN. Đo lượt và thời gian, KHÔNG đo token (hook không nhận số token).
+- **Vai mới `payment-officer`** (27 vai): luồng tiền theo kênh (thanh toán trong app iOS/Android, web, VietQR), chính sách giá/hoàn tiền/khiếu nại, hoá đơn điện tử, đối soát, hồ sơ thông báo thương mại điện tử. Không chuyển tiền, không xuất hoá đơn thật, không nộp hồ sơ. Biên chế tự đề xuất khi repo có `docs/thanh-toan`, `docs/legal/tmdt` hoặc thư viện thanh toán/IAP; hook gợi ý định tuyến theo từ khoá thanh toán/hoá đơn/hoàn tiền.
+- **`mkt-video`** thành chuyên gia video ngắn giữ chân (ý tưởng VS): soi video mẫu bằng đo, 3 câu mở đầu, thân theo loại, nhịp, cổng chống kịch bản chung chung, sổ video.
+- **`ui-design-logic` 11-soat-thiet-ke.md** (ý tưởng ADS): hai vai, tám câu lọc, năm lăng kính có mức nặng, khuôn báo cáo, chế độ làm lại kiểu xưởng.
+
+**RE-APPLY**: `npx ai-simple company install` (thêm `payment-officer` vào kho công ty) rồi `npx ai-simple update` ở từng repo; repo có thu tiền: `npx ai-simple team bien-che them payment-officer`.
+
 ## v1.33.0 — 2026-12-05 (công ty / dự án: hồ sơ nhân sự 6 mục, vai lõi cấp người dùng, biên chế theo dự án, PM)
 
 Nguồn: chủ chốt "mỗi vị trí giống người thật: có vai trò, phạm vi, kỹ năng, bộ nhớ" + duyệt hướng "ai-simple = công ty, mỗi repo = dự án có PM". Chi tiết + giới hạn: ADR 005.
