@@ -94,7 +94,7 @@ const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.claude/commands/giao.md', '.github/workflows/doc-health.yml']);
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
-const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager', 'sre-monitor', 'cskh', 'data-analyst', 'privacy-officer', 'payment-officer', 'arch-critic'];
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'module-packager', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager', 'sre-monitor', 'cskh', 'email-officer', 'data-analyst', 'privacy-officer', 'payment-officer', 'arch-critic'];
 // context-router KHÔNG do update quản: mỗi project viết lại nó theo bộ tài liệu riêng (đo khi nâng ForFish 1.25 → 1.29:
 // router đã viết lại hẳn → gộp 3 chiều xung đột 2 chỗ). Đoạn bộ nhớ của router thêm tay theo RE-APPLY.
 for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
@@ -468,6 +468,8 @@ const FILES = [
   { tpl: 'data-analyst.agent.md.template',    dest: '.claude/agents/data-analyst.md',         stackable: false },
   { tpl: 'privacy-officer.agent.md.template', dest: '.claude/agents/privacy-officer.md',      stackable: false },
   { tpl: 'payment-officer.agent.md.template', dest: '.claude/agents/payment-officer.md',      stackable: false },
+  { tpl: 'module-packager.agent.md.template', dest: '.claude/agents/module-packager.md',      stackable: false },
+  { tpl: 'email-officer.agent.md.template',   dest: '.claude/agents/email-officer.md',        stackable: false },
   { tpl: 'arch-critic.agent.md.template',     dest: '.claude/agents/arch-critic.md',          stackable: false },
   { tpl: 'dep-audit.workflow.yml.template',   dest: 'docs/_templates/dep-audit.workflow.yml.template', stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },

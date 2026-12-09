@@ -152,6 +152,8 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `data-analyst` | phiên chính | câu hỏi cần số, bảng KPI, số đi vào báo cáo gửi khách/cơ quan — định nghĩa chỉ số, kiểm trước khi trình, chỉ đọc |
 | `privacy-officer` | phiên chính | thu/lưu/chia dữ liệu cá nhân (CCCD, SĐT, vị trí, trẻ em), xuất dữ liệu cho đối tác, sự cố lộ dữ liệu — sổ xử lý dữ liệu cá nhân |
 | `payment-officer` | phiên chính | thu tiền, chính sách giá/hoàn tiền, hoá đơn, đối soát, hồ sơ TMĐT | chuyển tiền, xuất hoá đơn, nộp hồ sơ |
+| `module-packager` | phiên chính | bóc lõi, đóng module, dựng thử khách thứ hai | chốt ranh giới, đổi hành vi, đẩy bản thật |
+| `email-officer` | phiên chính | đọc, phân loại, soạn nháp, gửi thư đã duyệt | gửi thư chưa duyệt, xoá thư |
 | `arch-critic` | phiên chính | phản biện kiến trúc việc lớn | viết lại kiến trúc |
 | `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: viết hợp đồng thuê agent/skill ngoài, nghiệm thu, ghi sổ cho bên thuê ngoài |
 
