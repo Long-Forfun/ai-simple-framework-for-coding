@@ -1,7 +1,7 @@
 # Bộ nhớ theo vai của agent chuyên gia
 <!-- ai-simple-version: 1.29.0 -->
 
-> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `email-officer`, `module-packager`, `patch-keeper`, `db-expert`, `mobile-dev`, `prototype-planner`, `proportion-expert`, `doc-writer`, `video-producer`, `mkt-video`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`, `sre-monitor`, `cskh`, `data-analyst`, `privacy-officer`, `payment-officer`, `arch-critic`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
+> Mỗi agent của đội hình cố định (`.claude/agents/`: `owner-proxy`, `architect`, `compat-qa`, `vendor-manager`, `optimizer`, `voice-config-expert`, `email-officer`, `module-packager`, `patch-keeper`, `db-expert`, `mobile-dev`, `prototype-planner`, `proportion-expert`, `doc-writer`, `video-producer`, `mkt-video`, `ba-expert`, `srd-expert`, `ui-expert`, `frontend-dev`, `coder`, `qa`, `devops`, `security-expert`, `verifier`, `sre-monitor`, `cskh`, `data-analyst`, `privacy-officer`, `payment-officer`, `arch-critic`) có MỘT file ở đây: `docs/agent-memory/<tên-agent>.md`.
 > File nằm trong git: mọi máy, mọi phiên, mọi công cụ AI đọc cùng một bản; sửa sai bằng `git revert`.
 > Đây là nguồn DUY NHẤT của giao thức — file agent chỉ trỏ về đây, không chép lại.
 
@@ -94,7 +94,7 @@ Agent chỉ được chạy `user sync` khi remote đã do user cấu hình; đ�
 
 | Ai | Bộ nhớ ở đâu | Ai ghi |
 |---|---|---|
-| 30 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
+| 31 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
 | `context-router` | `docs/agent-memory/context-router.md` + tầng user | agent chính ghi theo phần "Bộ nhớ đề xuất" của router (router chỉ có quyền đọc) |
 | Bên thuê ngoài | `docs/agent-memory/outsource-<bên>.md` | `vendor-manager` |
 | Agent chính | mục Memory của `CLAUDE.md` + bộ nhớ của công cụ (nguyên tắc 07) | agent chính, qua `/learn` |

@@ -131,29 +131,30 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `ba-expert` | phiên chính | viết/soát ba-spec, hành vi nghiệp vụ chưa có trong spec |
 | `srd-expert` | phiên chính | sau ba-spec, trước khi code: mô hình dữ liệu, hợp đồng API, tích hợp, ràng buộc vận hành |
 | `ui-expert` | phiên chính | viết/soát design-spec, phân loại + sửa lỗi UI/UX |
-| `prototype-planner` | phiên chính | ngay sau ba-spec, trước khi dựng: cây điều hướng, từng màn, từng nút, từng luồng → trang bấm được (`ai-simple flow-map`) nối về NV + AC, user sửa và ghim góp ý ngay trên trang; thay Figma |
-| `proportion-expert` | phiên chính | chốt con số thiết kế: thang chữ, khoảng cách, chia khung (tỷ lệ vàng), nút và ô, vùng chạm; phong thuỷ khi khách yêu cầu (`ai-simple ty-le`) — luật dễ dùng luôn thắng |
+| `prototype-planner` | phiên chính | ngay sau ba-spec, trước khi dựng: màn, nút, luồng → trang bấm được (`ai-simple flow-map`) nối về NV + AC, user sửa và ghim góp ý ngay trên trang; thay Figma |
+| `proportion-expert` | phiên chính | con số thiết kế: thang chữ, khoảng cách, chia khung, vùng chạm; phong thuỷ khi khách yêu cầu (`ai-simple ty-le`) — luật dễ dùng luôn thắng |
 | `frontend-dev` | sonnet | dựng/sửa màn hình, component theo design-spec đã có |
 | `db-expert` | phiên chính | migration, quyền theo hàng (RLS), index, truy vấn chậm, đổi schema trên DB đang chạy — không tự áp lên DB thật |
 | `mobile-dev` | sonnet | phần chỉ có trên điện thoại: plugin native, quyền thiết bị, thông báo, kho cục bộ, build Android/iOS — không tự nộp cửa hàng |
 | `coder` | sonnet | hiện thực AC phần logic/API/dữ liệu, sửa lỗi phía server |
 | `optimizer` | phiên chính | code đúng nhưng khó sửa hoặc chạy chậm: dọn code, tối ưu hiệu năng — đo trước/sau, không đổi hành vi |
 | `qa` | sonnet | lập kế hoạch test từ AC, viết + chạy test, tái hiện lỗi (được sửa file test) |
-| `compat-qa` | sonnet | trước phát hành / sau thay đổi chạm giao diện-lưu trữ-đồng bộ: chạy luồng chính trên ma trận nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ |
+| `compat-qa` | sonnet | trước phát hành: chạy luồng chính trên ma trận nền tảng · màn · trình duyệt · vai · mạng · bản build + dữ liệu bản cũ |
 | `security-expert` | phiên chính | đụng auth, quyền, secret, dữ liệu cá nhân, nội dung nạp vào AI |
-| `patch-keeper` | sonnet | hằng ngày + sau mỗi cảnh báo: quét lỗ hổng thư viện, chuẩn bị bản vá nhỏ nhất trên nhánh riêng, chạy test — không tự merge |
+| `patch-keeper` | sonnet | quét lỗ hổng thư viện, chuẩn bị bản vá nhỏ nhất trên nhánh riêng — không tự merge |
 | `devops` | sonnet | chuẩn bị phát hành (checklist, thứ tự, đường quay lui), sự cố tiến trình nền, runbook — không tự deploy |
 | `verifier` | phiên chính | QC — TRƯỚC khi báo "xong" việc có AC: thẩm định độc lập, mặc định CHƯA ĐẠT, không sửa gì |
 | `doc-writer` | sonnet | hướng dẫn sử dụng theo vai, trang trợ giúp, sổ tay vận hành, ghi chú phát hành |
 | `video-producer` | sonnet | video hướng dẫn/demo quay từ app thật bằng kịch bản tự động, có giọng + phụ đề |
 | `mkt-video` | phiên chính | video quảng cáo, video ngắn mạng xã hội — một thông điệp, mọi con số có nguồn, không tự đăng |
-| `sre-monitor` | sonnet | trực hệ thống mỗi sáng hoặc khi nghi có chuyện: đọc chỉ số/log, ghi `docs/ops/truc-ban/<ngày>.md` xanh/vàng/đỏ, mở hồ sơ sự cố — CHỈ ĐỌC |
+| `sre-monitor` | sonnet | trực hệ thống: đọc chỉ số/log, ghi `docs/ops/truc-ban/<ngày>.md` xanh/vàng/đỏ, mở hồ sơ sự cố — CHỈ ĐỌC |
 | `cskh` | sonnet | trực khách mỗi sáng: gom phản hồi các kênh, phân loại, chuyển đúng vai, soạn nháp — không tự gửi, che dữ liệu cá nhân |
 | `data-analyst` | phiên chính | câu hỏi cần số, bảng KPI, số đi vào báo cáo gửi khách/cơ quan — định nghĩa chỉ số, kiểm trước khi trình, chỉ đọc |
 | `privacy-officer` | phiên chính | thu/lưu/chia dữ liệu cá nhân (CCCD, SĐT, vị trí, trẻ em), xuất dữ liệu cho đối tác, sự cố lộ dữ liệu — sổ xử lý dữ liệu cá nhân |
 | `payment-officer` | phiên chính | thu tiền, chính sách giá/hoàn tiền, hoá đơn, đối soát, hồ sơ TMĐT |
 | `module-packager` | phiên chính | bóc lõi, đóng module cho nhiều khách |
 | `email-officer` | phiên chính | nhận, soạn, gửi thư đã duyệt |
+| `voice-config-expert` | phiên chính | lời nói → thiết lập, hiện lại để xác nhận |
 | `arch-critic` | phiên chính | phản biện kiến trúc việc lớn |
 | `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: thuê agent/skill ngoài, nghiệm thu, ghi sổ |
 
