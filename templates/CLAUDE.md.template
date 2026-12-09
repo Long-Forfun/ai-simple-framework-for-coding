@@ -148,14 +148,14 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `video-producer` | sonnet | video hướng dẫn/demo quay từ app thật bằng kịch bản tự động, có giọng + phụ đề |
 | `mkt-video` | phiên chính | video quảng cáo, video ngắn mạng xã hội — một thông điệp, mọi con số có nguồn, không tự đăng |
 | `sre-monitor` | sonnet | trực hệ thống mỗi sáng hoặc khi nghi có chuyện: đọc chỉ số/log, ghi `docs/ops/truc-ban/<ngày>.md` xanh/vàng/đỏ, mở hồ sơ sự cố — CHỈ ĐỌC |
-| `cskh` | sonnet | trực khách mỗi sáng: gom phản hồi các kênh đã nối, phân loại, gộp trùng, chấm mức, chuyển đúng vai, soạn trả lời nháp — không tự gửi, che dữ liệu cá nhân |
+| `cskh` | sonnet | trực khách mỗi sáng: gom phản hồi các kênh, phân loại, chuyển đúng vai, soạn nháp — không tự gửi, che dữ liệu cá nhân |
 | `data-analyst` | phiên chính | câu hỏi cần số, bảng KPI, số đi vào báo cáo gửi khách/cơ quan — định nghĩa chỉ số, kiểm trước khi trình, chỉ đọc |
 | `privacy-officer` | phiên chính | thu/lưu/chia dữ liệu cá nhân (CCCD, SĐT, vị trí, trẻ em), xuất dữ liệu cho đối tác, sự cố lộ dữ liệu — sổ xử lý dữ liệu cá nhân |
-| `payment-officer` | phiên chính | thu tiền, chính sách giá/hoàn tiền, hoá đơn, đối soát, hồ sơ TMĐT | chuyển tiền, xuất hoá đơn, nộp hồ sơ |
-| `module-packager` | phiên chính | bóc lõi, đóng module, dựng thử khách thứ hai | chốt ranh giới, đổi hành vi, đẩy bản thật |
-| `email-officer` | phiên chính | đọc, phân loại, soạn nháp, gửi thư đã duyệt | gửi thư chưa duyệt, xoá thư |
-| `arch-critic` | phiên chính | phản biện kiến trúc việc lớn | viết lại kiến trúc |
-| `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: viết hợp đồng thuê agent/skill ngoài, nghiệm thu, ghi sổ cho bên thuê ngoài |
+| `payment-officer` | phiên chính | thu tiền, chính sách giá/hoàn tiền, hoá đơn, đối soát, hồ sơ TMĐT |
+| `module-packager` | phiên chính | bóc lõi, đóng module cho nhiều khách |
+| `email-officer` | phiên chính | nhận, soạn, gửi thư đã duyệt |
+| `arch-critic` | phiên chính | phản biện kiến trúc việc lớn |
+| `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: thuê agent/skill ngoài, nghiệm thu, ghi sổ |
 
 **Model**: "phiên chính" = agent chạy bằng model của phiên đang mở (`model: inherit`) — các vai phải phán đoán. Mở phiên bằng model mạnh nhất bạn có thì các vai này dùng model đó. `sonnet` = vai làm theo spec đã rõ, khối lượng lớn. Đổi model một vai: sửa dòng `model:` đầu file `.claude/agents/<vai>.md`.
 
