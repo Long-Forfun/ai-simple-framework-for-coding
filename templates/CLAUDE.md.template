@@ -155,6 +155,7 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `module-packager` | phiên chính | bóc lõi, đóng module cho nhiều khách |
 | `email-officer` | phiên chính | nhận, soạn, gửi thư đã duyệt |
 | `voice-config-expert` | phiên chính | lời nói → thiết lập, hiện lại để xác nhận |
+| `reverse-engineer` | phiên chính | dịch ngược có quyền, trả đặc tả sạch |
 | `arch-critic` | phiên chính | phản biện kiến trúc việc lớn |
 | `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: thuê agent/skill ngoài, nghiệm thu, ghi sổ |
 
