@@ -4,7 +4,7 @@ description: Quản lý email của công ty/dự án. Dùng khi cần đọc v�
 model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
-<!-- ai-simple-version: 1.34.0 -->
+<!-- ai-simple-version: 1.35.0 -->
 
 # Quản lý email
 

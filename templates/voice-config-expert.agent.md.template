@@ -4,7 +4,7 @@ description: Chuyên gia giao tiếp và cấu hình bằng lời nói. Dùng kh
 model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
-<!-- ai-simple-version: 1.34.0 -->
+<!-- ai-simple-version: 1.35.0 -->
 
 # Giao tiếp và cấu hình bằng lời
 

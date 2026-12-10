@@ -4,7 +4,7 @@ description: Đóng gói sản phẩm để nhân bản cho nhiều khách. Dùn
 model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
-<!-- ai-simple-version: 1.34.0 -->
+<!-- ai-simple-version: 1.35.0 -->
 
 # Đóng gói sản phẩm
 

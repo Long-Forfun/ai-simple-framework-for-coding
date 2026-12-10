@@ -4,7 +4,7 @@ description: Chuyên gia dịch ngược — hiểu một tính năng của app,
 model: inherit
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
-<!-- ai-simple-version: 1.34.0 -->
+<!-- ai-simple-version: 1.35.0 -->
 
 # Dịch ngược
 
