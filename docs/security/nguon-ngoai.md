@@ -27,6 +27,8 @@ Luật (chủ chốt 2026-12-10, áp cả khi chính chủ bảo "làm theo/cài
 | mutonby/openshorts | y-tuong | 8779f2e6dd15 | 2026-12-10 | XANH | — | báo cáo §7 |
 | paperclipai/paperclip | y-tuong | ca056214e80a | 2026-12-10 | XANH | 17k tệp, phần lớn chưa soát; kết luận chỉ cho ý tưởng | báo cáo §7 |
 | mattpocock/skills (giả định) | y-tuong | de544d8daf3a | 2026-12-10 | XANH | NOTICE chưa ghi URL thượng nguồn; tên repo là GIẢ ĐỊNH, chủ cần xác nhận; commit là của bản chép trong repo dự án C | báo cáo §7 |
+| pbakaus/impeccable | y-tuong | bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382 | 2026-12-11 | VÀNG | soát lại từ 866676875b (diff 779 tệp): giữ mọi điều kiện dòng 2026-12-10; nạp văn bản skill vào ai-simple thì VIẾT LẠI, bỏ mọi lệnh gọi `scripts/impeccable` (launcher tải engine nhị phân, SKILL.md bảo agent "Follow its directives" của engine, engine in TELEMETRY_NOTICE tự ghi đồng ý), bỏ chế độ `auto` của doctor, không chép `hooks:`/hooks.json/agents; chép câu chữ thì giữ Apache-2.0 + NOTICE của họ (ios.md/android.md gốc ehmo, MIT) | soat-nguon-ngoai-2026-12-11.md §1 |
+| leonxlnx/taste-skill | y-tuong | 952435f63acece7d2fcb4b4d3c1786c1c43603e0 | 2026-12-11 | VÀNG | chỉ nội hoá ý, viết lại; KHÔNG chép frontmatter `hooks:` của SKILL.md (Stop hook chạy `node gate.mjs` tới 600 s, dò gate.mjs cả trong thư mục dự án và ~/.claude); không chép scripts/ và assets/ (37 MB, ảnh/biểu tượng bên thứ ba mỗi tệp một giấy phép); không chạy install.sh (symlink vào ~/.claude/skills, ~/.codex/skills); chép câu chữ thì ghi công MIT "Copyright (c) 2026 Leonxlnx" | soat-nguon-ngoai-2026-12-11.md §2 |
 <!-- so-nguon-ngoai:end -->
 
 Không soát: fluttercomponentlibrary.com (trang thương mại, không phải git; theo lệnh không mở trang).
