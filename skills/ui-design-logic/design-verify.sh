@@ -15,8 +15,10 @@
 #   - header Screen map thiếu cột bắt buộc: Vào từ / đến để làm gì / Step tiếp theo / Primary  (01 §4-5)
 #   - thiếu section "Ma trận trạng thái" (state matrix)  — màn hình thiếu trạng thái = design một nửa (01 §4)
 #   - (v1.37.0) Screen map ĐÃ có ít nhất 1 dòng màn mà thiếu section "Ma trận thao tác" hoặc bảng
-#     của nó thiếu cột Chạm / Nhấn giữ / Chuột / Bấm phải / Phím, hoặc ô Bấm phải để trống / "—" không lý do (05 §3b)
-# WARN (không chặn): (v1.37.0) nút Sửa/Xoá/Gạch/Xem rải trên từng thẻ mà không ghi lý do (03 §7); thiếu Action→Expectation; thiếu nhắc tới platform/mobile (3 design con, 05);
+#     của nó thiếu cột Chạm / Nhấn giữ / Chuột / Bấm phải / Phím (05 §3b)
+#   - (v1.39.0) bảng có cột "Bớt được" mà ô = 0, hoặc menu khai trong bảng đó chỉ gồm Mở/Mở thẻ mới/Chép liên kết (05 §3b)
+# WARN (không chặn): (v1.39.0) ô Bấm phải trống/"—"/"mặc định" trần; ô Nhấn giữ/Bấm phải "menu: …" chỉ mục liên kết;
+#   có menu riêng mà chưa có bảng "Bớt được"; (v1.37.0) nút Sửa/Xoá/Gạch/Xem rải trên từng thẻ mà không ghi lý do (03 §7); thiếu Action→Expectation; thiếu nhắc tới platform/mobile (3 design con, 05);
 #   thiếu Flows; chưa thấy bằng chứng screenshot QA (06) — runtime, không đọc được chắc trên đĩa.
 #
 # DÙNG:
@@ -117,16 +119,64 @@ lint_one() {
         echo "$OHDR" | grep -qiE 'phím|phim|keyboard|key' || { echo "  BLOCK: Ma tran thao tac thieu cot 'Phim' (05 §3b)"; rc=1; }
         echo "$OHDR" | grep -qiE 'bấm phải|bam phai|right.?click|context.?menu' || { echo "  BLOCK: Ma tran thao tac thieu cot 'Bam phai' (PC phai co menu ngu canh, 05 §3b)"; rc=1; }
         echo "$OHDR" | grep -qiE 'nhấn giữ|nhan giu|long.?press|press.?and.?hold' || { echo "  BLOCK: Ma tran thao tac thieu cot 'Nhan giu' (cam ung phai co menu ngu canh, 05 §3b)"; rc=1; }
-        # o Bam phai khong duoc de trong: toi thieu cung menu voi nhan giu; "—" phai kem ly do
+        # v1.39.0: o Bam phai trong / "—" tran / "mặc định" tran -> chi WARN (luat v1.37 "khong de trong" sinh menu
+        # vo dung — mac dinh la hanh vi goc cua trinh duyet/HDH). Ghi "mac dinh, <ly do>" thi im.
         EMPTYRC=$(echo "$OPS" | awk -F'|' '
+          n && !/^[[:space:]]*\|/ { exit }   # chi bang dau tien (bang "Bot duoc" o muc con khong phai ma tran)
           /^[[:space:]]*\|/ { n++
             if (n==1) { for (i=1;i<=NF;i++) if (tolower($i) ~ /bấm phải|bam phai|right.?click|context.?menu/) c=i; next }
-            t=$0; gsub(/[ \t|:-]/,"",t); if (t=="") next
-            v=$c; gsub(/^[ \t]+|[ \t]+$/,"",v); w=v; gsub(/[—–-]/,"",w); gsub(/[ \t]/,"",w)
-            if (c && w=="") bad++ }
+            t=$0; gsub(/[ \t|:-]/,"",t); if (t=="" || !c) next
+            v=tolower($c); gsub(/^[ \t]+|[ \t]+$/,"",v); w=v; gsub(/[—–-]/,"",w); gsub(/[ \t.,]/,"",w)
+            if (c && (w=="" || w=="mặcđịnh" || w=="macdinh" || w=="default")) bad++ }
           END { print bad+0 }')
-        [ "${EMPTYRC:-0}" -gt 0 ] 2>/dev/null && { echo "  BLOCK: Ma tran thao tac co $EMPTYRC o 'Bam phai' de trong hoac chi '—' khong ly do (toi thieu cung menu voi nhan giu, 05 §3b)"; rc=1; }
+        [ "${EMPTYRC:-0}" -gt 0 ] 2>/dev/null && echo "  WARN: Ma tran thao tac co $EMPTYRC o 'Bam phai' trong / '—' / 'mac dinh' tran -> ghi 'mac dinh, <ly do>' (khong dung menu rieng chi de o khoi trong, 05 §3b)"
       fi
+    fi
+  fi
+
+  # v1.39.0 — "menu phai co ich" + chong nghi thuc (05 §3b, 03 §7 muc 6). Chu so huu che 2026-12-11: menu nhan giu
+  # chi gom Mo / Mo the moi / Chep lien ket / lap lien ket da thay -> khong bot click nao, con cuop menu goc cua HDH.
+  #   BLOCK (do chac): bang co cot 'Bot duoc' ma o = 0 / so am; bang do khai menu cua mot doi tuong chi gom muc lien ket.
+  #   WARN  (chu tu do): o Nhan giu/Bam phai ghi "menu: ..." chi gom muc lien ket; co menu rieng ma chua co bang 'Bot duoc'.
+  if [ -n "${ROWS:-}" ]; then
+    MC=$(awk -F'|' -v OPSRE='^##[^#].*(ma trận thao tác|ma tran thao tac|operation matrix|interaction matrix)' '
+      function trim(x) { gsub(/^[ \t`"*]+|[ \t`"*.]+$/,"",x); return x }
+      function islink(x,  y) { y=tolower(x); gsub(/\([^)]*\)/,"",y); y=trim(y)
+        sub(/^(mục|muc|menu ngữ cảnh|menu ngu canh|menu)[ \t]*:?[ \t]*/,"",y); y=trim(y)
+        return (y ~ /^(mở|mo|open|mở chi tiết|mo chi tiet|mở liên kết|mo lien ket|open link|open in new tab|copy link|copy url)$/ \
+             || y ~ /^mở (trong |ở )?(thẻ|tab|cửa sổ|trang) mới$/ || y ~ /^mo (trong |o )?(the|tab|cua so|trang) moi$/ \
+             || y ~ /^(sao )?(chép|chep) (liên kết|lien ket|đường dẫn|duong dan|link|url)$/) }
+      function alllink(cell,  k,parts,i,m,ok) { cell=tolower(cell); k=index(cell,":"); if (cell !~ /menu/ || k==0) return 0
+        cell=substr(cell,k+1); m=split(cell,parts,/\/|,|;|·/); ok=0
+        for (i=1;i<=m;i++) { if (trim(parts[i])=="") continue; if (!islink(parts[i])) return 0; ok++ }
+        return ok>0 }
+      /^```/ { fence=!fence; next }  fence { next }
+      /^##[^#]/ { inops = (tolower($0) ~ OPSRE) }
+      !/^[[:space:]]*\|/ { hdr=0; next }
+      { t=$0; gsub(/[ \t|:-]/,"",t); if (t=="") next }
+      !hdr { hdr=1; sc=pc=oc=lp=rc=0
+        for (i=2;i<=NF;i++) { h=tolower($i)
+          if (!oc && trim(h)!="") oc=i
+          if (h ~ /bớt được|bot duoc|saved|tiết kiệm|tiet kiem/) sc=i
+          else if (!pc && h ~ /mục|muc|đường|duong|path|item/ && h !~ /nhìn thấy|nhin thay|visible|click/) pc=i
+          if (h ~ /nhấn giữ|nhan giu|long.?press/) lp=i
+          if (h ~ /bấm phải|bam phai|right.?click/) rc=i }
+        if (sc) hassaved=1; next }
+      sc { v=trim(tolower($sc)); if (v ~ /^(0|-[0-9]+|−[0-9]+)( *(click|chạm|cham|thao tác|thao tac|lần|lan))?$/) { zero++; zl=zl "\n    " $0 }
+           if (pc) { p=tolower($pc); o=trim($oc)
+             if (p ~ /menu|⋯|\.\.\./ || islink(p)) { mn[o]++; if (islink(p)) lk[o]++ } } }
+      inops && (lp || rc) { for (j=1;j<=2;j++) { cidx=(j==1?lp:rc); if (!cidx) continue; c=tolower($cidx)
+          if (alllink(c)) { wl++; wll=wll "\n    " trim($oc) ": " trim($cidx) }
+          if (c ~ /menu/ && c !~ /mặc định|mac dinh|default|trình duyệt|trinh duyet|hđh|hdh|hệ điều hành|he dieu hanh|native|browser|không có menu|khong co menu/) custom++ } }
+      END { for (o in mn) if (mn[o]>0 && lk[o]==mn[o]) { lb++; lbl=lbl " " o }
+        if (zero) print "BLOCK: bang Bot duoc co " zero " duong bot 0 click -> GO duong do, khong giu cho du ma tran (05 §3b):" zl
+        if (lb) print "BLOCK: menu rieng chi gom Mo/Mo the moi/Chep lien ket (doi tuong:" lbl ") -> de menu goc cua trinh duyet/HDH, khong dung menu (05 §3b)"
+        if (wl) print "WARN: o Nhan giu/Bam phai khai menu chi gom muc lien ket -> menu vo dung, de \"mac dinh\" (05 §3b):" wll
+        if (custom && !hassaved) print "WARN: co menu rieng (nhan giu/bam phai) ma chua co bang \"Duong tat — bot duoc gi\" cot \"Bot duoc\" -> moi muc phai bot >= 1 thao tac hoac la viec rieng (05 §3b)" }
+    ' "$f")
+    if [ -n "$MC" ]; then
+      echo "$MC" | sed 's/^\([A-Z]\)/  \1/'
+      echo "$MC" | grep -q '^BLOCK' && rc=1
     fi
   fi
 
@@ -284,7 +334,29 @@ if [ "$MODE" = "--self-test" ]; then
   R=$(lint_one "$T/ops-nl.md"); echo "$R" | grep -q "thieu cot 'Nhan giu'" && echo "PASS: bang thieu cot Nhan giu -> BLOCK" || { echo "FAIL: thieu cot Nhan giu LOT: $R"; RC=1; }
   OPS_EMP='## Ma trận thao tác\n| Đối tượng | Chạm | Nhấn giữ | Chuột | Bấm phải | Phím |\n|---|---|---|---|---|---|\n| Thẻ | chạm | menu | bấm | — | Enter |\n| Dòng | chạm | menu | bấm |  | Enter |\n'
   printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPS_EMP}" > "$T/ops-emp.md"
-  R=$(lint_one "$T/ops-emp.md"); echo "$R" | grep -q "2 o 'Bam phai' de trong" && echo "PASS: o Bam phai trong / '—' tran -> BLOCK" || { echo "FAIL: o Bam phai trong LOT: $R"; RC=1; }
+  R=$(lint_one "$T/ops-emp.md"); { echo "$R" | grep -q "WARN: Ma tran thao tac co 2 o 'Bam phai'" && ! echo "$R" | grep -q BLOCK; } && echo "PASS: o Bam phai trong / '—' tran -> chi WARN (v1.39.0: mac dinh la hanh vi goc, khong BLOCK)" || { echo "FAIL: o Bam phai trong sai muc: $R"; RC=1; }
+  # v1.39.0 — "menu phai co ich" (05 §3b). Fixture duong + chong oan.
+  OPSH='## Ma trận thao tác\n| Đối tượng | Hành động | Chạm | Nhấn giữ | Chuột | Bấm phải | Phím |\n|---|---|---|---|---|---|---|\n'
+  SAVH='### Đường tắt — bớt được gì\n| Đối tượng | Đường (mục menu / cử chỉ) | Việc | Đường nhìn thấy làm cùng việc | Click đường nhìn thấy | Click đường này | Bớt được |\n|---|---|---|---|---|---|---|\n'
+  # (d1) o mac dinh co ly do, khong menu rieng -> sach: khong BLOCK, khong WARN menu/Bam phai
+  printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPSH}| Ô danh mục | Mở | chạm | mặc định, menu liên kết của HĐH | bấm | mặc định, menu liên kết của trình duyệt | Enter |\n" > "$T/m-def.md"
+  R=$(lint_one "$T/m-def.md"); { echo "$R" | grep -qE "BLOCK|menu rieng|menu chi gom|o 'Bam phai'"; } && { echo "FAIL: o 'mac dinh, ly do' bi bat oan: $R"; RC=1; } || echo "PASS: o Nhan giu/Bam phai 'mac dinh, ly do' -> sach (chong oan)"
+  # (d2) 'mac dinh' tran -> WARN, khong BLOCK
+  printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPSH}| Ô danh mục | Mở | chạm | mặc định | bấm | mặc định | Enter |\n" > "$T/m-def0.md"
+  R=$(lint_one "$T/m-def0.md"); { echo "$R" | grep -q "WARN: Ma tran thao tac co 1 o 'Bam phai'" && ! echo "$R" | grep -q BLOCK; } && echo "PASS: 'mac dinh' tran -> WARN ghi ly do, khong BLOCK" || { echo "FAIL: 'mac dinh' tran sai muc: $R"; RC=1; }
+  # (d3) bang Bot duoc co o = 0 -> BLOCK
+  printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPSH}| Ô danh mục | Mở | chạm | menu ngữ cảnh | bấm | cùng menu | Enter |\n${SAVH}| Ô danh mục | menu: Nhiệm vụ | xem nhiệm vụ | liên kết Nhiệm vụ trên ô | 1 | 2 | 0 |\n| Ô danh mục | menu: Ghim | ghim | không có | — | 2 | việc riêng |\n" > "$T/m-zero.md"
+  R=$(lint_one "$T/m-zero.md"); echo "$R" | grep -q "BLOCK: bang Bot duoc co 1 duong bot 0" && echo "PASS: duong qua menu bot 0 click -> BLOCK" || { echo "FAIL: Bot duoc = 0 LOT: $R"; RC=1; }
+  # (d4) menu khai trong bang chi gom Mo / Mo the moi / Chep lien ket -> BLOCK
+  printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPSH}| Ô danh mục | Mở | chạm | menu ngữ cảnh | bấm | cùng menu | Enter |\n${SAVH}| Ô danh mục | menu: Mở | mở | chạm ô | 1 | 2 | 1 |\n| Ô danh mục | menu: Mở thẻ mới | mở thẻ mới | Ctrl+bấm | 1 | 2 | 1 |\n| Ô danh mục | menu: Chép liên kết | chép | — | 3 | 2 | 1 |\n" > "$T/m-link.md"
+  R=$(lint_one "$T/m-link.md"); echo "$R" | grep -q "BLOCK: menu rieng chi gom" && echo "PASS: menu rieng chi gom Mo/Mo the moi/Chep lien ket -> BLOCK (du ghi Bot duoc 1)" || { echo "FAIL: menu chi lien ket LOT: $R"; RC=1; }
+  # (d5) o Nhan giu tu do "menu: Mo / Chep lien ket" -> WARN; co bang thi het WARN 'chua co bang'
+  printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPSH}| Ô danh mục | Mở | chạm | menu: Mở / Mở thẻ mới / Chép liên kết | bấm | cùng menu | Enter |\n" > "$T/m-free.md"
+  R=$(lint_one "$T/m-free.md"); { echo "$R" | grep -q "WARN: o Nhan giu/Bam phai khai menu chi gom muc lien ket" && echo "$R" | grep -q "chua co bang" && ! echo "$R" | grep -q BLOCK; } && echo "PASS: o tu do 'menu: Mo / Mo the moi / Chep lien ket' -> WARN, khong BLOCK" || { echo "FAIL: o tu do menu lien ket LOT: $R"; RC=1; }
+  # (d6) chong oan: menu co ich (Ghim + Chep lien ket, Bot duoc 1/2/10/viec rieng); bang trong khoi ``` khong bi doc
+  BT='```'
+  printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPSH}| Dòng việc | Ghim | chạm mở | menu: Ghim / Chép liên kết | bấm | cùng menu | P |\n${SAVH}| Dòng việc | menu: Ghim | ghim | mở chi tiết → ⋯ → Ghim | 3 | 2 | 1 |\n| Dòng việc | menu: Chép liên kết | chép | mở → chép thanh địa chỉ | 3 | 2 | 1 |\n| Dòng việc | menu: Giao lại | giao | không có | — | 2 | việc riêng |\n| Bảng | kéo thả | đổi thứ tự | nút lên/xuống | 12 | 1 | 10 |\n${BT}\n| Đối tượng | Đường | Bớt được |\n|---|---|---|\n| Mẫu | menu: Mở | 0 |\n${BT}\n" > "$T/m-ok.md"
+  R=$(lint_one "$T/m-ok.md"); { echo "$R" | grep -qE "BLOCK|menu chi gom|chua co bang|o .Bam phai."; } && { echo "FAIL: menu co ich bi bat oan: $R"; RC=1; } || echo "PASS: menu co ich (Ghim + Chep lien ket, Bot duoc 1/10/viec rieng) + bang trong khoi code -> sach (chong oan)"
   OPS_RWHY='## Ma trận thao tác\n| Object | Touch | Long-press | Mouse | Right-click | Keyboard |\n|---|---|---|---|---|---|\n| Chart | pinch | — | drag | —, ban do khong co menu | + / - |\n'
   printf "# x\n${FM}${LADDER}${SMHDR}${SMROW}${STATE0}${OPS_RWHY}" > "$T/ops-rwhy.md"
   R=$(lint_one "$T/ops-rwhy.md"); echo "$R" | grep -q BLOCK && { echo "FAIL: Right-click '—' co ly do bi BLOCK oan: $R"; RC=1; } || echo "PASS: Right-click '—' kem ly do + header tieng Anh -> khong BLOCK (chong oan)"

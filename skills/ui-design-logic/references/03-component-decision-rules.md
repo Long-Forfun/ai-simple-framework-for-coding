@@ -111,5 +111,6 @@ component (chart/map/canvas). *(nguồn ý tưởng HM-states sàn-5 + IMP-all-s
 3. **Xoá, bỏ, gạch đi:** vuốt hoặc menu (nhấn giữ, bấm phải, ⋯), rồi hiện thanh Hoàn tác. CẤM nút xoá thường trực trên từng thẻ; CẤM hộp xác nhận cho việc hoàn tác được.
 4. **Tối đa MỘT nút nhìn thấy cho việc chính của mỗi thẻ**, đặt cùng hàng với nội dung. CẤM nút đứng lẻ một hàng riêng.
 5. **Nút chỉ dùng khi việc không gắn được vào đối tượng:** gửi, duyệt lô, việc không hoàn tác được (ghi lý do vào dòng đó của ma trận thao tác).
+6. **Menu (nhấn giữ, bấm phải, ⋯) chỉ khi có ích (v1.39.0):** mỗi mục bớt ≥ 1 thao tác so với đường nhìn thấy, hoặc là việc không có đường khác. Đối tượng là liên kết thì để menu gốc của trình duyệt/HĐH (mở thẻ mới, chép liên kết) — CẤM menu riêng chỉ gồm Mở / Mở thẻ mới / Chép liên kết hay các mục lặp liên kết đã thấy trên đối tượng. Không có menu riêng thì không vẽ ⋯. Thành phần thêm chỉ để đủ luật (chống nghi thức, 05 §3b) là lỗi: hỏi "bớt được gì" trước khi thêm.
 
-*(ép bởi design-verify.sh: ma trận thao tác hoặc khung dây ghi nút Sửa/Xoá/Gạch/Xem trên thẻ mà không ghi lý do thì WARN — không BLOCK; nối 05 §3b)*
+*(ép bởi design-verify.sh: ma trận thao tác hoặc khung dây ghi nút Sửa/Xoá/Gạch/Xem trên thẻ mà không ghi lý do thì WARN — không BLOCK; mục 6: bảng "Bớt được" có ô = 0 hoặc menu chỉ gồm mục liên kết thì BLOCK; nối 05 §3b)*

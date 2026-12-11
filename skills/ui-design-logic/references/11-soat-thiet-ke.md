@@ -56,6 +56,10 @@ Soát lần lượt, không nhảy cóc. Mỗi lăng kính có mức nặng mặ
    ở thanh công cụ; tìm kiếm quan trọng thì có chỗ chính; bảng trượt từng cái một, vuốt để đóng,
    có lối ra ngoài nút Xong; nút quan trọng nằm giữa hoặc nửa dưới màn cho tầm ngón cái. Desktop:
    mọi lệnh tới được bằng bàn phím, có trạng thái rê chuột.
+   Menu nhấn giữ/bấm phải riêng cướp menu gốc của liên kết/chữ mà mục nào cũng lặp đường đã thấy
+   (Mở, Mở thẻ mới, Chép liên kết, liên kết có sẵn trên thẻ) = **Cao** (05 §3b "menu phải có ích").
+   Soát GIÁ TRỊ chứ không soát hình thức: với mỗi menu, ⋯, cử chỉ thêm vào hỏi "bớt được gì?" —
+   bớt 0 click thì đó là nghi thức, đề xuất gỡ, KHÔNG cộng điểm vì "đủ ma trận" hay "≤ N click".
 3. **Hình và độ hoàn thiện** — **Cao hoặc Trung bình**. Một màu một nghĩa; ít kiểu chữ, thang rõ;
    biểu tượng cùng một ngôn ngữ và cùng độ nặng với chữ cạnh nó; bố cục theo chỗ trống thật,
    không theo tên thiết bị. Rồi soát cá tính (§5).

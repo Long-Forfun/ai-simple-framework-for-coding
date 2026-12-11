@@ -48,7 +48,15 @@ có chủ đích, không phải hệ quả của CSS.
 
 ## 3b. Ma trận thao tác — mỗi LOẠI ĐỐI TƯỢNG trỏ/chạm được một dòng
 
-**[INV] Ma trận thao tác.** Mọi thứ trỏ hay chạm được đều phải tính đủ cách thao tác. Ma trận khai theo TỪNG LOẠI ĐỐI TƯỢNG (thẻ, dòng, ô số, chip, ảnh, biểu đồ, trường chữ...), không chỉ theo từng màn. Một cú bấm trái không phải là thiết kế thao tác. *(ép bởi design-verify.sh: spec có màn mà thiếu mục "Ma trận thao tác", thiếu cột Chạm / Nhấn giữ / Chuột / Bấm phải / Phím, hoặc ô Bấm phải để trống / chỉ "—" không lý do thì BLOCK; header viết không dấu hoặc tiếng Anh Touch / Long-press / Mouse / Right-click / Keyboard vẫn hợp lệ)*
+**[INV] Ma trận thao tác.** Mọi thứ trỏ hay chạm được đều phải được XÉT đủ cách thao tác. Ma trận khai theo TỪNG LOẠI ĐỐI TƯỢNG (thẻ, dòng, ô số, chip, ảnh, biểu đồ, trường chữ...), không chỉ theo từng màn. Một cú bấm trái không phải là thiết kế thao tác — nhưng XÉT đủ không có nghĩa là GẮN đủ: kết luận đúng cho phần lớn ô là "mặc định" (hành vi gốc của trình duyệt/HĐH). *(ép bởi design-verify.sh: spec có màn mà thiếu mục "Ma trận thao tác" hoặc thiếu cột Chạm / Nhấn giữ / Chuột / Bấm phải / Phím thì BLOCK; header không dấu hoặc tiếng Anh Touch / Long-press / Mouse / Right-click / Keyboard vẫn hợp lệ. Từ v1.39.0 ô Bấm phải trống / "—" trần chỉ WARN — ghi "mặc định, <lý do>")*
+
+**[INV] Mặc định trước, menu riêng phải có ích (v1.39.0).** Nhấn giữ và bấm phải MẶC ĐỊNH để hành vi gốc của trình duyệt/HĐH (link: mở thẻ mới, chép liên kết; chữ: chọn/chép; ảnh: lưu). Chỉ chiếm chúng bằng menu riêng khi menu đó có ích:
+- Mỗi mục trong menu riêng phải **bớt ≥ 1 thao tác** so với đường nhìn thấy làm cùng việc, HOẶC là việc **không có đường nào khác** trên màn (vd: ghim, đổi tên tại chỗ trong danh sách dài, chọn nhiều).
+- Menu chỉ gồm Mở / Mở thẻ mới / Chép liên kết, hoặc các mục trùng một liên kết/ô đã thấy ngay trên đối tượng, là **lỗi**: nó không bớt click nào và còn cướp menu gốc của HĐH (mất "mở thẻ mới", "chép liên kết", "chọn chữ" thật). Đối tượng là liên kết thì dùng `<a href>` và để menu gốc làm việc đó.
+- **Không có menu riêng thì không có nút ⋯.** ⋯ chỉ là cửa nhìn thấy của một menu có ích, không phải đồ trang trí cho đủ luật.
+- Mỗi đường thêm qua menu hoặc cử chỉ khai trong bảng **"Đường tắt — bớt được gì"** (mẫu ở `design-spec.md.template`) với cột **Bớt được** = số click/chạm tiết kiệm so với đường nhìn thấy. Bớt được = 0 thì GỠ đường đó, không giữ "cho đủ ma trận". *(ép bởi design-verify.sh: bảng có cột Bớt được mà ô = 0 → BLOCK; menu khai trong bảng chỉ gồm Mở/Mở thẻ mới/Chép liên kết → BLOCK; ô Nhấn giữ/Bấm phải ghi "menu: …" chỉ các mục đó → WARN; có menu riêng mà chưa có bảng Bớt được → WARN)*
+
+**[INV] Chống nghi thức (anti-ceremony, v1.39.0).** Thành phần thêm vào CHỈ để đủ luật (menu cho ô Bấm phải khỏi trống, ⋯ cho có đường thứ hai, cử chỉ cho kín ma trận) là lỗi thiết kế, không phải tuân thủ. Trước mỗi thứ thêm vào, vai thiết kế hỏi **"cái này bớt được gì cho người dùng?"** — trả lời không ra con số hoặc một việc mới làm được thì không thêm. Luật bắt KHAI và XÉT, không bắt GẮN; ô "mặc định, <lý do>" là câu trả lời hợp lệ và thường là câu trả lời tốt nhất.
 
 Mỗi loại đối tượng khai đủ ba nhóm thiết bị:
 - **PC:** bấm trái, bấm phải, bấm đúp, rê, kéo thả, phím khi đang chọn.
@@ -57,13 +65,14 @@ Mỗi loại đối tượng khai đủ ba nhóm thiết bị:
 
 | Loại đối tượng | Hành động | Chạm | Nhấn giữ | Vuốt / kéo / chụm | Chuột (bấm trái, đúp, rê, kéo thả) | Bấm phải | Phím khi đang chọn |
 |---|---|---|---|---|---|---|---|
-| {{Thẻ tàu}} | {{Mở chi tiết}} | {{chạm cả thẻ}} | {{menu ngữ cảnh}} | {{vuốt trái: bỏ + Hoàn tác}} | {{bấm mở; rê xem nhanh}} | {{CÙNG menu với nhấn giữ}} | {{Enter, Delete}} |
-| {{Trường tên}} | {{Sửa tại chỗ}} | {{chạm vào chữ là gõ}} | {{—, không có menu}} | {{—}} | {{bấm vào chữ}} | {{—, trường chữ không có menu riêng}} | {{F2}} |
+| {{Thẻ tàu}} | {{Mở chi tiết; Ghim}} | {{chạm cả thẻ}} | {{menu: Ghim / Bỏ theo dõi (bớt 2 click so với vào chi tiết)}} | {{vuốt trái: bỏ + Hoàn tác}} | {{bấm mở; rê xem nhanh}} | {{CÙNG menu với nhấn giữ}} | {{Enter, Delete}} |
+| {{Ô danh mục (là liên kết)}} | {{Mở}} | {{chạm}} | {{mặc định, menu liên kết của HĐH (mở thẻ mới, chép liên kết)}} | {{—, không có việc vuốt}} | {{bấm mở}} | {{mặc định, menu liên kết của trình duyệt}} | {{Enter}} |
+| {{Trường tên}} | {{Sửa tại chỗ}} | {{chạm vào chữ là gõ}} | {{mặc định, chọn/chép chữ của HĐH}} | {{—}} | {{bấm vào chữ}} | {{mặc định, menu chữ của trình duyệt}} | {{F2}} |
 
 Luật:
-1. **Hành động quan trọng có ít nhất hai đường** (vd: chạm vào chính đối tượng + menu ⋯ hoặc phím tắt). Chỉ một đường = chưa xong.
+1. **Hành động quan trọng có ít nhất hai đường** (vd: chạm vào chính đối tượng + phím tắt). Đường thứ hai phải có thật một người dùng (bàn phím, người dùng trình đọc màn hình, người dùng thạo) — không dựng menu ⋯ chỉ để đếm đủ hai. Mở một liên kết đã có hai đường gốc (chạm/bấm + Enter + menu của HĐH).
 2. **Cử chỉ là đường tắt, không phải cửa duy nhất.** Mọi việc làm được bằng cử chỉ (vuốt, chụm, kéo xuống, kéo thả, nhấn giữ, bấm đúp, rê chuột) PHẢI có một đường nhìn thấy được làm cùng việc; đường nhìn thấy được là chính đối tượng (chạm thẻ, chạm chữ để sửa) hoặc menu ⋯, không phải một nút riêng cho mỗi việc (xem 03 §7). Người ít rành công nghệ không đoán ra cử chỉ ẩn.
-3. **Bấm phải (chuột) và nhấn giữ (chạm) mở CÙNG một menu ngữ cảnh**, cùng mục, cùng thứ tự. Không để hai nơi lệch nhau. **Bấm phải không được để trống**: tối thiểu phải mở cùng menu với nhấn giữ; chỉ ghi "—" khi kèm lý do (vd: "—, bản đồ dùng bấm phải của trình duyệt").
+3. **Bấm phải (chuột) và nhấn giữ (chạm): mặc định là hành vi gốc.** Ghi "mặc định, <lý do>" (vd: "mặc định, ô là liên kết — menu của trình duyệt đã có mở thẻ mới/chép liên kết"). Chỉ khi có menu riêng ĐẠT luật "menu phải có ích" ở trên thì hai nơi mở CÙNG một menu, cùng mục, cùng thứ tự. KHÔNG dựng menu riêng chỉ để ô Bấm phải khỏi trống (luật cũ v1.37 "bấm phải không được trống" đã bỏ ở v1.39.0 — nó sinh ra menu lặp đường đã thấy).
 4. Điền đủ các cột cho từng loại đối tượng; ô không áp dụng ghi "—" kèm lý do ngắn (vd: "—, không có chuột trên máy này").
 5. Cân nhắc đủ bộ cử chỉ trước khi ghi "không có": nhấn giữ, vuốt ngang/dọc, chụm/giãn (bản đồ, ảnh), kéo xuống làm mới, kéo thả đổi thứ tự; trên PC thêm rê chuột (xem trước, gợi ý), bấm đúp, bấm phải, kéo thả, chọn nhiều bằng Shift/Ctrl; phím tắt cho việc làm hằng ngày (Enter, Esc, `/`, Ctrl+K, mũi tên trong danh sách). Hover/vuốt vẫn theo luật §3: tăng tốc, không phải cửa duy nhất.
 6. Cử chỉ có thể xung đột với hệ thống (vuốt mép = Back của iOS/Android, kéo xuống = làm mới của trình duyệt): ghi rõ vùng nhận cử chỉ trong ô.

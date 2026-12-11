@@ -25,12 +25,21 @@ ttl_days: 90
 | {{Màn}} | {{redirect?}} | {{1 cụm + 1 CTA}} | {{skeleton}} | {{retry}} | {{tràn/ngắn}} |
 
 ## Ma trận thao tác
-> Mỗi LOẠI ĐỐI TƯỢNG TRỎ/CHẠM được một dòng (05 §3b): thẻ, dòng, ô số, chip, ảnh, biểu đồ, trường chữ. Bấm phải = nhấn giữ = cùng một menu, không để trống; ô không áp dụng ghi "—, lý do". Cử chỉ luôn có đường nhìn thấy (chính đối tượng hoặc menu ⋯, không rải nút).
+> Mỗi LOẠI ĐỐI TƯỢNG TRỎ/CHẠM được một dòng (05 §3b): thẻ, dòng, ô số, chip, ảnh, biểu đồ, trường chữ. XÉT đủ, không GẮN đủ: Nhấn giữ / Bấm phải mặc định là hành vi gốc của trình duyệt/HĐH — ghi "mặc định, <lý do>". Chỉ dựng menu riêng khi mỗi mục bớt ≥ 1 thao tác hoặc là việc không có đường khác (khai ở bảng "Đường tắt — bớt được gì" dưới); khi đó nhấn giữ = bấm phải = cùng menu. Không menu thì không ⋯. Cử chỉ luôn có đường nhìn thấy (chính đối tượng, không rải nút).
 
 | Loại đối tượng | Hành động | Chạm | Nhấn giữ | Vuốt / kéo / chụm | Chuột (bấm trái, đúp, rê, kéo thả) | Bấm phải | Phím khi đang chọn |
 |---|---|---|---|---|---|---|---|
-| {{Thẻ}} | {{Mở chi tiết}} | {{chạm cả thẻ}} | {{menu ngữ cảnh}} | {{vuốt: bỏ + Hoàn tác}} | {{bấm mở / đúp / rê xem nhanh}} | {{cùng menu nhấn giữ}} | {{Enter}} |
+| {{Thẻ là liên kết}} | {{Mở chi tiết}} | {{chạm cả thẻ}} | {{mặc định, menu liên kết của HĐH}} | {{—, không có việc vuốt}} | {{bấm mở / rê xem nhanh}} | {{mặc định, menu liên kết của trình duyệt}} | {{Enter}} |
+| {{Dòng việc}} | {{Ghim, Giao lại}} | {{chạm mở}} | {{menu: Ghim / Giao lại}} | {{vuốt: bỏ + Hoàn tác}} | {{bấm mở}} | {{cùng menu nhấn giữ}} | {{Enter, P}} |
 | {{Biểu đồ}} | {{Phóng to}} | {{chụm}} | {{—, lý do}} | {{kéo = dời}} | {{lăn chuột}} | {{—, lý do}} | {{+ / -}} |
+
+### Đường tắt — bớt được gì
+> Mỗi mục menu riêng và mỗi cử chỉ thêm vào một dòng (05 §3b "menu phải có ích"). Bớt được = click/chạm qua đường nhìn thấy − click/chạm qua đường này. Bớt được = 0 → GỠ dòng đó khỏi thiết kế. Việc không có đường khác ghi "việc riêng". Menu chỉ gồm Mở / Mở thẻ mới / Chép liên kết = lỗi (để menu gốc). Không có menu/cử chỉ riêng nào → ghi "Không có — dùng hành vi gốc".
+
+| Đối tượng | Đường (mục menu / cử chỉ) | Việc | Đường nhìn thấy làm cùng việc | Click đường nhìn thấy | Click đường này | Bớt được |
+|---|---|---|---|---|---|---|
+| {{Dòng việc}} | {{menu: Ghim}} | {{ghim lên đầu}} | {{mở chi tiết → ⋯ → Ghim}} | {{3}} | {{2}} | {{1}} |
+| {{Dòng việc}} | {{menu: Giao lại}} | {{đổi người làm}} | {{không có ngoài chi tiết}} | {{3}} | {{2}} | {{1}} |
 
 ## Điều hướng
 | Màn | Back làm gì | Đường về gốc | Hành động phá huỷ → Undo/xác nhận |

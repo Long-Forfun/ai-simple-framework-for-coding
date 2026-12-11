@@ -193,7 +193,7 @@ Mỗi quy tắc mang đúng 1 nhãn. Vi phạm xử THEO NHÃN, không theo cả
 - `references/02-layout-and-density.md` — grid, density budget, thang progressive disclosure, quy tắc collapse/expand
 - `references/03-component-decision-rules.md` — bảng tra: table vs list vs card vs map; badge vs tag; modal vs drawer vs page; quy tắc title/text/số
 - `references/04-visual-tokens.md` — token đầy đủ, thuật toán hoà màu logo, shadcn theming
-- `references/05-platform-adaptation.md` — 3 design con, biến đổi nav theo thiết bị, iOS vs Android vs desktop, chuột vs chạm, **§3b Ma trận thao tác (Chạm / Chuột / Phím mỗi màn — [INV], ép bởi design-verify.sh)**
+- `references/05-platform-adaptation.md` — 3 design con, biến đổi nav theo thiết bị, iOS vs Android vs desktop, chuột vs chạm, **§3b Ma trận thao tác (Chạm / Chuột / Phím mỗi màn — [INV], ép bởi design-verify.sh) + menu phải có ích / mặc định trước / chống nghi thức (v1.39.0: mỗi mục menu bớt ≥ 1 thao tác, không menu thì không ⋯)**
 - `references/06-qa-acceptance.md` — checklist nghiệm thu, quy trình screenshot loop, phân cấp lỗi
 - `references/07-integration-ai-simple.md` — ĐỌC KHI project dùng ai-simple-product-dev: DESIGN-SPEC vào app-map, routing task UI, sync invariant UI⇄spec⇄screenshot, risk tier cho design, hook check UI, drift routes vs screen map
 - `references/09-lam-cho-dep.md` — ĐỌC KHI dựng hoặc soát một màn đã đúng luật mà vẫn nhạt/rối: điểm nhìn chính, ba tầng thứ bậc, lưới thẻ số, màu nhấn, khoảng trắng, ngân sách chuyển động, bố cục theo khổ, chụp đủ khổ

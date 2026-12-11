@@ -81,7 +81,8 @@ Task mới cả app: đủ ma trận màn hình × viewport.
       trạng thái nghỉ của DOM phải là đã hiện (04 §6; check bằng mắt + tắt JS thử, KHÔNG grep
       `opacity-0` — đã đo oan 100%)
 - [ ] Emoji làm icon chức năng / trộn ≥ 2 bộ icon trong 1 màn (04 §3)
-- [ ] **Ma trận thao tác (05 §3b):** mỗi LOẠI ĐỐI TƯỢNG trỏ/chạm được có dòng đủ Chạm / Nhấn giữ / Chuột / Bấm phải / Phím (bấm phải không trống); hành động quan trọng ≥ 2 đường; mọi cử chỉ có đường nhìn thấy làm cùng việc (chính đối tượng hoặc menu ⋯, không phải nút riêng cho mỗi việc); bấm phải và nhấn giữ ra cùng một menu. Thiếu = MAJOR *(ép bởi design-verify.sh)*
+- [ ] **Ma trận thao tác (05 §3b):** mỗi LOẠI ĐỐI TƯỢNG trỏ/chạm được có dòng đủ Chạm / Nhấn giữ / Chuột / Bấm phải / Phím (ô "mặc định, <lý do>" là hợp lệ); hành động quan trọng ≥ 2 đường; mọi cử chỉ có đường nhìn thấy làm cùng việc (chính đối tượng, không phải nút riêng cho mỗi việc); có menu riêng thì bấm phải và nhấn giữ ra cùng một menu. Thiếu = MAJOR
+- [ ] **Menu phải có ích (05 §3b, v1.39.0) — soát GIÁ TRỊ, không chỉ hình thức:** mở thử từng menu nhấn giữ/bấm phải/⋯: mục nào không bớt được click so với đường đã thấy (Mở, Mở thẻ mới, Chép liên kết, lặp liên kết trên thẻ) = MAJOR, gỡ; menu riêng cướp menu gốc của liên kết/chữ mà không bù việc gì = MAJOR; ⋯ không dẫn tới mục có ích = MAJOR. Đếm click: đường thêm vào bớt 0 thì không tính là "đạt ≤ N click" *(ép bởi design-verify.sh)*
 
 **MINOR — ghi nhận, sửa nếu còn thời gian:**
 - [ ] Transition giật/thiếu cho overlay; focus ring thiếu trên vài element

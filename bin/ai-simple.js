@@ -1282,7 +1282,14 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     // 8) dựng bản gốc từ lịch sử git — chỉ chạy được ở repo nguồn (tarball không có .git → INFO, không FAIL)
     const rb = reconstructBase('templates/pre-commit.hook.template', '1.23.0');
     if (rb === null && git(['rev-parse', '--show-toplevel'], { cwd: PKG_ROOT }).status !== 0) console.log('INFO update-merge: package không nằm trong git → bỏ qua ca dựng bản gốc từ lịch sử');
-    else mu.push(['dựng bản gốc v1.23.0 từ lịch sử git package', !!rb && /ai-simple-version: 1\.23\.0/.test(rb) && !/1\.24 — ky tu bidi/.test(rb)]);
+    else if (rb !== null) mu.push(['dựng bản gốc v1.23.0 từ lịch sử git package', /ai-simple-version: 1\.23\.0/.test(rb) && !/1\.24 — ky tu bidi/.test(rb)]);
+    else {
+      // lịch sử đã làm sạch (v1.38.0 gộp còn 1 commit) → không còn v1.23.0; thử với bản của HEAD để vẫn soi được đường dựng
+      let headV = null; try { headV = JSON.parse(git(['show', 'HEAD:package.json'], { cwd: PKG_ROOT }).stdout).version; } catch { /* chưa có commit */ }
+      const rh = headV ? reconstructBase('templates/pre-commit.hook.template', headV) : null;
+      console.log('INFO update-merge: lịch sử git không còn v1.23.0 (đã làm sạch) → thử dựng bản gốc của HEAD v' + headV);
+      mu.push([`dựng bản gốc v${headV} (HEAD) từ lịch sử git package`, !!rh && rh.includes(`ai-simple-version: ${headV}`)]);
+    }
     for (const [n, ok] of mu) { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} update-merge: ${n}`); }
   }
 
