@@ -1,0 +1,52 @@
+# Design-spec — {{TÊN VÙNG/FLOW}}
+> Load khi: task chạm UI của {{vùng}}
+covers: {{src/app/...}}
+last_verified: {{YYYY-MM-DD}}
+ttl_days: 90
+
+<!-- ai-simple-version: 1.26.0 — template sống trong skills/ui-design-logic.
+     spec-format: 2 — design-verify BLOCK nếu thiếu: Thang người dùng, Screen map (có cột Mẫu tham chiếu),
+     Ma trận trạng thái, Điều hướng, Sổ đã chốt. Ghi TRẠNG THÁI HIỆN TẠI. Lịch sử để git (ADR 003 G9). -->
+
+## Thang người dùng
+<!-- Bối cảnh QUAN SÁT ĐƯỢC + nguồn. KHÔNG nhân khẩu học tưởng tượng (G1): cỡ chữ theo mặc định nền tảng. -->
+| Loại user | Muốn thấy gì | Truyền tải | Action tiếp | Nguồn |
+|---|---|---|---|---|
+| {{Chủ tàu}} | {{…}} | {{…}} | {{…}} | {{[chủ dự án YYYY-MM-DD]}} |
+
+## Screen map
+| # | Màn | Vào từ | User đến để làm gì | Step tiếp theo | Primary | Mẫu tham chiếu (app + chép gì) | Điểm nhìn chính |
+|---|---|---|---|---|---|---|---|
+| 1 | {{Màn}} | {{entry}} | {{goal}} | {{next}} | {{1 primary duy nhất}} | {{Facebook: ô soạn bài 1 dòng, chủ đề tự đoán}} | {{khối chính duy nhất, vd số dư hôm nay}} |
+
+## Ma trận trạng thái
+| Màn hình | Chưa login | Trống | Đang tải | Lỗi (qua hàm thông báo chung, không mã thô) | Dữ liệu cực đoan |
+|---|---|---|---|---|---|
+| {{Màn}} | {{redirect?}} | {{1 cụm + 1 CTA}} | {{skeleton}} | {{retry}} | {{tràn/ngắn}} |
+
+## Ma trận thao tác
+> Mỗi LOẠI ĐỐI TƯỢNG TRỎ/CHẠM được một dòng (05 §3b): thẻ, dòng, ô số, chip, ảnh, biểu đồ, trường chữ. Bấm phải = nhấn giữ = cùng một menu, không để trống; ô không áp dụng ghi "—, lý do". Cử chỉ luôn có đường nhìn thấy (chính đối tượng hoặc menu ⋯, không rải nút).
+
+| Loại đối tượng | Hành động | Chạm | Nhấn giữ | Vuốt / kéo / chụm | Chuột (bấm trái, đúp, rê, kéo thả) | Bấm phải | Phím khi đang chọn |
+|---|---|---|---|---|---|---|---|
+| {{Thẻ}} | {{Mở chi tiết}} | {{chạm cả thẻ}} | {{menu ngữ cảnh}} | {{vuốt: bỏ + Hoàn tác}} | {{bấm mở / đúp / rê xem nhanh}} | {{cùng menu nhấn giữ}} | {{Enter}} |
+| {{Biểu đồ}} | {{Phóng to}} | {{chụm}} | {{—, lý do}} | {{kéo = dời}} | {{lăn chuột}} | {{—, lý do}} | {{+ / -}} |
+
+## Điều hướng
+| Màn | Back làm gì | Đường về gốc | Hành động phá huỷ → Undo/xác nhận |
+|---|---|---|---|
+| {{Màn}} | {{đóng sheet trước, giữ chữ đang gõ / màn đầu: không có Back}} | {{dock}} | {{—}} |
+
+## Không làm (đã cân nhắc, bỏ — để agent sau không tự thêm lại)
+- {{Lọc theo chủ đề trên feed — không ai đòi (G3)}}
+
+## Platform
+Mobile-first {{375px}} · desktop {{1280px}} — touch target 44/48, contrast 4.5:1 + dark mode, focus ring không bị huỷ.
+
+## Nghiệm thu
+Screenshot từng màn ở từng trạng thái (QA đối chiếu ma trận + §0b) — {{đường dẫn thư mục ảnh}}.
+
+## Sổ đã chốt (đọc TRƯỚC khi sửa vùng này)
+| Ngày | Lời chủ dự án (nguyên văn, ngắn) | Luật | Canh bởi |
+|---|---|---|---|
+| {{2026-10-24}} | {{"facebook có lọc đâu?"}} | {{feed không có chip lọc}} | {{test/grep …}} |

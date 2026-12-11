@@ -1,0 +1,78 @@
+# {{NN}} — ba-spec: {{Tên nghiệp vụ / domain}}
+
+> Load khi: task chạm hành vi / nghiệp vụ / flow / acceptance của {{domain}}
+covers: {{src/feature-x, src/feature-y}}   — path prefix code hiện thực nghiệp vụ này
+last_verified: {{YYYY-MM-DD}}              — ngày đối chiếu LẦN CUỐI với code/nhu cầu THẬT
+ttl_days: {{90 | 180}}
+<!-- spec-format: 2 — ba-verify BLOCK nếu thiếu §0 / Từ vựng chuẩn / Từ điển đại lượng / Sổ đã chốt.
+     Spec ghi TRẠNG THÁI HIỆN TẠI. Lịch sử để git. Sửa = THAY câu cũ, không chồng "ĐÍNH CHÍNH".
+     Nhãn nguồn: [chủ dự án YYYY-MM-DD] [văn bản: …] [dữ liệu: …] [code: path] [GIẢ ĐỊNH] -->
+
+## 0. Quyết định cần chủ dự án
+<!-- ≤7 dòng. Chủ dự án chỉ cần đọc mục này là đủ duyệt. Gồm: vai/quyền, chặn hay cảnh báo, ai trả tiền,
+     cái bị BỎ, giả định đang gánh quyết định. Mỗi dòng: điều đang chọn + mặc định nhẹ đã áp. -->
+- {{Thu mua do nhân viên duyệt, không tự chọn — đang áp.}}
+- {{Thiếu giấy tờ khi nộp: CẢNH BÁO, không chặn (mặc định nhẹ, chờ anh chốt).}}
+- {{BỎ: lọc theo chủ đề — không ai đòi.}}
+
+## 1. Vấn đề
+- **Job**: Khi `<tình huống>`, `<vai>` muốn `<động lực>`, để `<outcome>`. Nguồn: `[chủ dự án …]`
+- **Đo thành công bằng**: `<1 metric đo được bằng dữ liệu có sẵn>`
+
+## 2. Từ vựng chuẩn (1 khái niệm = 1 tên)
+| Tên dùng | Nghĩa | Tên CẤM (đồng nghĩa đã lỡ dùng) |
+|---|---|---|
+| {{chủ tàu}} | {{người đứng tên tàu}} | {{người dùng ngoài biển chủ, owner, boat}} |
+
+## 3. User + vai (có nguồn — KHÔNG nhân khẩu học tưởng tượng)
+| Vai | Bối cảnh quan sát được | Ai trả tiền | Chịu trách nhiệm | Bảo lãnh danh tính | Cấp bởi | Đổi được? | Nguồn |
+|---|---|---|---|---|---|---|---|
+| {{chủ tàu}} | {{Android, online ~90%}} | {{chủ tàu}} | {{tàu đứng tên}} | {{SĐT + giấy tờ tàu}} | {{tự đăng ký}} | {{không}} | {{[chủ dự án 2026-11-04]}} |
+| {{cron nhắc}} | actor tự động | — | — | — | hệ thống | — | {{[code: …]}} |
+
+## 4. Nghiệp vụ (mỗi nghiệp vụ đúng 1 owner + nguồn đòi)
+| # | Nghiệp vụ | Owner | Cross (user khác) | Phụ thuộc | Ai đòi (nguồn) | Ưu tiên |
+|---|---|---|---|---|---|---|
+| NV1 | {{…}} | {{…}} | {{…}} | — | {{[chủ dự án …]}} | Must |
+
+### Handoff (N/A — không cross, nếu app 1 user)
+| Chặng | Từ → Nhận | Điều kiện chuyển | Điểm kết nếu không ai nhận |
+|---|---|---|---|
+| H1 | {{…}} | {{…}} | {{quá 24h → nhắc}} |
+
+## 5. Flows
+### Flow NV1 — {{…}} · owner: {{…}}
+- **Start** / **Input** / **Steps** / **Output** (quan sát được) / **End**
+- Biến thể đã loại (nếu có cross/chuyên môn): {{B — lý do, nguồn}}
+
+## 6. Từ điển đại lượng (N/A — nghiệp vụ không tính/hiển thị số)
+| Đại lượng | Đơn vị đếm | Kỳ | Nguồn | Null hiển thị | Khoá chống trùng | Đơn vị đo |
+|---|---|---|---|---|---|---|
+| {{Số vụ}} | {{vụ, không phải dòng}} | {{luỹ kế năm, giờ VN}} | {{cases}} | {{"chưa khai" — không bao giờ 0}} | {{case_id}} | — |
+
+## 7. Rules (luôn đúng — triage gọi vi phạm = invariant break)
+| # | Rule | Edge case | Nguồn |
+|---|---|---|---|
+| R1 | {{…}} | {{…}} | {{[văn bản …] — [GIẢ ĐỊNH] KHÔNG được thành rule}} |
+
+## 8. Acceptance Criteria — ORACLE (G/W/T · không từ UI · có Test + Assert định lượng)
+### AC-1 — {{…}} · Maps to: NV1 · Test: e2e
+- **Given** {{…}}
+- **When** {{…}}
+- **Then** {{…}}
+- **Assert** {{count(...) == 1}}
+
+### AC-2 — {{… trên số liệu thật}} · Maps to: NV1 · Test: integration
+- **Given** {{dữ liệu mẫu <tỉnh/tàu/kỳ cụ thể>}}
+- **When** {{tính …}}
+- **Then** {{kết quả là N, không phải M}}
+- **Assert** {{f(...) == N}}
+
+## 9. Scope
+- **IN**: {{…}}
+- **OUT (không làm — ghi để agent sau không tự thêm)**: {{…}}
+
+## 10. Sổ đã chốt (quyết định chủ dự án — đọc TRƯỚC khi sửa vùng này)
+| Ngày | Lời chủ dự án (nguyên văn, ngắn) | Luật | Canh bởi |
+|---|---|---|---|
+| {{2026-11-04}} | {{"thu mua và đại lý ko cho tự chọn"}} | {{vai đặc quyền do nhân viên duyệt}} | {{AC-3 / test …}} |

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ component mẫu</title>
+<!-- Mẫu sống cho references/10-bo-component.md. Nguồn ý tưởng: Flutter Component Library (quan sát, mã FCL) — viết lại, không chép. -->
+<style>
+:root{
+  --nen:#f6f7f8; --mat:#ffffff; --chu:#14181c; --chu-phu:#4d5660; --vien:#d9dee3; --trung:#eef1f4;
+  --nhan:#1f6f8b; --nhan-nhat:#e3f0f4; --tren-nhan:#ffffff;
+  --tot:#1d7a46; --tot-nen:#e2f3e9; --chu-y:#8a5a00; --chu-y-nen:#fbf0d9; --nguy:#b42318; --nguy-nen:#fbe4e2;
+  --bong:0 4px 16px rgba(0,0,0,.12);
+  --c13:13px; --c15:15px; --c17:17px; --c22:22px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --nen:#0f1215; --mat:#181c20; --chu:#eef1f4; --chu-phu:#aab3bc; --vien:#2c333a; --trung:#22282e;
+    --nhan:#6cc0d9; --nhan-nhat:#16323b; --tren-nhan:#06222b;
+    --tot:#6fd39a; --tot-nen:#12301f; --chu-y:#f0c060; --chu-y-nen:#33280f; --nguy:#ff8a80; --nguy-nen:#3a1715;
+    --bong:0 4px 16px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font:400 var(--c15)/22px var(--font);font-variant-numeric:tabular-nums}
+h1{font:500 var(--c22)/28px var(--font);margin:24px 16px 4px}
+.mo{color:var(--chu-phu);font-size:var(--c13);line-height:18px;margin:0 16px 24px;max-width:640px}
+.luoi{display:flex;flex-wrap:wrap;gap:32px;padding:0 16px 48px}
+.mau{width:390px;max-width:100%}
+.ten{font:500 var(--c15)/22px var(--font);margin:0}
+.tl{font-size:var(--c13);line-height:18px;color:var(--chu-phu);margin:0 0 8px}
+.dt{width:100%;background:var(--nen);border:1px solid var(--vien);border-radius:16px;overflow:hidden;position:relative}
+.p{padding:16px}
+button{font:500 var(--c15)/22px var(--font);color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--nhan);outline-offset:2px}
+.the{background:var(--mat);border:1px solid var(--vien);border-radius:16px}
+.phu{color:var(--chu-phu);font-size:var(--c13);line-height:18px}
+.ic{width:20px;height:20px;flex:none}
+.nut{min-height:48px;border-radius:999px;border:0;padding:0 24px}
+.nut-chinh{background:var(--nhan);color:var(--tren-nhan);width:100%}
+.nut-vien{background:transparent;border:1px solid var(--vien);width:100%}
+.nut-ic{width:44px;height:44px;border-radius:999px;border:0;background:transparent;display:grid;place-items:center}
+.hang{display:flex;align-items:center;gap:12px}
+/* 1 dock */
+.dock{display:flex;justify-content:space-around;background:var(--mat);box-shadow:var(--bong);border-radius:999px;margin:12px;padding:4px}
+.dock button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:56px;justify-content:center;font-size:var(--c13);border-radius:999px}
+.dock .chon{background:var(--nhan-nhat);color:var(--nhan)}
+/* 2,3 đầu trang */
+.dau{height:56px;display:flex;align-items:center;padding:0 4px 0 16px;gap:4px}
+.dau .tieu{font:500 var(--c22)/28px var(--font);flex:1}
+.dau-con{padding:0 4px}.dau-con .tieu{font:500 var(--c17)/24px var(--font)}
+/* 4 tab */
+.tab{display:flex;border-bottom:1px solid var(--vien)}
+.tab button{flex:1;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;color:var(--chu-phu)}
+.tab .chon{border-color:var(--nhan);color:var(--chu)}
+.pd{display:flex;background:var(--trung);border-radius:999px;padding:4px;margin-top:12px}
+.pd button{flex:1;min-height:40px;border:0;background:none;border-radius:999px}
+.pd .chon{background:var(--mat);box-shadow:var(--bong)}
+/* 5 tìm */
+.tim{display:flex;gap:8px}
+.tim label{flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;background:var(--trung);border-radius:999px}
+.tim input{border:0;background:none;font:400 16px var(--font);color:var(--chu);width:100%;outline:none}
+.tim .nut-ic{width:48px;height:48px;background:var(--trung)}
+/* 6 chip */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--vien);background:var(--mat);font-size:var(--c13);position:relative;white-space:nowrap}
+.chip::after{content:"";position:absolute;inset:-6px 0}
+.chip.chon{background:var(--nhan);color:var(--tren-nhan);border-color:var(--nhan)}
+/* 7 tuần */
+.tuan{display:flex;justify-content:space-between}
+.tuan button{width:44px;height:56px;border:0;background:none;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--c13)}
+.tuan b{font-weight:500;font-size:var(--c15)}
+.tuan .chon{background:var(--nhan);color:var(--tren-nhan)}
+.cham{width:4px;height:4px;border-radius:50%;background:var(--nhan);margin-top:2px}
+/* 8,9 số */
+.so-chinh{padding:24px 16px}
+.so-to{font-size:52px;line-height:56px;font-weight:500}
+.so-to small{font-size:var(--c15);color:var(--chu-phu);font-weight:400;margin-left:4px}
+.luoi-so{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.o-so{padding:12px}
+.o-so .so{font:500 var(--c22)/28px var(--font)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+/* 10 tiến độ */
+.vong{width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--nhan) 0 72%,var(--trung) 0);display:grid;place-items:center}
+.vong span{width:96px;height:96px;border-radius:50%;background:var(--mat);display:grid;place-items:center;font:500 var(--c22) var(--font)}
+.thanh{height:8px;border-radius:999px;background:var(--trung);overflow:hidden}.thanh i{display:block;height:100%;width:60%;background:var(--nhan)}
+/* 11 biểu đồ */
+.bd{display:flex;align-items:flex-end;gap:6px;height:140px}
+.bd i{flex:1;background:var(--trung);border-radius:4px 4px 0 0}.bd i.nay{background:var(--nhan)}
+/* 12 viên */
+.vien{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;font-size:var(--c13);font-weight:500}
+.v-tot{background:var(--tot-nen);color:var(--tot)}.v-chuy{background:var(--chu-y-nen);color:var(--chu-y)}.v-nguy{background:var(--nguy-nen);color:var(--nguy)}
+/* 13 hàng */
+.ds{list-style:none;margin:0;padding:0}
+.ds li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-top:1px solid var(--vien)}
+.ds li:first-child{border-top:0}
+.anh{width:40px;height:40px;border-radius:8px;background:var(--trung);flex:none;display:grid;place-items:center}
+.ds .giua{flex:1;min-width:0}.ds .t{font-weight:500}
+/* 14 lựa chọn */
+.chon-the{display:flex;align-items:center;gap:12px;min-height:80px;padding:12px 16px;margin-bottom:8px}
+.chon-the.dang{border:2px solid var(--nhan);background:var(--nhan-nhat)}
+.chon-the .giua{flex:1}
+/* 15 ô chọn */
+.o-chon{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-top:1px solid var(--vien)}
+.o-chon:first-child{border-top:0}.o-chon .giua{flex:1}
+.o-chon.loi{box-shadow:inset 0 0 0 2px var(--nguy);border-radius:8px}
+/* 16 việc hôm nay */
+.viec{background:var(--nhan);color:var(--tren-nhan);border-radius:16px;padding:16px}
+.viec .nut{background:var(--tren-nhan);color:var(--nhan);min-height:44px;margin-top:12px}
+/* 17 băng-rôn */
+.bang{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(135deg,var(--nhan-nhat),var(--trung));display:flex;align-items:flex-end;padding:16px}
+.ngang{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.ngang .the{flex:none;width:140px;height:96px;padding:12px}
+/* 18 ảnh bìa */
+.bia{height:200px;background:linear-gradient(160deg,var(--trung),var(--nhan-nhat));position:relative}
+.bia .nut-ic{position:absolute;top:12px;background:var(--mat);box-shadow:var(--bong)}
+/* 19,20 nút đáy */
+.gio{display:flex;align-items:center;justify-content:space-between;background:var(--nhan);color:var(--tren-nhan);border:0;border-radius:999px;min-height:48px;padding:0 20px;width:100%}
+.cap{display:flex;gap:8px}
+/* 21 sheet */
+.sheet{background:var(--mat);border-radius:16px 16px 0 0;box-shadow:var(--bong);padding:8px 16px 16px}
+.tay{width:44px;height:20px;margin:0 auto;display:grid;place-items:center}.tay i{width:36px;height:4px;border-radius:2px;background:var(--vien)}
+/* 22 gói */
+.goi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.goi .the{padding:12px;min-height:96px}.goi .dang{border:2px solid var(--nhan);background:var(--nhan-nhat)}
+/* 23,24 bản đồ */
+.ban-do{height:520px;background:repeating-linear-gradient(45deg,var(--trung) 0 12px,var(--nen) 12px 24px);position:relative}
+.ban-do .sheet{position:absolute;left:0;right:0;bottom:0}
+.noi{position:absolute;right:12px;top:72px;display:flex;flex-direction:column;gap:8px}
+.noi button{width:48px;height:48px;border-radius:999px;border:0;background:var(--mat);box-shadow:var(--bong)}
+.noi .lon{width:56px;height:56px;background:var(--nhan);color:var(--tren-nhan)}
+.ban-do .tim{position:absolute;left:12px;right:12px;top:12px}
+.ban-do .tim label{background:var(--mat);box-shadow:var(--bong)}
+/* 25 hỏi */
+.hoi{display:flex;gap:8px;align-items:center}
+.hoi label{flex:1;height:48px;display:flex;align-items:center;padding:0 16px;border:1px solid var(--vien);border-radius:999px;background:var(--mat)}
+.hoi input{border:0;background:none;font:400 16px var(--font);color:var(--chu);width:100%;outline:none}
+.tron{width:48px;height:48px;border-radius:999px;border:0;background:var(--nhan);color:var(--tren-nhan);display:grid;place-items:center}
+/* 26 chào */
+.chao{height:560px;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 16px}
+.chao .vat{flex:1;display:grid;place-items:center}
+.chao .vat i{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--nhan-nhat),var(--nhan))}
+.trang{display:flex;gap:4px;justify-content:center;margin:16px 0}.trang i{width:8px;height:4px;border-radius:2px;background:var(--vien)}.trang .nay{width:24px;background:var(--nhan)}
+.xuong{display:flex;flex-direction:column;gap:12px}
+.mo-sao{opacity:.55}
+.xuong-tai{background:linear-gradient(90deg,var(--trung),var(--vien),var(--trung));border-radius:8px;height:14px}
+@media (prefers-reduced-motion: no-preference){ button{transition:transform .12s} button:active{transform:scale(.97)} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-nha" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tau" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6zM12 3v12M12 5l6 7h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-toi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-tim" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chuong" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ve" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-phai" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-xuong" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-lop" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-vitri" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-gui" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<h1>Bộ component mẫu</h1>
+<p class="mo">26 khối đã gộp trùng từ 54 bộ giao diện mẫu. Mỗi khung rộng 390px. Chi tiết, dùng khi, không dùng khi: references/10-bo-component.md.</p>
+
+<div class="luoi">
+
+<section class="mau"><p class="ten">1. Dock đáy</p><p class="tl">Chỗ đi giữa các việc chính, luôn ở tầm ngón cái.</p>
+<div class="dt"><div style="height:96px"></div>
+<nav class="dock" aria-label="Điều hướng chính">
+<button class="chon" aria-current="page"><svg class="ic"><use href="#i-nha"/></svg>Trang chủ</button>
+<button><svg class="ic"><use href="#i-ban"/></svg>Bản đồ</button>
+<button><svg class="ic"><use href="#i-tau"/></svg>Tàu tôi</button>
+<button><svg class="ic"><use href="#i-toi"/></svg>Tôi</button>
+</nav></div></section>
+
+<section class="mau"><p class="ten">2–3. Đầu trang gốc và màn con</p><p class="tl">Một dòng nói đang ở đâu; lối về luôn ở góc trái.</p>
+<div class="dt">
+<div class="dau"><span class="tieu">Hôm nay</span><button class="nut-ic" aria-label="Thông báo"><svg class="ic"><use href="#i-chuong"/></svg></button><button class="nut-ic" aria-label="Tài khoản"><svg class="ic"><use href="#i-toi"/></svg></button></div>
+<div class="dau dau-con" style="border-top:1px solid var(--vien)"><button class="nut-ic" aria-label="Quay lại"><svg class="ic"><use href="#i-ve"/></svg></button><span class="tieu">Chi tiết tàu</span></div>
+</div></section>
+
+<section class="mau"><p class="ten">4. Tab gạch chân / phân đoạn</p><p class="tl">Đổi góc nhìn cùng dữ liệu, không đổi chỗ.</p>
+<div class="dt p"><div class="tab" role="tablist"><button class="chon" role="tab" aria-selected="true">Tất cả</button><button role="tab">Chờ duyệt</button><button role="tab">Đã cấp</button></div>
+<div class="pd"><button class="chon">Ngày</button><button>Tuần</button><button>Tháng</button></div></div></section>
+
+<section class="mau"><p class="ten">5–6. Tìm kiếm và chip lọc</p><p class="tl">Một ô nói muốn gì; chip để chạm thay gõ.</p>
+<div class="dt p"><div class="tim"><label><svg class="ic"><use href="#i-tim"/></svg><input placeholder="Tìm cơ sở" aria-label="Tìm cơ sở"></label><button class="nut-ic" aria-label="Lọc"><svg class="ic"><use href="#i-loc"/></svg></button></div>
+<div class="chips"><button class="chip chon">Tôm</button><button class="chip">Cá tra</button><button class="chip">Nghêu</button><button class="chip">Cua</button></div></div></section>
+
+<section class="mau"><p class="ten">7. Dải tuần</p><p class="tl">Thời gian là trục chính thì thành một dải chạm được.</p>
+<div class="dt p"><div class="tuan"><button>T2<b>1</b></button><button>T3<b>2</b><i class="cham"></i></button><button class="chon">T4<b>3</b></button><button>T5<b>4</b></button><button>T6<b>5</b><i class="cham"></i></button><button>T7<b>6</b></button><button>CN<b>7</b></button></div></div></section>
+
+<section class="mau"><p class="ten">8. Thẻ số chính</p><p class="tl">Một con số quan trọng nhất đứng một mình.</p>
+<div class="dt p"><div class="the so-chinh"><div class="phu">Điểm đi biển</div><div class="so-to">82<small>/100</small></div><span class="vien v-tot"><svg class="ic" style="width:16px;height:16px"><use href="#i-ok"/></svg>Nên đi</span><div class="phu" style="margin-top:8px">Cập nhật 06:00</div></div>
+<div class="the so-chinh" style="margin-top:12px"><div class="xuong"><div class="xuong-tai" style="width:40%"></div><div class="xuong-tai" style="height:48px;width:60%"></div><div class="xuong-tai" style="width:30%"></div></div></div></div></section>
+
+<section class="mau"><p class="ten">9. Lưới thẻ số</p><p class="tl">Cùng một khuôn nên đọc lướt như bảng.</p>
+<div class="dt p"><div class="luoi-so">
+<div class="the o-so"><div class="phu"><i class="dot" style="background:var(--nhan)"></i>Cơ sở</div><div class="so">1.284</div><div class="phu">▲ 12 tuần này</div></div>
+<div class="the o-so"><div class="phu"><i class="dot" style="background:var(--chu-y)"></i>Chờ duyệt</div><div class="so">37</div><div class="phu">▼ 5 tuần này</div></div>
+<div class="the o-so"><div class="phu"><i class="dot" style="background:var(--tot)"></i>Đã cấp</div><div class="so">912</div><div class="phu">▲ 20 tuần này</div></div>
+<div class="the o-so"><div class="phu"><i class="dot" style="background:var(--nguy)"></i>Hết hạn</div><div class="so">—</div><div class="phu">Chưa có</div></div>
+</div></div></section>
+
+<section class="mau"><p class="ten">10–11. Tiến độ và biểu đồ</p><p class="tl">Tiến độ là hình đầy dần; dữ liệu chính là hình.</p>
+<div class="dt p"><div class="hang"><div class="vong"><span>72%</span></div><div style="flex:1"><div class="phu">Hồ sơ đủ giấy</div><div class="thanh" style="margin-top:8px"><i></i></div><div class="phu" style="margin-top:4px">3/5 giấy</div></div></div>
+<div class="the p" style="margin-top:12px"><div class="phu">Sóng theo giờ (m)</div><div class="bd" aria-label="Biểu đồ sóng"><i style="height:30%"></i><i style="height:45%"></i><i class="nay" style="height:60%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:35%"></i><i style="height:50%"></i></div><div class="hang phu" style="justify-content:space-between"><span>06h</span><span>12h</span><span>18h</span></div></div></div></section>
+
+<section class="mau"><p class="ten">12–13. Viên trạng thái và hàng danh sách</p><p class="tl">Một khung, chia dòng, cả hàng là một lần chạm.</p>
+<div class="dt p"><ul class="ds the">
+<li><span class="anh"><svg class="ic"><use href="#i-tau"/></svg></span><div class="giua"><div class="t">Tàu số 1</div><div class="phu">Cập bến · 2 ngày</div></div><span class="vien v-tot">Ổn</span></li>
+<li><span class="anh"><svg class="ic"><use href="#i-tau"/></svg></span><div class="giua"><div class="t">Tàu số 2</div><div class="phu">Ngoài khơi · 5 ngày</div></div><span class="vien v-chuy">Sắp hạn</span></li>
+<li><span class="anh"><svg class="ic"><use href="#i-tau"/></svg></span><div class="giua"><div class="t">Tàu số 3</div><div class="phu">Bảo dưỡng</div></div><span class="vien v-nguy">Quá hạn</span></li>
+</ul><button class="nut nut-vien" style="margin-top:12px">Xem thêm 17</button></div></section>
+
+<section class="mau"><p class="ten">14. Thẻ lựa chọn</p><p class="tl">Trạng thái chọn hiện trên chính thẻ.</p>
+<div class="dt p" role="radiogroup">
+<div class="the chon-the dang" role="radio" aria-checked="true" tabindex="0"><div class="giua"><div class="t" style="font-weight:500">Gói tháng</div><div class="phu">Dự báo 7 ngày</div></div><b style="font-weight:500">99.000 ₫</b><svg class="ic" style="color:var(--nhan)"><use href="#i-ok"/></svg></div>
+<div class="the chon-the" role="radio" aria-checked="false" tabindex="0"><div class="giua"><div style="font-weight:500">Gói năm</div><div class="phu">Dự báo 7 ngày</div></div><b style="font-weight:500">899.000 ₫</b></div></div></section>
+
+<section class="mau"><p class="ten">15. Ô chọn thay gõ</p><p class="tl">Người dùng chọn chứ không gõ.</p>
+<div class="dt p"><div class="the">
+<div class="o-chon"><svg class="ic"><use href="#i-ban"/></svg><div class="giua"><div class="phu">Tỉnh</div><div>Khánh Hoà</div></div><svg class="ic"><use href="#i-xuong"/></svg></div>
+<div class="o-chon loi"><svg class="ic"><use href="#i-ban"/></svg><div class="giua"><div class="phu">Xã</div><div style="color:var(--chu-phu)">Chọn xã</div></div><svg class="ic"><use href="#i-xuong"/></svg></div>
+</div><div class="phu" style="color:var(--nguy);margin-top:4px">Cần chọn xã</div></div></section>
+
+<section class="mau"><p class="ten">16. Thẻ việc hôm nay</p><p class="tl">Một việc cần làm nổi giữa màn yên.</p>
+<div class="dt p"><div class="viec"><div style="font:500 var(--c17)/24px var(--font)">Thay nhớt máy</div><div>Tàu số 2 · quá 3 ngày</div><button class="nut" style="width:100%">Đã làm</button></div></div></section>
+
+<section class="mau"><p class="ten">17. Băng-rôn + hàng ngang</p><p class="tl">Một cấp nổi bật rồi mới đến kho.</p>
+<div class="dt p"><div class="bang"><span style="font:500 var(--c17)/24px var(--font)">Truyện tối nay</span></div>
+<div class="hang" style="justify-content:space-between;margin:16px 0 8px"><span style="font:500 var(--c17)/24px var(--font)">Mới thêm</span><button class="nut-ic" style="width:auto;padding:0 8px;color:var(--nhan)">Tất cả</button></div>
+<div class="ngang"><div class="the">Thỏ con</div><div class="the">Cá voi</div><div class="the">Mặt trăng</div></div></div></section>
+
+<section class="mau"><p class="ten">18. Ảnh bìa đầu trang</p><p class="tl">Vật thật làm nhân vật, chữ không đè ảnh.</p>
+<div class="dt"><div class="bia"><button class="nut-ic" style="left:12px" aria-label="Quay lại"><svg class="ic"><use href="#i-ve"/></svg></button></div>
+<div class="p"><div style="font:500 var(--c22)/28px var(--font)">Máy bơm 2 HP</div><div class="phu">Còn 12 · giao 2 ngày</div></div></div></section>
+
+<section class="mau"><p class="ten">19–20. Nút chính dính đáy và cặp nút</p><p class="tl">Việc chính ở tầm ngón cái, chỉ có một.</p>
+<div class="dt p"><button class="gio"><span>3 món</span><span>Giỏ hàng · 1.250.000 ₫</span></button>
+<div class="cap" style="margin-top:16px"><button class="nut nut-vien">Huỷ</button><button class="nut nut-chinh">Lưu</button></div>
+<button class="nut nut-chinh mo-sao" style="margin-top:16px" disabled>Gửi</button><div class="phu" style="margin-top:4px">Cần chọn xã trước khi gửi</div></div></section>
+
+<section class="mau"><p class="ten">21. Thẻ xác nhận</p><p class="tl">Nhắc lại đúng điều sắp xảy ra bằng con số to.</p>
+<div class="dt"><div style="height:80px"></div><div class="sheet" role="dialog" aria-label="Xác nhận"><div class="tay"><i></i></div><div class="phu">Gửi hồ sơ lúc</div><div style="font:500 var(--c22)/28px var(--font)">09:30 · Thứ tư</div><div>Hồ sơ cấp mã số · 5 giấy</div>
+<div class="cap" style="margin-top:16px"><button class="nut nut-vien">Huỷ</button><button class="nut nut-chinh">Gửi</button></div></div></div></section>
+
+<section class="mau"><p class="ten">22. Thẻ gói giá</p><p class="tl">Mắt đi một đường từ lợi ích xuống quyết định.</p>
+<div class="dt p"><div class="goi"><div class="the dang"><span class="vien v-tot">Nên chọn</span><div style="font:500 var(--c22)/28px var(--font);margin-top:8px">899.000 ₫</div><div class="phu">mỗi năm</div></div><div class="the"><div style="height:24px"></div><div style="font:500 var(--c22)/28px var(--font);margin-top:8px">99.000 ₫</div><div class="phu">mỗi tháng</div></div></div>
+<div class="phu" style="margin:12px 0"><svg class="ic" style="width:16px;height:16px;vertical-align:-3px;color:var(--tot)"><use href="#i-ok"/></svg> Dự báo 7 ngày · Lớp ngư trường</div><button class="nut nut-chinh">Nâng cấp</button></div></section>
+
+<section class="mau"><p class="ten">23–24. Bảng trượt và nút nổi bản đồ</p><p class="tl">Bản đồ là mục lục; điều khiển gập khi không dùng.</p>
+<div class="dt ban-do"><div class="tim"><label><svg class="ic"><use href="#i-tim"/></svg><input placeholder="Tìm cảng" aria-label="Tìm cảng"></label></div>
+<div class="noi"><button aria-label="Lớp"><svg class="ic"><use href="#i-lop"/></svg></button><button aria-label="Vị trí"><svg class="ic"><use href="#i-vitri"/></svg></button><button class="lon" aria-label="Dẫn đường"><svg class="ic"><use href="#i-gui"/></svg></button></div>
+<div class="sheet"><div class="tay"><i></i></div><div style="font:500 var(--c17)/24px var(--font)">Cảng Cửa Bé</div><div class="phu">Sóng 1,2 m · gió cấp 4 · bản lưu 05:40</div></div></div></section>
+
+<section class="mau"><p class="ten">25. Ô hỏi + chip ngữ cảnh</p><p class="tl">Nói ra điều muốn, giao diện gần như trống.</p>
+<div class="dt p"><div style="height:120px;display:grid;place-items:center;font:500 var(--c17)/24px var(--font)">Hỏi gì cũng được</div>
+<div class="chips"><button class="chip">Giá tôm</button><button class="chip">Thời tiết</button></div>
+<div class="hoi"><label><input placeholder="Nhập câu hỏi" aria-label="Câu hỏi"></label><button class="tron" aria-label="Nói"><svg class="ic"><use href="#i-mic"/></svg></button></div></div></section>
+
+<section class="mau"><p class="ten">26. Màn chào</p><p class="tl">Trang trí dồn vào chỗ chỉ xem một lần.</p>
+<div class="dt chao"><div class="vat"><i></i></div><div style="font:500 var(--c22)/28px var(--font);text-align:center">Biển hôm nay thế nào</div>
+<div class="trang"><i class="nay"></i><i></i><i></i></div><button class="nut nut-chinh">Bắt đầu</button><button class="nut-ic" style="width:100%;color:var(--nhan);margin-top:4px">Đăng nhập</button></div></section>
+
+</div>
+</body>
+</html>
