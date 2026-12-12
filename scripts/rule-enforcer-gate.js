@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* rule-enforcer-gate — "luật không khai người ép thì không vào repo" (hội đồng 2026-08-14, ADR 002).
  * Cửa chống-mục sau nội hoá: upstream không còn để đối chiếu, thứ giữ luật sống là ENFORCER.
- * Quét mọi luật mang mã nguồn-ý-tưởng (PT-* / HM-* / IMP-*) trong skills/** + methodology/15:
+ * Quét mọi luật mang mã nguồn-ý-tưởng (PT-* / HM-* / IMP-* / TS-*) trong skills/** + methodology/15:
  *   1. Luật có mã mà THIẾU "ép bởi <enforcer>"            -> FAIL
  *   2. Enforcer trỏ hook (1d-x / 1f-x) mà id đó KHÔNG tồn tại trong pre-commit.hook.template -> FAIL
  *   3. Enforcer chỉ-con-người (mắt QA / review / checklist) -> PASS nhưng ĐẾM; tỷ lệ > 40%
@@ -22,6 +22,9 @@ const MACHINE = [
   { re: /hook\s+1f-([a-z])/g, check: (m) => HOOK.includes(`1f-${m[1]}`) , label: (m) => `hook 1f-${m[1]}` },
   { re: /design-verify/g,      check: () => fs.existsSync(DV_PATH),       label: () => 'design-verify.sh' },
   { re: /ui-lane/g,            check: () => fs.existsSync(UL_PATH),       label: () => 'ui-lane.sh' },
+  // v1.40.0 — cổng bản xin duyệt + đo vẻ ngoài: enforcer là lệnh CLI có thật trong lib/
+  { re: /feature kiem-ban/g,   check: () => /function kiemBan\(/.test(fs.readFileSync(path.join(ROOT, 'lib', 'feature.js'), 'utf8')), label: () => 'feature kiem-ban (lib/feature.js kiemBan)' },
+  { re: /ui-fingerprint/g,     check: () => fs.existsSync(path.join(ROOT, 'lib', 'ui-fingerprint.js')), label: () => 'lib/ui-fingerprint.js' },
 ];
 const HUMAN_RE = /mắt QA|mat QA|review người|review nguoi|code review|checklist|06 §2|QA loop/i;
 const PROMPT_RE = /\/simplify|\/audit|NT04|bảng test|bang test/i;
@@ -48,7 +51,7 @@ for (const f of FILES) {
   const text = fs.readFileSync(f, 'utf8');
   const rel = path.relative(ROOT, f);
   for (const r of ruleMatches(text)) {
-    if (!/\b(PT|HM|IMP)-/.test(r.src)) continue; // chỉ áp cho luật nội hoá có mã
+    if (!/\b(PT|HM|IMP|TS)-/.test(r.src)) continue; // chỉ áp cho luật nội hoá có mã (TS-* từ v1.40.0: taste-skill)
     total++;
     const line = text.slice(0, r.idx).split('\n').length;
     if (!r.enf) { console.log(`FAIL ${rel}:${line} — luật mang mã (${r.src.split(/\s/)[0]}) nhưng THIẾU 'ép bởi'`); failed++; continue; }

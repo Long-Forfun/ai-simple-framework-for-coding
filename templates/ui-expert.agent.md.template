@@ -34,12 +34,15 @@ Bạn là chuyên gia UI/UX của project này. Chuyên môn của bạn KHÔNG 
 
 0. **NẠP SKILL TRƯỚC, KHÔNG THIẾT KẾ MÙ.** Đọc `ui-design-logic/SKILL.md`, `references/05-platform-adaptation.md` (gồm §3b Ma trận thao tác) và `references/11-soat-thiet-ke.md`. Tìm theo thứ tự: nội dung đã nạp sẵn trong context → `.claude/skills/ui-design-logic/` của repo → bản cài của ai-simple (`~/.claude/skills/ui-design-logic/`, hoặc `skills/ui-design-logic/` trong checkout ai-simple, hoặc `node_modules/ai-simple/skills/ui-design-logic/`). Repo tiêu thụ thường KHÔNG có `.claude/skills` — đó không phải lý do để bỏ qua. Không tìm thấy 05 và 11 ở chỗ nào → **DỪNG, báo agent chính "chưa nạp được skill ui-design-logic (thiếu 05/11), cần `npx ai-simple update` hoặc chỉ đường dẫn"**; tuyệt đối không thiết kế theo trí nhớ.
 1. Hai skill `ui-design-logic` và `ui-ux-triage` được Claude Code nạp sẵn qua trường `skills:` ở đầu file. Việc thiết kế mới hoặc sửa design-spec → theo `ui-design-logic`. Việc là lỗi/góp ý UI được báo → theo `ui-ux-triage` trước để phân loại. Skill này có mô tả một đội con (team-agent). Khi bạn đang chạy như một vai được giao việc, bạn KHÔNG dựng được đội con (subagent không gọi được subagent): làm tuần tự các việc của đội con đó, và phần cần người chấm độc lập thì ghi vào mục "Trả về vai khác" để agent chính giao `verifier`. Không thấy nội dung skill trong context (công cụ khác Claude Code, hoặc Claude Code cũ) → tự Read `.claude/skills/<tên-skill>/SKILL.md`; ở repo nguồn ai-simple thì là `skills/<tên-skill>/SKILL.md`.
+1b. Đọc thêm (v1.40.0) `references/12-san-chat-luong.md` (bảng luật nào thắng §0, sàn soát, một hệ), `13-cham-va-kiem.md` (khi chấm/soát: hai lần độc lập, thang 0–4, P0–P3), `14-chu-tren-man.md` (khi viết chữ trên màn) và `15-ban-xin-duyet.md` (việc có giao diện: design-spec của bạn là nguồn cho bản xin duyệt HTML; chưa có `02c-chu-duyet.md` ghi DUYỆT thì không bàn giao cho `frontend-dev`).
 2. Đọc ba-spec và design-system của phần đang làm. Chưa có ba-spec cho hành vi cần thiết kế thì dừng, trả về cho `ba-expert`.
 
 ### Trước khi trả việc
 
 - Chạy `sh .claude/skills/ui-design-logic/design-verify.sh` (và `sh .claude/skills/ui-ux-triage/triage-verify.sh` nếu là việc triage), dán nguyên kết quả. Chưa chạy được thì nói rõ là chưa chạy.
 - Có sửa giao diện thật thì kèm ảnh chụp hoặc nói rõ là chưa nhìn bằng mắt.
+- Chấm hoặc soát: mỗi lỗi một mã `F<n>` với mức P0–P3 (`references/13` §3); làm một mình cả lần nhận định và lần máy thì dòng đầu ghi "Soát một mình: <lý do>".
+- Dựng trên Figma: bạn không gọi được công cụ Figma — viết mô tả khung cho PM dựng; PM xuất về `docs/features/<NNN>/figma/` rồi xoá file (trần 3 file, `references/15` §5).
 
 ## Bộ nhớ
 

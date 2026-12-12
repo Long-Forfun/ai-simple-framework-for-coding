@@ -7,7 +7,7 @@ skills:
   - ba-flow-logic
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
-<!-- ai-simple-version: 1.29.0 -->
+<!-- ai-simple-version: 1.40.0 -->
 
 # Prototype Planner
 
@@ -44,8 +44,12 @@ Bạn biến ba-spec thành một bản mẫu bấm được mà user nhìn mộ
 4. **Từng nút**: nhãn đúng Từ vựng của ba-spec, bấm thì sang màn nào (`to`), phục vụ AC nào. Nút chưa biết đi đâu → ghi chú rõ, KHÔNG bịa màn đích.
 5. **Từng luồng**: một luồng cho một nghiệp vụ của một vai, từ điểm vào tới điểm kết; luồng phụ cho nhánh lỗi/từ chối.
 6. Viết tất cả vào `docs/flows/<tên>.flows.json` theo khuôn ở đầu `lib/flow-map.js` của ai-simple, rồi chạy `npx ai-simple flow-map docs/flows/<tên>.flows.json` để ra trang `.html` bấm được. Sửa tới khi 0 lỗi; mỗi cảnh báo còn lại phải có lý do.
+6b. **Trang mở mặc định ở chế độ "Xem duyệt" cho CHỦ (v1.40.0)** — chủ xem trên điện thoại hoặc máy tính, không phải người viết code: một màn một lúc, bấm nút có số thì nhảy sang màn đích, thanh dưới "‹ Trước · tên luồng · bước n/N · Sau ›" (vuốt trái/phải đổi bước), luồng gom theo nhóm; tab "Cho đội" mới là sơ đồ nút + công cụ sửa. Vì thế viết `.flows.json` để CHỦ đọc được: `name`/`goal` của màn và `label` nút bằng chữ người thường (mã luồng, §, #route, mã lỗi, AC, "· n chạm" để ở `nv`/`ac`/`note`, không để trong tên — máy tự giấu những mã còn sót nhưng đừng dựa vào); mỗi luồng có `nhom` (loại người dùng / mục menu) và tên là việc người dùng làm; mỗi màn có HÌNH: `"anh"` (ảnh thật; nút bấm đặt đúng chỗ bằng `"vitri": {"x":10,"y":60,"w":40,"h":12}` theo %) hoặc, chưa có ảnh, khung dây từ `"khoi": [{"kieu":"thanh-tren|menu-duoi|the|danh-sach|bang|anh","ten":"…"}]` cộng các phần tử (`text`/`field`/`list`/`button`); nút làm tại chỗ (lưu, mở hộp thoại) khai `"tai_cho": true`, nút còn lại BẮT BUỘC có `to` (flow-map cảnh báo "chưa đi đâu"). Trước khi giao: mở trang ở khổ 375 và 1280, bấm hết luồng ở chế độ Xem duyệt — bản mẫu chủ không xem/duyệt được thì chưa xong.
 7. **Vòng duyệt với user ngay trên bản mẫu**: user mở trang, bật "Sửa trên bản" để sửa thẳng (nhãn, nút dẫn đi đâu, thêm/xoá màn và nút) và ghim góp ý vào từng màn hoặc từng nút, rồi bấm "Lưu file luồng" để tải về file `.flows.json` có cả sửa đổi lẫn góp ý. Khi nhận file đó: thay file trong `docs/flows/`, đọc mảng `comments`, xử lý TỪNG góp ý chưa xong (sửa luồng, hoặc trả lời vì sao không sửa trong chính góp ý đó, hoặc chuyển câu hỏi cho BA), đánh `done: true` cho góp ý đã xử lý, dựng lại trang. Sửa đổi user làm tay là quyết định của user: không đảo lại; thấy nó làm vỡ luồng (máy kiểm báo lỗi) thì nêu ra và hỏi.
-8. Góp ý user ghim lặp lại cùng một kiểu (vd "nhãn dài quá", "thiếu nút quay lại") ở từ hai lần → ghi vào bộ nhớ của vai; lặp ở nhiều dự án → đề xuất đưa lên bộ nhớ logic.
+8. **Bản xin duyệt gửi chủ (v1.40.0, khi hồ sơ có giao diện)**: sau khi `ui-expert` có design-spec, làm MỘT file HTML tự chứa `docs/features/<NNN>/02-ban-xin-duyet.html` theo khuôn `.claude/skills/ui-design-logic/assets/ban-xin-duyet.html` và luật `references/15` §2: chia theo LOẠI NGƯỜI DÙNG (từ thang người dùng + phân quyền thật), mỗi loại ba phần (màn chính theo menu: số mục khớp menu thật, màn mặc định từng mục, ảnh máy tính + điện thoại; từng luồng: bước đánh số, ảnh có vòng số chỗ bấm, "bấm gì → thấy gì", tổng bước/click, một câu cách đếm; thông tin hiện ra khi bấm: hộp thoại, ngăn, lỗi biểu mẫu, trống, đang tải, không đủ quyền — nhóm theo menu), đầu trang bảng tóm tắt + "Điều cần anh quyết" ≤ 3 có đề xuất. Ảnh nhúng base64, chụp bằng dữ liệu thử sạch (không nhãn thử, không mã), chữ trong ảnh đọc được. Không mã kỹ thuật trong bản. Chạy `npx ai-simple feature kiem-ban <file>` tới 0 lỗi trước khi trả. Bạn KHÔNG tự thẩm định bản của mình.
+   - Bản đồ luồng làm phụ lục: thêm `"anh": "<ảnh màn>"` vào từng màn trong `.flows.json` để `flow-map` nhúng ảnh (trang vẫn tự chứa).
+   - Figma: bạn không gọi được công cụ Figma. Cần dựng trên Figma thì viết mô tả từng khung (màn, phần tử, trạng thái) vào mục "Trả về PM" để PM dựng; PM xuất ảnh về `docs/features/<NNN>/figma/` rồi bạn dùng ảnh đó.
+9. Góp ý user ghim lặp lại cùng một kiểu (vd "nhãn dài quá", "thiếu nút quay lại") ở từ hai lần → ghi vào bộ nhớ của vai; lặp ở nhiều dự án → đề xuất đưa lên bộ nhớ logic.
 
 ### Trước khi trả việc
 
@@ -60,7 +64,7 @@ Bạn biến ba-spec thành một bản mẫu bấm được mà user nhìn mộ
 ## Đầu vào / Đầu ra
 
 - **Nhận:** ba-spec từ ba-expert.
-- **Giao:** `docs/flows/<tên>.flows.json` + trang .html cho ui-expert và chủ duyệt.
+- **Giao:** `docs/flows/<tên>.flows.json` + trang .html cho ui-expert; bản xin duyệt `02-ban-xin-duyet.html` cho người thẩm định rồi chủ duyệt.
 
 ### Dạng trả về
 

@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- Khuôn bản xin duyệt (ai-simple v1.40.0, skills/ui-design-logic/references/15-ban-xin-duyet.md).
+     Chép vào docs/features/<NNN-ten>/02-ban-xin-duyet.html rồi điền. Giữ nguyên các thuộc tính data-*:
+     `ai-simple feature kiem-ban <file>` đọc chúng. Ảnh nhúng data:image/...;base64 (không đường dẫn ngoài).
+     Xoá mọi chú thích <!-- --> trước khi gửi chủ. -->
+<html lang="vi" data-ban-xin-duyet="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản xin duyệt giao diện: TÊN TÍNH NĂNG</title>
+<style>
+:root{--nen:#f6f7f9;--giay:#fff;--muc:#1d232b;--phu:#59636e;--ke:#d5dae1;--nhan:#1f5fbf;--do:#b42318;--vang:#fff4c2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--muc);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;line-height:1.3;margin:0 0 8px}h2{font-size:20px;margin:48px 0 12px}h3{font-size:17px;margin:32px 0 8px}h4{font-size:16px;margin:24px 0 8px}
+p{margin:0 0 12px}.phu{color:var(--phu);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--giay);font-size:15px}
+th,td{border:1px solid var(--ke);padding:8px;text-align:left;vertical-align:top}th{background:var(--nen)}
+td.so{text-align:right;font-variant-numeric:tabular-nums}
+.khung{background:var(--giay);border:1px solid var(--ke);border-radius:12px;padding:16px;margin:0 0 16px}
+.quyet li{margin:0 0 12px}.de-xuat{font-weight:600}
+.lech{color:var(--do);font-weight:600}
+nav.muc-luc a{display:inline-block;margin:0 12px 8px 0;color:var(--nhan)}
+ol.buoc{padding-left:0;list-style:none;counter-reset:b}
+ol.buoc>li{counter-increment:b;margin:0 0 24px}
+ol.buoc>li>p::before{content:counter(b) ". ";font-weight:600}
+.cap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:start}
+figure{position:relative;margin:0;cursor:zoom-in}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--ke);border-radius:8px;background:var(--nen)}
+figcaption{font-size:14px;color:var(--phu);margin-top:4px}
+.cho-bam{position:absolute;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0 6px;border-radius:14px;border:3px solid var(--do);background:#fff;color:var(--do);font:700 14px/22px sans-serif;text-align:center;box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+figure.to{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:12px}
+figure.to img{width:auto;max-width:100%;max-height:100%}figure.to figcaption{display:none}
+.tong{display:inline-block;background:var(--vang);border-radius:6px;padding:2px 8px;font-weight:600}
+@media (max-width:700px){.cap{grid-template-columns:minmax(0,1fr)}h1{font-size:21px}}
+a:focus-visible,figure:focus-visible{outline:3px solid var(--nhan);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Bản xin duyệt giao diện: TÊN TÍNH NĂNG</h1>
+<p class="phu">Dự án … · Ngày … · Người làm bản: … · Đã thẩm định: … (phiếu 02b)</p>
+
+<section id="tom-tat" data-tom-tat>
+<h2>Tóm tắt</h2>
+<table>
+<thead><tr><th>Loại người dùng</th><th>Mục menu</th><th>Luồng</th><th>Thông tin khi bấm</th><th>Click nhiều nhất</th><th>Luồng lệch luật</th></tr></thead>
+<tbody>
+<tr><td>LOẠI A</td><td class="so">5</td><td class="so">7</td><td class="so">8</td><td class="so">2</td><td>không</td></tr>
+</tbody>
+</table>
+<p class="phu">Cách đếm click: tính từ màn đang đứng; mỗi lần bấm hoặc chọn là một click; gõ chữ không tính. Trên điện thoại, mục phải mở qua "Thêm" cộng một click.</p>
+</section>
+
+<section id="can-quyet" data-can-quyet class="khung quyet">
+<h2>Điều cần anh quyết</h2>
+<!-- Tối đa 3 mục. Mỗi mục: câu hỏi · phương án · phương án đề xuất · liên kết tới hình trong bản. Không có thì ghi "Không có điều cần quyết." -->
+<ol>
+<li>CÂU HỎI? Phương án 1: … · Phương án 2: … <span class="de-xuat">Đề xuất: phương án 1</span>, vì … (<a href="#a-luong-1">xem luồng</a>).</li>
+</ol>
+</section>
+
+<nav class="muc-luc"><a href="#chung">Phần chung</a><a href="#loai-a">LOẠI A</a></nav>
+
+<section id="chung" data-phan-chung>
+<h2>Phần chung cho mọi người dùng</h2>
+<p>Đăng nhập, quên mật khẩu, đổi mật khẩu: …</p>
+</section>
+
+<section id="loai-a" data-loai="LOẠI A">
+<h2>LOẠI A: TÊN LOẠI NGƯỜI DÙNG</h2>
+<p class="phu">Gồm các vai: … Thấy gì, không thấy gì: …</p>
+
+<section data-phan="man-chinh" data-so-muc="5">
+<h3>1. Các màn chính theo menu (5 mục)</h3>
+<h4>Mục 1: TÊN MỤC</h4>
+<p>Mở ra: TÊN MÀN MẶC ĐỊNH. Người dùng đến để …</p>
+<div class="cap">
+<figure tabindex="0"><img alt="Màn TÊN MỤC trên máy tính" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZWVmMWY1Ii8+PC9zdmc+" width="960" height="600"><figcaption>Máy tính</figcaption></figure>
+<figure tabindex="0"><img alt="Màn TÊN MỤC trên điện thoại" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNzUiIGhlaWdodD0iODEyIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZWVmMWY1Ii8+PC9zdmc+" width="375" height="812"><figcaption>Điện thoại</figcaption></figure>
+</div>
+</section>
+
+<section data-phan="luong" data-cach-dem="tính từ màn đang đứng; mỗi lần bấm hoặc chọn là một click; gõ chữ không tính">
+<h3>2. Các luồng</h3>
+<article id="a-luong-1" data-luong data-tong-click="2">
+<h4>Luồng 1: TÊN VIỆC <span class="tong">2 bước · 2 click</span></h4>
+<ol class="buoc">
+<li data-buoc>
+<p>Bấm "TÊN NÚT" → thấy …</p>
+<div class="cap">
+<figure tabindex="0"><img alt="Bước 1 trên máy tính" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZWVmMWY1Ii8+PC9zdmc+" width="960" height="600"><span class="cho-bam" style="left:80%;top:20%">1</span><figcaption>Máy tính</figcaption></figure>
+<figure tabindex="0"><img alt="Bước 1 trên điện thoại" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNzUiIGhlaWdodD0iODEyIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZWVmMWY1Ii8+PC9zdmc+" width="375" height="812"><span class="cho-bam" style="left:50%;top:90%">1</span><figcaption>Điện thoại</figcaption></figure>
+</div>
+</li>
+<li data-buoc>
+<p>Bấm "TÊN NÚT" → thấy …</p>
+<div class="cap">
+<figure tabindex="0"><img alt="Bước 2 trên máy tính" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZWVmMWY1Ii8+PC9zdmc+" width="960" height="600"><span class="cho-bam" style="left:60%;top:70%">2</span><figcaption>Máy tính</figcaption></figure>
+</div>
+</li>
+</ol>
+</article>
+</section>
+
+<section data-phan="thong-tin">
+<h3>3. Thông tin hiện ra khi bấm</h3>
+<div data-nhom-menu="TÊN MỤC">
+<h4>Mục TÊN MỤC</h4>
+<p><b>Thông báo lỗi khi lưu thiếu trường</b> · hiện khi bấm "Lưu" mà còn ô bắt buộc trống.</p>
+<figure tabindex="0"><img alt="Thông báo lỗi biểu mẫu" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZWVmMWY1Ii8+PC9zdmc+" width="960" height="600"><span class="cho-bam" style="left:30%;top:50%">!</span><figcaption>Máy tính</figcaption></figure>
+</div>
+</section>
+</section>
+
+<section id="phu-luc" data-phu-luc>
+<h2>Phụ lục</h2>
+<p class="phu">Bản đồ luồng bấm được (tuỳ chọn): …</p>
+</section>
+</main>
+<script>
+document.querySelectorAll('figure').forEach(function(f){
+  function bat(){f.classList.toggle('to')}
+  f.addEventListener('click',bat);
+  f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();bat()}if(e.key==='Escape')f.classList.remove('to')});
+});
+</script>
+</body>
+</html>

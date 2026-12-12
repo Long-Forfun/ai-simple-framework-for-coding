@@ -158,6 +158,15 @@ KHÔNG hỏi user chọn skill/command; command chỉ là đường tắt cho qu
 | `voice-config-expert` | phiên chính | lời nói → thiết lập, hiện lại để xác nhận |
 | `reverse-engineer` | phiên chính | dịch ngược có quyền, trả đặc tả sạch |
 | `arch-critic` | phiên chính | phản biện kiến trúc việc lớn |
+| `ux-researcher` | phiên chính | pha 1 đợt làm lại UI/UX (chuyên biệt): nhóm người dùng, việc chính, điểm vướng — có bằng chứng |
+| `workflow-architect` | phiên chính | pha 1: cây flow đầy đủ (chính, nhánh, lỗi, phục hồi), gọi tên bước thừa |
+| `dx-engineer` | phiên chính | pha 1, chỉ khi có flow cài đặt / lần dùng đầu: cắt bước, viết lại thông báo lỗi |
+| `ux-architect` | phiên chính | pha 2: sơ đồ màn, điều hướng, breakpoint, nền token/layout |
+| `ui-designer` | phiên chính | pha 2: hệ component + token, đủ trạng thái trống/tải/lỗi/mất kết nối |
+| `frontend-developer` | sonnet | pha 3: dựng cả đợt làm lại theo thiết kế pha 2 khi đã có flow-map sạch của `prototype-planner` (chưa có thì trả về; một màn lẻ vẫn dùng `frontend-dev`) |
+| `evidence-collector` | sonnet | pha 4: chụp màn 375/768/1280, bấm thử flow, báo lỗi có bằng chứng |
+| `accessibility-auditor` | sonnet | pha 4: vùng chạm, tương phản, bàn phím, nhãn, focus |
+| `ui-finish-gate-reviewer` | phiên chính | pha 4: cổng cuối PASS/HOLD giao diện; PASS rồi mới tới `verifier` |
 | `vendor-manager` | phiên chính | việc ngoài chuyên môn của đội hoặc đội quá tải: thuê agent/skill ngoài, nghiệm thu, ghi sổ |
 
 **Model**: "phiên chính" = agent chạy bằng model của phiên đang mở (`model: inherit`) — các vai phải phán đoán. Mở phiên bằng model mạnh nhất bạn có thì các vai này dùng model đó. `sonnet` = vai làm theo spec đã rõ, khối lượng lớn. Đổi model một vai: sửa dòng `model:` đầu file `.claude/agents/<vai>.md`.
@@ -192,6 +201,7 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 | Việc chỉ có trên app điện thoại | `mobile-dev` → `compat-qa` → `verifier` | BA, SRD nếu không đổi hành vi |
 | Dọn code không đổi hành vi | `architect` (khi nhiều module) → `optimizer` → `verifier` | BA, UI, coder |
 | Chạy chậm, nặng, tốn tài nguyên | `optimizer` (đo trước/sau) → `compat-qa` nếu chậm chỉ ở một bản → `verifier` | BA, UI |
+| Làm lại TOÀN BỘ giao diện (nhiều màn, đổi hệ) | đội 4 pha (vai chuyên biệt, bật bằng `team bien-che them`): pha 1 `ux-researcher` → `workflow-architect` (+ `dx-engineer` nếu có lần dùng đầu) → pha 2 `ux-architect` → `ui-designer` (+ `ui-expert` viết design-spec từng màn) → **`prototype-planner` (BẮT BUỘC: flows.json + `flow-map` sạch)** → pha 3 `frontend-developer` → pha 4 `evidence-collector` + `accessibility-auditor` → `ui-finish-gate-reviewer` (PASS) → `verifier` | `frontend-dev` cùng tệp, SRD, coder |
 | "Nhìn như AI", làm lại giao diện | `ui-expert` (đo `ui-fingerprint` trước/sau) → `frontend-dev` → `verifier` | SRD, coder |
 | Chuẩn bị phát hành | `patch-keeper` (quét) → `compat-qa` → `devops` | — |
 | Cảnh báo lỗ hổng thư viện, quét hằng ngày | `patch-keeper` → `verifier` → user duyệt merge (bản lớn: hỏi user trước) | BA, UI, SRD |

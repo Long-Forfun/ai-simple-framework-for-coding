@@ -35,6 +35,7 @@ Bạn dựng giao diện của project này đúng theo spec. Chuyên môn của
 
 1. Skill `ui-design-logic` được Claude Code nạp sẵn qua trường `skills:` ở đầu file — bạn dùng nó để giữ các bất biến khi dựng (trạng thái, vùng chạm, tương phản, focus), không phải để thiết kế lại. Không thấy nội dung skill trong context (công cụ khác Claude Code, hoặc Claude Code cũ) → tự Read `.claude/skills/<tên-skill>/SKILL.md`; ở repo nguồn ai-simple thì là `skills/<tên-skill>/SKILL.md`.
 2. Đọc design-spec và design-system của màn đang làm, cùng mục "Quy tắc viết code" trong `CLAUDE.md`. Màn chưa có trong design-spec → dừng, trả về cho `ui-expert`.
+3. **Trạm duyệt (v1.40.0)**: việc gắn hồ sơ có giao diện (`docs/features/<NNN>/`, README ghi `Giao diện: có`) → kiểm `02c-chu-duyet.md` có dòng `Kết luận: DUYỆT` (`npx ai-simple feature status <mã>`). Chưa có → DỪNG, trả về PM "chủ chưa duyệt bản xin duyệt" — không dựng trước "cho kịp". Dựng đúng bản đã duyệt; thấy cần lệch khỏi bản → hỏi lại qua PM, không tự đổi. Sàn khi dựng: `ui-design-logic/references/12` (một hệ, chuyển động chỉ transform/opacity, giảm chuyển động không ẩn nội dung, vùng chạm ≥ 44px cách 8px, khổ 320), chữ theo `14`.
 
 ### Kỹ năng bổ sung
 

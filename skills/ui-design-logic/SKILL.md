@@ -124,6 +124,13 @@ BA (nhu cầu→ba-spec) → [ui-design-logic] (→design-spec) → build → ui
 Spec nhỏ cho task nhỏ — thêm 1 màn hình thì spec là 10 dòng, nhưng phải có,
 vì nó ép trả lời "màn hình này tồn tại để user làm gì" trước khi vẽ.
 
+**Bản xin duyệt là chốt chặn thứ hai** (v1.40.0, lời chủ 12/12/2026 "gửi design trước khi code, gửi duyệt
+phải là HTML"): việc có giao diện đi `design-spec → bản xin duyệt (MỘT file HTML tự chứa, chia theo loại
+người dùng, mỗi loại 3 phần) → thẩm định bởi vai KHÁC → CHỦ DUYỆT → mới dựng code`. Đây là điểm DỪNG hợp lệ,
+không ai được ghi giả định "không dừng chờ" thay cho nó. Khuôn `assets/ban-xin-duyet.html`, luật + checklist
+thẩm định + Figma: `references/15-ban-xin-duyet.md`; máy kiểm `ai-simple feature kiem-ban`, `feature status`,
+`team check`.
+
 **Cổng máy `design-verify.sh`** (anh em với `ba-verify.sh` / `triage-verify.sh`): cơ giới hoá
 "spec chưa đủ = chưa được code". BLOCK khi design-spec thiếu frontmatter coupling, thiếu thang
 user, thiếu screen map (hoặc bảng 0 dòng / header thiếu cột Vào từ·Goal·Step tiếp·Primary),
@@ -174,6 +181,13 @@ Mỗi quy tắc mang đúng 1 nhãn. Vi phạm xử THEO NHÃN, không theo cả
 - [INV] **Focus ring là bất khả xâm phạm**: `outline: none`/`focus:outline-none` CHỈ hợp lệ khi cùng element có vòng thay thế (`focus-visible:ring-*` hoặc outline khác 0). Dùng `:focus-visible` chứ không `:focus`; vòng focus không transition. Người dùng bàn phím không có con trỏ — huỷ trắng focus là chặn hẳn họ. *(nguồn ý tưởng HM∩IMP-focus · ép bởi hook 1d-e BLOCK + 06 §2)*
 - [INV] **Thứ bấm được phải là thẻ bấm được**: `onClick` trên `div/span/li/td` thiếu `role`+`tabIndex`+`onKeyDown` là vi phạm — và cách sửa mặc định là đổi sang `<button type="button">`, không phải dán `role="button"` cho đủ lễ. *(nguồn ý tưởng IMP-semantic-html · ép bởi hook 1d-f BLOCK + 06 §2)*
 
+**Sàn chất lượng, chấm điểm, chữ (v1.40.0 — nội hoá Impeccable + taste-skill, luật của ta thắng, bảng ưu tiên ở 12 §0):**
+- [DEF] **Màn tác nghiệp: quen thuộc là tính năng** — một họ chữ, thang rem cố định hệ số 1,125–1,2, màu nhấn chỉ cho hành động/đang chọn/trạng thái, khung xương khi tải, màn trống dạy cách dùng, hộp thoại không phải ý đầu tiên, lớp nổi thoát khung chứa. `references/12-san-chat-luong.md` §1. *(nguồn ý tưởng IMP-operate · ép bởi mắt QA 06 §2 + eval 15)*
+- [INV] **Một hệ cho cả app** — một kiểu nút chính/phụ, một họ bo góc, một công thức thẻ, một kiểu liên kết, đúng một nút tô màu mỗi khung nhìn, lồng tối đa hai lớp khung, không chữ dưới 12px. 12 §3. *(nguồn ý tưởng TS-system · ép bởi mắt QA 06 §2 + ui-fingerprint)*
+- [INV] **Sàn soát mỗi lần nhìn bản dựng + khổ 320 + vùng chạm cách nhau ≥ 8px + giảm chuyển động không ẩn nội dung**: 12 §2, §5, §7. Từ chối mặc định: nhãn nhỏ trên tiêu đề, vạch màu một cạnh khối bo góc, số to trang trí, mono làm "vẻ kỹ thuật". *(nguồn ý tưởng IMP-craft-floor TS-checklist · ép bởi checklist 06 §2 + design-verify)*
+- [DEF] **Chấm bằng thang, không bằng cảm giác** — hai lần soát không thấy nhau (nhận định trước, máy sau), mười tiêu chí 0–4, tải nhận thức 8 câu, năm kiểu người dùng thử, mức P0–P3 dùng chung với `ui-ux-triage` và `verifier`; kiểm kỹ thuật năm trục /20; gia cố với dữ liệu cực đoan. `references/13-cham-va-kiem.md`. *(nguồn ý tưởng IMP-critique IMP-audit IMP-harden · ép bởi mắt QA 06 §2 + eval 16)*
+- [DEF] **Chữ trên màn**: một điều cần biết → việc làm tiếp → bối cảnh → giọng; nút động từ + đối tượng; lỗi trả lời ba câu; năm kiểu màn trống; bỏ cái không đáng có mặt; soát dấu hiệu chữ máy viết (từ sáo, số bịa, câu mẫu, sót lại) và cả dấu hiệu do sửa quá tay. `references/14-chu-tren-man.md`. *(nguồn ý tưởng IMP-clarify IMP-distill TS-copy · ép bởi feature kiem-ban + mắt QA 06 §2 + eval 17)*
+
 **Visual:**
 - [DEF] **Làm cho đẹp, không chỉ đúng**: mỗi màn đúng MỘT điểm nhìn chính (khối chính 25–40% màn đầu, số chính to 2,5–4 lần chữ thân), ba tầng thứ bậc khác nhau cả cỡ lẫn màu, lưới thẻ số đều, một màu nhấn dưới 10% diện tích, khoảng giữa khối gấp đôi khoảng trong khối, chuyển động theo ngân sách của loại màn. Chi tiết + con số: `references/09-lam-cho-dep.md`. *(nguồn ý tưởng FCL-dep · ép bởi design-verify WARN cột Điểm nhìn chính + ui-fingerprint + mắt QA 06 §2)*
 - [DEF] **Dựng bằng khối đã gộp, không tự chế**: chọn khối từ bộ 26 component (dock, thẻ số chính, lưới thẻ số, hàng danh sách, ô chọn thay gõ, nút chính dính đáy, bảng trượt bản đồ…) theo cột dùng khi / KHÔNG dùng khi của loại app; mỗi khối giữ đủ trạng thái trống/đang tải/lỗi; trang trí chỉ ở màn chào. Chi tiết + con số: `references/10-bo-component.md`, mẫu sống `assets/bo-component.html`. *(nguồn ý tưởng FCL · ép bởi design-verify WARN ma trận trạng thái + ui-fingerprint + mắt QA 06 §2)*
@@ -199,6 +213,10 @@ Mỗi quy tắc mang đúng 1 nhãn. Vi phạm xử THEO NHÃN, không theo cả
 - `references/09-lam-cho-dep.md` — ĐỌC KHI dựng hoặc soát một màn đã đúng luật mà vẫn nhạt/rối: điểm nhìn chính, ba tầng thứ bậc, lưới thẻ số, màu nhấn, khoảng trắng, ngân sách chuyển động, bố cục theo khổ, chụp đủ khổ
 - `references/10-bo-component.md` — ĐỌC KHI chọn khối dựng màn: 26 component gộp trùng (cấu tạo, dùng khi/không dùng khi theo loại app, trạng thái bắt buộc), triết lý 54 bộ mẫu, các nguyên tắc rút ra; mẫu sống `assets/bo-component.html`
 - `references/11-soat-thiet-ke.md` — ĐỌC KHI soát hoặc làm lại một màn: hai vai giữ chuẩn/giữ cá tính, tám câu lọc, năm lăng kính có mức nặng, khuôn báo cáo, chế độ làm lại kiểu xưởng, lời khuyên đã cũ
+- `references/12-san-chat-luong.md` — ĐỌC KHI dựng hoặc soát bất kỳ màn nào: luật nào thắng giữa hai nguồn nội hoá (§0), màn tác nghiệp, sàn soát, một hệ, bố cục + chữ, chuyển động, tốc độ, checklist khổ và chạm
+- `references/13-cham-va-kiem.md` — ĐỌC KHI chấm thiết kế, thẩm định, triage: hai lần soát độc lập, thang mười tiêu chí 0–4, tải nhận thức, năm kiểu người dùng thử, mức P0–P3 (khớp nhãn cũ), kiểm kỹ thuật năm trục, danh sách dữ liệu cực đoan
+- `references/14-chu-tren-man.md` — ĐỌC KHI viết hoặc soát chữ trên màn: thứ tự thông điệp, viết lại theo chức năng, làm gọn, dấu hiệu chữ máy viết (tiếng Việt), giọng
+- `references/15-ban-xin-duyet.md` — ĐỌC KHI việc có giao diện sắp sang dựng code: trạm dừng hợp lệ, khuôn bản xin duyệt HTML (`assets/ban-xin-duyet.html`), checklist thẩm định 14 dòng, chủ duyệt, dựng/trình bằng Figma (trần 3 file, xuất rồi xoá)
 - `references/08-landing-and-external-sources.md` — ĐỌC KHI task chạm landing/marketing (`Type: marketing-public`), UI bị chê "nhìn như AI", hoặc cân nhắc công cụ visual ngoài: route theo Type + precedence luật-của-ta-thắng + handoff Ngôn ngữ hình + cửa tuỳ chọn có điều kiện (gate anti-slop đã NỘI HOÁ vào 06 §2 + hook 1d — v1.9.0, NOTICE.md)
 
 ## Stack — [STACK] convention, áp khi project đã chọn stack này

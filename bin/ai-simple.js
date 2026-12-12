@@ -94,11 +94,21 @@ const BASE_DIR = path.join('.ai-simple', 'base');
 const UPDATE_MANAGED = new Set(['.githooks/pre-commit', 'scripts/doc-health-report.sh', '.claude/commands/audit.md', '.claude/commands/fl.md', '.claude/commands/learn.md', '.claude/commands/giao.md', '.github/workflows/doc-health.yml']);
 // v1.29.0 — file agent của đội hình cũng do `update` quản (gộp 3 chiều: project đổi dòng `model:` hay thêm ranh giới riêng thì ở lại,
 // sửa upstream vào). Trước đó `init` giữ nguyên file đã có nên bản vá vai không bao giờ tới project đã cài.
-const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'voice-config-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'module-packager', 'reverse-engineer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager', 'sre-monitor', 'cskh', 'email-officer', 'data-analyst', 'privacy-officer', 'payment-officer', 'arch-critic'];
+const ROSTER = ['owner-proxy', 'architect', 'ba-expert', 'srd-expert', 'ui-expert', 'voice-config-expert', 'prototype-planner', 'proportion-expert', 'coder', 'frontend-dev', 'mobile-dev', 'db-expert', 'optimizer', 'module-packager', 'reverse-engineer', 'qa', 'compat-qa', 'security-expert', 'patch-keeper', 'verifier', 'devops', 'doc-writer', 'video-producer', 'mkt-video', 'vendor-manager', 'sre-monitor', 'cskh', 'email-officer', 'data-analyst', 'privacy-officer', 'payment-officer', 'arch-critic', 'ux-researcher', 'workflow-architect', 'dx-engineer', 'ux-architect', 'ui-designer', 'frontend-developer', 'evidence-collector', 'accessibility-auditor', 'ui-finish-gate-reviewer'];
 // context-router KHÔNG do update quản: mỗi project viết lại nó theo bộ tài liệu riêng (đo khi nâng dự án A 1.25 → 1.29:
 // router đã viết lại hẳn → gộp 3 chiều xung đột 2 chỗ). Đoạn bộ nhớ của router thêm tay theo RE-APPLY.
 for (const r of ROSTER) UPDATE_MANAGED.add(`.claude/agents/${r}.md`);
 const normEol = (s) => s.replace(/\r\n/g, '\n');
+// v1.40 — .bak của update cũ giống HỆT tệp đang cài ngoài dòng version = rác (không chứa gì mà tệp/bản gốc không có).
+const stripVer = (t) => normEol(t).replace(/(ai-simple-version:\s*)[0-9][0-9a-zA-Z.\-]*/, '$1X');
+function redundantBaks(dests) {
+  const out = [];
+  for (const d of dests) {
+    const bak = d + '.bak';
+    try { if (fs.existsSync(bak) && fs.existsSync(d) && stripVer(fs.readFileSync(bak, 'utf8')) === stripVer(fs.readFileSync(d, 'utf8'))) out.push(bak); } catch { /* không đọc được → coi như không thừa */ }
+  }
+  return out;
+}
 function writeBase(dest, raw) {
   const p = path.join(BASE_DIR, dest);
   fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -115,16 +125,23 @@ function reconstructBase(tplRel, version, root = PKG_ROOT) {
   if (!version) return null;
   const top = git(['rev-parse', '--show-toplevel'], { cwd: root });
   if (top.status !== 0) return null;
-  try { if (fs.realpathSync(top.stdout) !== fs.realpathSync(root)) return null; } catch { return null; } // package nằm trong repo KHÁC (node_modules) → không dùng lịch sử của repo đó
+  // Package nằm ở thư mục con của repo (từ v1.40: xưởng ở AI-Assistant/xuong, ADR 0026) → vẫn dùng lịch sử, miễn
+  // package.json của nó được git theo dõi; nằm trong node_modules của repo KHÁC → không dùng lịch sử của repo đó.
+  try {
+    if (fs.realpathSync(top.stdout) !== fs.realpathSync(root)) {
+      if (/(^|[\\/])node_modules([\\/]|$)/.test(path.relative(fs.realpathSync(top.stdout), fs.realpathSync(root)))) return null;
+      if (git(['ls-files', '--error-unmatch', 'package.json'], { cwd: root }).status !== 0) return null;
+    }
+  } catch { return null; }
   const log = git(['log', '--format=%H', '--', 'package.json'], { cwd: root });
   if (log.status !== 0) return null;
   let hit = null;
   for (const c of log.stdout.split('\n').filter(Boolean).slice(0, 400)) {
-    const pj = git(['show', `${c}:package.json`], { cwd: root });
+    const pj = git(['show', `${c}:./package.json`], { cwd: root }); // './' = tính từ thư mục package, không từ gốc repo
     try { if (JSON.parse(pj.stdout).version === version) hit = c; else if (hit) break; } catch { /* commit hỏng package.json → bỏ qua */ }
   }
   if (!hit) return null;
-  const t = spawnSync('git', ['show', `${hit}:${tplRel}`], { encoding: 'utf8', cwd: root });
+  const t = spawnSync('git', ['show', `${hit}:./${tplRel}`], { encoding: 'utf8', cwd: root });
   return t.status === 0 ? stampVersion(t.stdout, version) : null;
 }
 // Trả { state, note }: SAME | NEW | OK (bản cài chưa sửa tay → thay thẳng) | MERGED (giữ sửa tay) |
@@ -162,7 +179,9 @@ function mergeManaged(dest, nextRawIn, { keys = [], tplRel = null, oldVersion = 
     return { state: 'HELD', note: `KHÔNG ghi đè — thiếu bản gốc để gộp, có thể mất phần project tự sửa. Bản mới: ${dest}.ai-simple-new (so tay rồi chép), hoặc chạy lại với --force để ghi đè (giữ .bak)` };
   }
   const base = applyPreserved(baseRaw, preserved);
-  if (ours === base) { fs.copyFileSync(dest, dest + '.bak'); write(next); writeBase(dest, nextRaw); return { state: 'OK', note: `chưa sửa tay → thay bản mới${cfg}; bản cũ: ${dest}.bak` }; }
+  // v1.40: chưa sửa tay (ours === base) thì bản cũ đã nằm trong .ai-simple/base + git → KHÔNG để .bak (trước đây mỗi lần update
+  // sinh một .bak cho MỌI tệp quản, khác bản mới đúng dòng version — rác chưa commit). .bak chỉ còn khi có phần project tự sửa (MERGED/FORCED).
+  if (ours === base) { write(next); writeBase(dest, nextRaw); return { state: 'OK', note: `chưa sửa tay → thay bản mới${cfg}` }; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ais-merge-'));
   try {
     const [fo, fb, fn] = ['ours', 'base', 'new'].map((n) => path.join(tmp, n));
@@ -298,9 +317,23 @@ function skillDesc(dir) {
     return m ? m[1].slice(0, 90) : '(không đọc được description)';
   } catch { return '(không có SKILL.md)'; }
 }
+// v1.40 (ADR 0026): liên kết đang trỏ vào đường PHÁT HÀNH cũ `…/ai-simple-framework-for-coding/skills/<skill>` mà nguồn thật nay là
+// `…/AI-Assistant/xuong/skills/<skill>` → đổi đích (chỉ gỡ/đặt lại liên kết, không đụng thư mục thật). Liên kết trỏ chỗ khác (user tự đặt) giữ nguyên.
+// Trả 'retargeted' | 'err' | null (không phải ca này).
+function retargetStaleJunction(src, dst, name, log = console.log) {
+  let tgt = null; try { tgt = fs.readlinkSync(dst); } catch { return null; }
+  if (!(tgt && /[\\/]ai-simple-framework-for-coding[\\/]skills[\\/][^\\/]+[\\/]?$/.test(tgt) && fs.existsSync(src))) return null;
+  let same = false; try { same = fs.realpathSync(path.resolve(path.dirname(dst), tgt)) === fs.realpathSync(src); } catch { /* đích cũ đã hỏng → coi như khác */ }
+  if (same) return null;
+  try { fs.unlinkSync(dst); fs.symlinkSync(src, dst, 'junction'); log(`  OK    .claude/skills/${name} — đổi đích từ ${tgt} sang nguồn xưởng ${src}`); return 'retargeted'; }
+  catch (e) { log(`  WARN  .claude/skills/${name}: không đổi được đích liên kết (${e.code || e.message}) — \`ln -sfn ${src} ${dst}\``); return 'err'; }
+}
 function installSkillJunction(src, dst, name, { replaceStale = false, log = console.log } = {}) {
   let st = null; try { st = fs.lstatSync(dst); } catch { /* chưa có */ }
-  if (st && st.isSymbolicLink()) { log(`  OK    .claude/skills/${name} — junction sẵn có (no-op)`); return 'ok'; }
+  if (st && st.isSymbolicLink()) {
+    const rt = retargetStaleJunction(src, dst, name, log); if (rt) return rt;
+    log(`  OK    .claude/skills/${name} — junction sẵn có (no-op)`); return 'ok';
+  }
   if (st && st.isDirectory()) {
     log(`  WARN  .claude/skills/${name} là THƯ MỤC THẬT (bản copy — sẽ drift, không nhận update):`);
     log(`        bản tại chỗ : ${skillDesc(dst)}`);
@@ -400,6 +433,8 @@ function ensureUserLayer() {
     }
   } catch { /* gitignore read-only: doctor sẽ nhắc */ }
   ensureUserHome();
+  // v1.40 — sổ repo tiêu thụ (~/.ai-simple-user/repos.json) cho `lan-ban`; repo trong thư mục tạm (self-test, stranger-path) không vào sổ.
+  try { const real = fs.realpathSync(process.cwd()); if (!real.startsWith(fs.realpathSync(os.tmpdir()))) require('../lib/lan-ban.js').register(process.cwd()); } catch { /* ghi sổ không bao giờ làm hỏng init/update */ }
 }
 function warnTrackedSkillPaths() {
   const tr = git(['ls-files', '.claude/skills/']);
@@ -477,6 +512,16 @@ const FILES = [
   { tpl: 'voice-config-expert.agent.md.template', dest: '.claude/agents/voice-config-expert.md', stackable: false },
   { tpl: 'reverse-engineer.agent.md.template', dest: '.claude/agents/reverse-engineer.md',    stackable: false },
   { tpl: 'arch-critic.agent.md.template',     dest: '.claude/agents/arch-critic.md',          stackable: false },
+  // v1.40.0 — đội làm lại UI/UX 4 pha (vai chuyên biệt, chỉ vào repo khi có trong bien-che.json; nguồn msitarzewski/agency-agents MIT, xem NOTICE.md)
+  { tpl: 'ux-researcher.agent.md.template', dest: '.claude/agents/ux-researcher.md', stackable: false },
+  { tpl: 'workflow-architect.agent.md.template', dest: '.claude/agents/workflow-architect.md', stackable: false },
+  { tpl: 'dx-engineer.agent.md.template', dest: '.claude/agents/dx-engineer.md', stackable: false },
+  { tpl: 'ux-architect.agent.md.template', dest: '.claude/agents/ux-architect.md', stackable: false },
+  { tpl: 'ui-designer.agent.md.template', dest: '.claude/agents/ui-designer.md', stackable: false },
+  { tpl: 'frontend-developer.agent.md.template', dest: '.claude/agents/frontend-developer.md', stackable: false },
+  { tpl: 'evidence-collector.agent.md.template', dest: '.claude/agents/evidence-collector.md', stackable: false },
+  { tpl: 'accessibility-auditor.agent.md.template', dest: '.claude/agents/accessibility-auditor.md', stackable: false },
+  { tpl: 'ui-finish-gate-reviewer.agent.md.template', dest: '.claude/agents/ui-finish-gate-reviewer.md', stackable: false },
   { tpl: 'dep-audit.workflow.yml.template',   dest: 'docs/_templates/dep-audit.workflow.yml.template', stackable: false },
   { tpl: 'agent-memory-README.md.template',   dest: 'docs/agent-memory/README.md',            stackable: false },
   { tpl: 'doc-health.workflow.yml.template', dest: '.github/workflows/doc-health.yml',       stackable: false, optionalFlag: 'no-workflow' },
@@ -648,8 +693,14 @@ async function cmdDoctor() {
 
   // Kênh báo bản mới (OS-style "Check for Updates") — hỏi npm + GitHub, cache 7 ngày.
   // Offline/timeout → up === null → KHÔNG in gì, tuyệt đối không FAIL/WARN oan (fixture trong self-test).
-  const up = await checkLatestVersion();
-  if (up && semverCmp(up.latest, PKG.version) > 0)
+  // v1.40: nguồn "bản mới nhất" là XƯỞNG CỤC BỘ (cong-ty.json, ADR 0026) — npm/GitHub chỉ là đường lùi khi máy chưa biết xưởng; trước đây
+  // doctor hỏi npm/GitHub (không còn nhận bản phát hành) nên báo sai "đã mới nhất".
+  const loc = require('../lib/team.js').latestLocal();
+  const up = loc ? null : await checkLatestVersion();
+  if (loc) {
+    if (semverCmp(loc.version, PKG.version) > 0) add(`xưởng cục bộ đã lên v${loc.version}`, 'WARN', `CLI đang v${PKG.version} — chạy \`${loc.xuong ? `node "${path.join(loc.xuong, 'bin', 'ai-simple.js')}" update` : 'npx ai-simple update'}\`; update xong sẽ in mục RE-APPLY từ CHANGELOG`);
+    else add(`update-check: v${PKG.version} khớp xưởng cục bộ v${loc.version}`, 'PASS');
+  } else if (up && semverCmp(up.latest, PKG.version) > 0)
     add(`bản mới v${up.latest} có trên ${up.source}`, 'WARN',
       `CLI đang v${PKG.version} — chạy \`${updateCommandFor(up)}\` (giữ CONFIG, backup .bak); update xong sẽ in mục RE-APPLY từ CHANGELOG`);
   else if (up) add(`update-check: v${PKG.version} là bản mới nhất${up.cached ? ' (cache ≤ 7 ngày)' : ''}`, 'PASS');
@@ -817,12 +868,18 @@ function cmdUpdate(args) {
   const wantU = companyU.companyInstalled() && !args.local ? new Set(companyU.projectRoles(process.cwd())) : new Set();
   if (companyU.companyInstalled() && !args.local && !companyU.readBienChe(process.cwd())) { companyU.writeBienChe(process.cwd(), companyU.suggest(process.cwd()).vai); console.log('  NEW   .ai-simple/bien-che.json — biên chế đề xuất (vai lõi ở cấp người dùng; sửa: `ai-simple team bien-che them|bo <vai>`)'); }
   for (const r of ROSTER) { const dest = `.claude/agents/${r}.md`; if (fs.existsSync(dest) || wantU.has(r)) managed.push({ dest, tpl: `${r}.agent.md.template`, keys: [] }); }
+  // v1.40 — .bak thừa do các bản update cũ để lại (giống hệt tệp đang cài ngoài dòng version): chỉ BÁO; xoá khi có --don-bak (không tự xoá).
+  const bakThua = redundantBaks(managed.map((m) => m.dest));
   let held = false;
   for (const m of managed) {
     const r = mergeManaged(m.dest, stampVersion(fs.readFileSync(TPL(m.tpl), 'utf8')), { keys: m.keys, tplRel: `templates/${m.tpl}`, oldVersion, force: !!args.force });
     if (r.state === 'CONFLICT' || r.state === 'HELD') held = true;
     const tag = { CONFLICT: 'CONFL', HELD: 'HELD ', FORCED: 'FORCE' }[r.state] || 'OK   ';
     console.log(`  ${tag} ${m.dest} → v${PKG.version}: ${r.note}`);
+  }
+  if (bakThua.length) {
+    if (args['don-bak']) { for (const b of bakThua) fs.rmSync(b, { force: true }); console.log(`\n  OK    đã xoá ${bakThua.length} tệp .bak thừa (giống hệt tệp đang cài ngoài dòng version) theo --don-bak`); }
+    else console.log(`\n  INFO  ${bakThua.length} tệp .bak thừa do bản update cũ để lại (giống hệt tệp đang cài ngoài dòng version; không chứa gì đáng giữ) — xoá bằng \`ai-simple update --don-bak\` (từ v1.40 update không còn để lại .bak khi chưa sửa tay)`);
   }
   if (held) console.log(`
   ⚠ Có file CHƯA nâng (HELD/CONFL) — xử lý theo hướng dẫn trên. Nhớ commit thư mục ${BASE_DIR}/ (bản gốc để lần sau gộp được).`);
@@ -841,6 +898,7 @@ function cmdUpdate(args) {
       if (!fs.statSync(src).isDirectory()) continue;
       const dst = path.join('.claude', 'skills', s);
       let st = null; try { st = fs.lstatSync(dst); } catch { /* chưa có */ }
+      if (st && st.isSymbolicLink()) retargetStaleJunction(src, dst, s); // v1.40: bỏ bước `ln -sfn` tay của ADR 0026 (chỉ đổi đích liên kết cũ, không cần --i-closed-sessions)
       if (!st || !st.isSymbolicLink()) needs.push(s);
     }
     if (needs.length) {
@@ -949,6 +1007,7 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['lib ty-le --self-test (con số thiết kế: tỷ lệ, công thái học, phong thuỷ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ty-le.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib flow-map --self-test (bản đồ luồng bấm được)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'flow-map.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib seed-scan --self-test (quét lịch sử git tìm ứng viên nạp bộ nhớ)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'seed-scan.js'), '--self-test'], { cwd: PKG_ROOT })],
+    ['lib lan-ban --self-test (sổ repo tiêu thụ, nhắc bản mới trong hook, lan bản an toàn)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'lan-ban.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ui-fingerprint --self-test', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ui-fingerprint.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ho-so-nhan-su --self-test (hồ sơ nhân sự 6 mục, chống oan agent tự viết)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ho-so-nhan-su.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib ho-so-nhan-su (mọi template vai đủ 6 mục — FAIL ở repo nguồn)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'ho-so-nhan-su.js')], { cwd: PKG_ROOT })],
@@ -1123,6 +1182,16 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     fs.rmSync(jd2, { force: true }); fs.mkdirSync(jd2);
     const r5 = installSkillJunction(jsrc, jd2, 'y', { replaceStale: true, log: silent });
     if (r5 !== 'bak-exists') { failed = true; jOk = false; console.log(`FAIL junction-fixture: .bak sẵn có phải DỪNG không bak-đè (${r5})`); }
+    {
+      // v1.40: liên kết cũ trỏ vào …/ai-simple-framework-for-coding/skills/<s> → đổi đích sang nguồn; liên kết trỏ chỗ khác/đã đúng → giữ
+      const oldSk = path.join(jt, 'ai-simple-framework-for-coding', 'skills', 'z'); fs.mkdirSync(oldSk, { recursive: true });
+      const lk1 = path.join(jt, 'lk1'); fs.symlinkSync(oldSk, lk1, 'dir');
+      const other = path.join(jt, 'tu-dat'); fs.mkdirSync(other); const lk2 = path.join(jt, 'lk2'); fs.symlinkSync(other, lk2, 'dir');
+      const lk3 = path.join(jt, 'lk3'); fs.symlinkSync(jsrc, lk3, 'dir');
+      const rr = [retargetStaleJunction(jsrc, lk1, 'z', silent), retargetStaleJunction(jsrc, lk2, 'z', silent), retargetStaleJunction(jsrc, lk3, 'z', silent), installSkillJunction(jsrc, lk1, 'z', { log: silent })];
+      const okRt = rr[0] === 'retargeted' && fs.realpathSync(lk1) === fs.realpathSync(jsrc) && fs.existsSync(oldSk) && rr[1] === null && fs.readlinkSync(lk2) === other && rr[2] === null && rr[3] === 'ok';
+      if (!okRt) { failed = true; jOk = false; console.log(`FAIL junction-fixture: đổi đích liên kết cũ (${rr.join('/')})`); }
+    }
     fs.rmSync(jt, { recursive: true, force: true });
     if (jOk) console.log('PASS junction-fixture (idempotent; stale-dir giữ nguyên khi thiếu flag; replace backup .bak; không bak-đè)');
   }
@@ -1249,6 +1318,15 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
       writeBase('h/y', v(B)); fs.writeFileSync('h/y', v(B));
       r = mergeManaged('h/y', v(B + '\nNEW'), { root: nonGit });
       mu.push(['chưa sửa tay → OK thay bản mới', r.state === 'OK' && /NEW/.test(read('h/y'))]);
+      mu.push(['chưa sửa tay → KHÔNG để .bak (bản cũ đã có ở .ai-simple/base)', !fs.existsSync('h/y.bak')]);
+      // v1.40: chỉ khác dòng version → thay (nâng dấu) mà vẫn không .bak
+      writeBase('h/v', v(B).replace('9.9.9', '9.9.8')); fs.writeFileSync('h/v', v(B).replace('9.9.9', '9.9.8'));
+      r = mergeManaged('h/v', v(B), { root: nonGit });
+      mu.push(['chỉ khác dòng version → nâng dấu, KHÔNG .bak', ['OK', 'SAME'].includes(r.state) && /9\.9\.9/.test(read('h/v')) && !fs.existsSync('h/v.bak')]);
+      // .bak cũ thừa (giống hệt ngoài version) → báo; .bak có nội dung khác (sửa tay) → KHÔNG báo (chống xoá oan)
+      fs.writeFileSync('h/v.bak', v(B).replace('9.9.9', '9.9.7')); fs.writeFileSync('h/y.bak', 'SUA_TAY_CUA_USER\n');
+      const rb2 = redundantBaks(['h/v', 'h/y', 'h/khong-co']);
+      mu.push(['.bak thừa (chỉ khác version) được nhận; .bak có nội dung user + tệp không tồn tại thì không', rb2.length === 1 && rb2[0] === 'h/v.bak']);
       // 3) xung đột (cùng dòng) → KHÔNG ghi, để .ai-simple-merge
       writeBase('h/z', v(B)); fs.writeFileSync('h/z', v(B.replace('d', 'd_PROJECT')));
       r = mergeManaged('h/z', v(B.replace('d', 'd_UPSTREAM')), { root: nonGit });
@@ -1285,10 +1363,13 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     else if (rb !== null) mu.push(['dựng bản gốc v1.23.0 từ lịch sử git package', /ai-simple-version: 1\.23\.0/.test(rb) && !/1\.24 — ky tu bidi/.test(rb)]);
     else {
       // lịch sử đã làm sạch (v1.38.0 gộp còn 1 commit) → không còn v1.23.0; thử với bản của HEAD để vẫn soi được đường dựng
-      let headV = null; try { headV = JSON.parse(git(['show', 'HEAD:package.json'], { cwd: PKG_ROOT }).stdout).version; } catch { /* chưa có commit */ }
-      const rh = headV ? reconstructBase('templates/pre-commit.hook.template', headV) : null;
-      console.log('INFO update-merge: lịch sử git không còn v1.23.0 (đã làm sạch) → thử dựng bản gốc của HEAD v' + headV);
-      mu.push([`dựng bản gốc v${headV} (HEAD) từ lịch sử git package`, !!rh && rh.includes(`ai-simple-version: ${headV}`)]);
+      let headV = null; try { headV = JSON.parse(git(['show', 'HEAD:./package.json'], { cwd: PKG_ROOT }).stdout).version; } catch { /* chưa có commit */ }
+      if (!headV) console.log('INFO update-merge: package chưa có trong commit nào (vừa chép vào repo) → bỏ qua ca dựng bản gốc từ lịch sử');
+      else {
+        const rh = reconstructBase('templates/pre-commit.hook.template', headV);
+        console.log('INFO update-merge: lịch sử git không còn v1.23.0 (đã làm sạch) → thử dựng bản gốc của HEAD v' + headV);
+        mu.push([`dựng bản gốc v${headV} (HEAD) từ lịch sử git package`, !!rh && rh.includes(`ai-simple-version: ${headV}`)]);
+      }
     }
     for (const [n, ok] of mu) { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} update-merge: ${n}`); }
   }
@@ -1411,7 +1492,7 @@ Usage:
       Cài hook + doc-health + templates + workflow, set hooksPath, chạy self-test.
       --profile tiny: chỉ CLAUDE.md + risk tier (project < 10 file); repo nhỏ được tự gợi ý.
       Các profile ngoài tiny: bộ file cài giống core — khác biệt là nguyên tắc nào BẬT (SKILL.md §Bước 0).
-  npx ai-simple feature new "<tên>" | feature status [mã]
+  npx ai-simple feature new "<tên>" | feature status [mã] | feature kiem-ban <bản xin duyệt .html>
       Hồ sơ một tính năng ở docs/features/NNN-ten/: trỏ tới bản giao việc, ba-spec, luồng, design-spec, thiết kế, việc,
       nghiệm thu; con-thieu.md là vòng hội tụ do verifier ghi. status cho biết trạm nào có, còn thiếu gì, đã hội tụ chưa.
   npx ai-simple ty-le <chu|khoang|chia|dong|cham|menh> [...]
@@ -1442,6 +1523,10 @@ Usage:
       Sau đó init/update ở repo chỉ chép vai chuyên biệt có trong biên chế; --local = chép đủ đội như v1.32 (cho người clone).
   npx ai-simple office --all [--repos a,b | --root <thư mục>] [--demo] [-o file.html]
       Văn phòng tổng: mỗi dự án một phòng (đang chạy/kẹt, việc tuần, đạt lần đầu, PM tự sửa), KPI gộp theo vai, cảnh báo lật. Chỉ đọc.
+  npx ai-simple lan-ban [--chay] [--phat-hanh]
+      v1.40.0: liệt kê repo tiêu thụ (sổ ~/.ai-simple-user/repos.json do init/update ghi) + bản đang dùng + lệch bao nhiêu so với bản xưởng mới nhất.
+      --chay = chạy update cho repo lệch có tệp ai-simple sạch (repo bẩn chỉ báo; không commit, không push). --phat-hanh = bước ra bản
+      của xưởng: ghi version + đường xưởng vào cong-ty.json rồi in bảng. Hook UserPromptSubmit tự nhắc 1 dòng/phiên khi repo lệch.
   npx ai-simple ui-fingerprint [thư-mục] [--json]
       Đo "vẻ AI" của code giao diện trên cả repo (họ màu, gradient, bo góc, bóng, emoji...) so với luật
       ui-design-logic. Báo cáo — luôn exit 0, không chặn commit.
@@ -1470,6 +1555,7 @@ switch (cmd) {
   case 'parallel': require('../lib/parallel.js').main(process.argv.slice(3)); break;
   case 'init': cmdInit(args); break;
   case 'doctor': cmdDoctor(); break;
+  case 'lan-ban': require('../lib/lan-ban.js').main(process.argv.slice(3)); break;
   case 'ui-fingerprint': require('../lib/ui-fingerprint.js').main(process.argv.slice(3)); break;
   case 'team': require('../lib/team.js').main(process.argv.slice(3)); break;
   case 'company': require('../lib/company.js').main(process.argv.slice(3)); break;

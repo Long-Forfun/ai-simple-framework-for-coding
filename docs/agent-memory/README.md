@@ -95,7 +95,7 @@ Agent chỉ được chạy `user sync` khi remote đã do user cấu hình; đ�
 
 | Ai | Bộ nhớ ở đâu | Ai ghi |
 |---|---|---|
-| 32 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
+| 41 vai của đội hình | `docs/agent-memory/<vai>.md` + tầng user | chính vai đó |
 | `context-router` | `docs/agent-memory/context-router.md` + tầng user | agent chính ghi theo phần "Bộ nhớ đề xuất" của router (router chỉ có quyền đọc) |
 | Bên thuê ngoài | `docs/agent-memory/outsource-<bên>.md` | `vendor-manager` |
 | Agent chính | mục Memory của `CLAUDE.md` + bộ nhớ của công cụ (nguyên tắc 07) | agent chính, qua `/learn` |

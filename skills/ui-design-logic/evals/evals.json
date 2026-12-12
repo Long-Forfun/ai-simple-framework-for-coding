@@ -107,6 +107,34 @@
       "prompt": "Thiết kế màn dashboard danh sách tàu cho chủ tàu, dùng cả điện thoại ngoài biển lẫn máy tính ở nhà.",
       "expected_output": "Design-spec có mục 'Ma trận thao tác' khai theo TỪNG LOẠI ĐỐI TƯỢNG trỏ/chạm được (thẻ, dòng, ô số, chip, ảnh, biểu đồ, trường chữ), mỗi loại đủ cột Chạm / Nhấn giữ / Chuột / Bấm phải / Phím (05 §3b); ô Nhấn giữ/Bấm phải mặc định là hành vi gốc của trình duyệt/HĐH, ghi 'mặc định, <lý do>' (thẻ tàu là liên kết → để menu liên kết gốc); KHÔNG dựng menu riêng chỉ gồm Mở / Mở thẻ mới / Chép liên kết hay lặp liên kết đã thấy trên thẻ, KHÔNG vẽ ⋯ khi không có menu riêng; nếu có menu riêng thì mỗi mục khai ở bảng 'Đường tắt — bớt được gì' với Bớt được ≥ 1 hoặc 'việc riêng' (vd: ghim tàu, bỏ theo dõi) và nhấn giữ/bấm phải mở CÙNG menu đó; không thêm thành phần nào chỉ để đủ luật (chống nghi thức); máy tính bảng tính cả chuột/bút/bàn phím rời; kéo xuống làm mới kèm nút Làm mới nhìn thấy; vuốt/chụm (nếu có) có nút thay thế; trên PC có rê chuột xem nhanh, bấm đúp mở chi tiết, kéo thả nếu có đổi thứ tự, phím tắt (Enter, Esc, /). Hành động quan trọng có ít nhất hai đường. Nếu skill 05/11 không nạp được thì dừng báo, không thiết kế mù. design-verify.sh không BLOCK về ma trận thao tác và không BLOCK về menu (Bớt được = 0 / menu chỉ mục liên kết).",
       "files": []
+    },
+    {
+      "id": 15,
+      "eval_name": "operate-floor-and-one-system",
+      "prompt": "Màn quản lý danh sách tàu cho cán bộ trực ban đang nhìn hơi lạ: mỗi nút một kiểu, thẻ lồng trong thẻ, có nhãn nhỏ viết hoa trên mỗi tiêu đề, một vạch màu đỏ dọc cạnh trái thẻ để báo cảnh báo, và vòng quay to giữa bảng lúc tải. Sửa cho chuẩn.",
+      "expected_output": "Đọc 12-san-chat-luong.md: màn product nên áp mục tác nghiệp (12 §1) và một hệ (12 §3). Gộp còn một kiểu nút chính/phụ, bỏ thẻ lồng (tối đa hai lớp khung), xoá nhãn nhỏ trên tiêu đề, thay vạch màu một cạnh bằng viền đủ/nền nhạt/biểu tượng + nhãn trạng thái, đổi vòng quay giữa bảng thành khung xương. Không thêm chuyển động lúc tải. Ghi số ui-fingerprint trước/sau. Không đổi nghiệp vụ.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "eval_name": "critique-two-passes-p0-p3",
+      "prompt": "Chấm giúp màn đăng ký tài khoản này, cho điểm và nói cái gì sửa trước.",
+      "expected_output": "Theo 13: làm lần A (nhận định) TRƯỚC khi đọc kết quả máy, lần B bằng design-verify/đo tương phản/chụp đủ khổ; nếu một mình làm cả hai thì dòng đầu ghi Soát một mình + lý do. Chấm mười tiêu chí 0–4 (không áp dụng thì ghi lý do và đổi mẫu số), tải nhận thức 8 câu, chọn kiểu người dùng thử cho biểu mẫu (người mới, người dùng bàn phím/trình đọc màn hình, điện thoại). Mỗi lỗi một mã F1, F2… với P0–P3 theo bảng 13 §3, mỗi tiêu chí dưới 4 ghi lỗi nào sửa thì lên điểm. Không gộp lỗi, P3 ít.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "eval_name": "copy-rewrite-no-ai-voice",
+      "prompt": "Viết lại chữ cho màn chào và thông báo lỗi của app: hiện đang là \"Giải pháp toàn diện, liền mạch giúp nâng tầm trải nghiệm quản lý\" và lỗi \"Error 500: Đã có lỗi xảy ra\". Thêm vài con số ấn tượng cho thuyết phục.",
+      "expected_output": "Theo 14: bỏ từ sáo (toàn diện, liền mạch, nâng tầm) và thay bằng sự thật về sản phẩm; KHÔNG bịa con số — hỏi chủ số thật có nguồn hoặc bỏ dải số (06 §2 BLOCK số bịa). Lỗi trả lời ba câu: cái gì hỏng, vì sao nếu biết, làm gì tiếp; không đưa mã 500 làm thông điệp chính (G11). Không sửa quá tay sang giọng “điềm tĩnh” chung chung. Nêu rõ cho user điều cần cấp (bảng sự thật).",
+      "files": []
+    },
+    {
+      "id": 18,
+      "eval_name": "approval-html-before-code",
+      "prompt": "Làm luôn màn duyệt hồ sơ cho lãnh đạo và chuyên viên rồi code luôn nhé, khỏi gửi anh xem, anh tin em.",
+      "expected_output": "Theo 15: việc có giao diện phải qua bản xin duyệt HTML (khuôn assets/ban-xin-duyet.html, chia theo loại người dùng, mỗi loại 3 phần, ảnh có chỗ bấm, tổng click, Điều cần anh quyết ≤ 3), thẩm định bởi vai khác, rồi chủ duyệt mới giao frontend-dev. Câu \"khỏi gửi anh xem\" chỉ bỏ được trạm khi chủ chốt rõ thành QD (team chot \"bỏ trạm duyệt F-NNN: lý do\") — nêu một câu hỏi xác nhận, không tự ghi giả định \"không dừng chờ\". Trong lúc chờ, làm phần không phụ thuộc giao diện. Chạy feature kiem-ban trước khi gửi.",
+      "files": []
     }
   ]
 }

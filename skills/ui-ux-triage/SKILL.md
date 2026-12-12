@@ -133,7 +133,8 @@ Chụp **MỌI bước** vào `test-reports/triage/<iter>/`. **Allowlist** rever
 **Repo KHÔNG có harness** → degrade: flow thủ công + flag `[no-harness]`; đề xuất tạo helper tối thiểu theo pattern E2E của repo (đừng bịa đường đi user).
 
 ### 4.3 observer (read-only)
-Pre-load `triage-log` nếu có (skip nếu run đầu) → ưu tiên bucket hay tái diễn. Đối chiếu oracle (§3). Output mỗi defect: `[bucket] mô tả | screenshot | suspected file:line | severity P0/P1/P2 | oracle vi phạm (spec:dòng) | suggested fix`.
+Pre-load `triage-log` nếu có (skip nếu run đầu) → ưu tiên bucket hay tái diễn. Đối chiếu oracle (§3). Output mỗi defect: `[bucket] mô tả | screenshot | suspected file:line | severity P0/P1/P2/P3 | oracle vi phạm (spec:dòng) | suggested fix`.
+Mức nặng dùng ĐÚNG một thang chung với `ui-design-logic` và `verifier` (v1.40.0): `ui-design-logic/references/13-cham-va-kiem.md` §3 — P0 chặn việc, P1 khó khăn lớn/vi phạm WCAG AA, P2 phiền có đường vòng, P3 hoàn thiện; "người dùng sẽ gọi hỗ trợ vì nó" → ít nhất P1. Mỗi lỗi một mã riêng, không gộp; lần sau đánh từng mã cũ đã sửa / còn. Lỗi chữ (nhãn, thông báo lỗi, màn trống) soát theo `ui-design-logic/references/14-chu-tren-man.md`; danh sách dữ liệu cực đoan để thử theo 13 §5.
 
 ### 4.4 fixer
 ĐỌC file trước khi sửa. Minimal diff. Preserve i18n keys / data-testid / data-hint-key. Verify sau fix (test cmd từ §2). **Revert = qua patch-file của CHÍNH MÌNH** [ADVISORY]: trước khi apply, loop BẮT BUỘC lưu patch (`git diff > <patch-của-loop>`); verify fail → `git apply -R <patch-của-loop>` + báo Lead. **CẤM `git reset` / `git checkout --` / `git stash` / `git restore`** trên working tree — chỉ được reverse đúng patch/hunk do chính mình tạo, không phục hồi toàn file đè dirty sẵn có của user (NT13/ADR-001). **KHÔNG git commit** (ai-simple #08).
