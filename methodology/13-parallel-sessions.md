@@ -180,8 +180,27 @@ Dirty hoặc unmerged work LUÔN được bảo vệ — chỉ release claim khi
 | Targeted tests trong queue; regenerate global outputs + affected gates (bước 7–8) | `--test-cmd` tùy chọn; regenerate/gates = việc integrator sau merge (CLI in nhắc) | ⚠️ ADVISORY (khuyến nghị luôn truyền --test-cmd) |
 | `renew` mỗi commit của worker | Không có cơ chế nhắc — worker tự kỷ luật (lease hết thì thành STALE, hệ vẫn an toàn) | ⚠️ ADVISORY |
 | MECE khi chia lot | `parallel plan` kiểm Exclusive + DAG; **Exhaustive do NGƯỜI kiểm** (máy không biết deliverables đủ chưa) | ⚠️ Máy verify E-xclusive, người kiểm E-xhaustive |
+| Agent nền trong một phiên: đứng im, lặp vòng, giẫm file, máy quá tải, tốn token (mục Giám sát xưởng) | `giam-sat-xuong.sh` chạy dưới công cụ Monitor, in cảnh báo có mã; PM xử lý theo `/giao` bước 5 | ⚠️ PHÁT HIỆN tự động, xử lý do PM (script không dừng agent nào) |
 
 ---
+
+## Giám sát xưởng — nhiều agent nền trong MỘT phiên (v1.41)
+
+Các tầng trên điều phối nhiều **phiên**. Còn một kiểu song song khác hay gặp hơn: phiên chính (PM, `/giao`) giao 2–6 **agent nền** cùng lúc trong một phiên. Claim không áp được (agent nền chung một worktree, sống vài chục phút), và PM không nhìn thấy gì cho tới khi agent báo xong. Ca thật 13/12/2026: PM giao 5–6 agent nền (optimizer, frontend-dev, coder, ui-expert), mỗi con mở dev server, trình duyệt headless, máy ảo iOS riêng; máy load 66–72, chủ thấy treo và hỏi "có treo task nào không" — kiểm tay lúc đó không agent nào treo, nhưng không có gì báo sớm nếu có.
+
+Năm kiểu hỏng và cách đo (chỉ đo và đếm, không đọc nội dung transcript vào ngữ cảnh PM — một transcript agent có thể 20 MB):
+
+| Mã | Kiểu hỏng | Đo bằng | Ngưỡng mặc định |
+|---|---|---|---|
+| `DUNG-IM` | agent treo, chờ một lệnh không bao giờ xong | mtime tệp đích của symlink `tasks/<agentId>.output` (transcript JSONL); bỏ agent đã xong (`meta.json` `finished:true` hoặc lượt cuối `end_turn`) | 15 phút |
+| `LAP` | agent lặp vòng: chạy lại một lệnh, gặp lại một lỗi | awk đếm `tool_use` giống nhau (tên + 160 ký tự đầu input) và `tool_result` lỗi giống nhau trong N dòng cuối | 5 lệnh / 3 lỗi trong 400 dòng |
+| `TRUNG-FILE` | hai agent cùng sửa một file | đường dẫn của Edit/Write/MultiEdit/NotebookEdit (chuẩn hoá về đường tương đối của repo, bỏ tiền tố worktree), giao giữa các agent còn chạy; kèm `git status` | ≥ 2 agent |
+| `QUA-TAI` | máy nghẹt vì mỗi agent mở một bộ công cụ nặng | load 15 phút; đếm `next-server`, chromium `--headless` (không đếm tiến trình con `--type=`), `launchd_sim`/`qemu-system` | load > số lõi × 3 · > 2 · > 3 · > 1 |
+| `TON-TOKEN` | agent đốt token không dừng | cộng `usage` mỗi lượt API (gộp theo `requestId`, đọc tăng dần từ byte đã đọc): vào + 1,25 × ghi cache + 0,1 × đọc cache + 5 × ra | 15 triệu (đo 13/12: agent nặng thật 5–11,5 triệu) |
+
+Cơ chế: `skills/ai-simple-product-dev/giam-sat-xuong.sh` (bash 3.2, awk BSD/GNU — chạy trên macOS lẫn máy build Linux), PM gắn bằng công cụ Monitor ngay khi agent nền thứ hai được giao; mỗi dòng stdout là một cảnh báo `<MÃ> agent=<id> …`, cùng cảnh báo không lặp trong 15 phút, `DUNG-IM` báo tối đa 3 lần rồi thôi theo dõi agent đó, không còn agent chạy hai vòng liền thì in `XONG` và dừng. Script không dừng agent nào — quyết định là của PM: nhắn agent, `TaskStop`, chia lại file, chuyển việc nặng sang máy khác (bảng ở `/giao` bước 5). Kiểm: `bash giam-sat-xuong.sh --self-test` (dữ liệu giả, nằm trong `npm test`).
+
+Giới hạn đã biết: file sửa bằng lệnh Bash (`sed -i`, `>`) không gán được cho agent nào nên `TRUNG-FILE` không thấy (`// nợ:` ở đầu script); ngưỡng là con số đo trên một máy, chỉnh bằng biến `GS_*`.
 
 ## Chạy 2 session end-to-end — chuỗi lệnh làm theo được / Two-session walkthrough
 
@@ -258,6 +277,8 @@ git checkout integrate/hp && npm test
 | Anti-pattern | Hậu quả |
 |---|---|
 | Chia lot theo technical layer (lot-FE/lot-BE) | Mọi lot đụng mọi feature — MECE vỡ ngay wave 1 |
+| Giao ≥ 2 agent nền rồi ngồi chờ, không giám sát | Treo, lặp, quá tải máy chỉ lộ ra khi chủ kêu "treo rồi"; token đốt suốt thời gian đó |
+| PM đọc transcript agent để "xem nó làm gì" | Tràn ngữ cảnh của PM — đo mtime và đếm bằng script, chỉ con số đi vào ngữ cảnh |
 | Claim cả repo "cho chắc" | Giết song song; claim = write-set tối thiểu |
 | Claim không lease / viết claim tay | Session chết ôm lot mãi mãi; state rác |
 | Commit claim file lên branch | Tạo chính conflict mà claim sinh ra để tránh |

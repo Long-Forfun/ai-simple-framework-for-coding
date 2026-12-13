@@ -89,5 +89,6 @@ Agent bị CẤM tự nâng quyền cho chính mình: không tự set env consen
   - "Màn này sai/lệch", screenshot + câu than, app thật lỗi → `ui-ux-triage`
   - Sự cố production/process nền, "bot chết", cron/log → nguyên tắc 11: runbook TRƯỚC code (`methodology/11`)
   - Nhiều session cùng sửa repo → NT13 `ai-simple parallel`; docs nghi ngờ cũ → doc-status/`/audit`
+  - PM giao ≥ 2 agent nền cùng lúc, "có treo task nào không", máy nghẹt → NT13 mục Giám sát xưởng: Monitor chạy `giam-sat-xuong.sh` (cùng thư mục skill này), xử lý theo `/giao` bước 5. [DEF] ép bởi `/giao` bước 5 (văn bản) + `giam-sat-xuong.sh --self-test` (máy, trong `npm test`)
   - "Có lỗ hổng không / review bảo mật / kiểm secret / doc này có bị inject không" → `security-logic` (NT14 — khai vùng phủ, KHÔNG "đã bảo mật ✓"); pentest production → runbook NT11 (ngoài scope)
 - Điểm móc 2 chiều định nghĩa tại file `references/*-integration*.md` của TỪNG skill — nguồn sự thật duy nhất, không lặp ở đây.

@@ -1014,6 +1014,8 @@ async function cmdSelfTest(args = {}) { // dùng cho `npm test` của chính pac
     ['lib khach --self-test (lớp khách hàng: một repo một khách, soát bộ nhớ công ty, chuyển giao có duyệt, hook phát hiện, C9 tối giản)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'khach.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['lib company --self-test (công ty/dự án: cài vai, biên chế, quyết định hai cấp, văn phòng tổng)', () => nodeAsync([path.join(PKG_ROOT, 'lib', 'company.js'), '--self-test'], { cwd: PKG_ROOT })],
     ['script mutation-suite (full: 0 false-pass/0 false-block)', () => shAsync([MUT], { cwd: PKG_ROOT }), MUT, true],
+    // v1.41.0 — giám sát xưởng (PM giao >= 2 agent nền): script bash, không thuộc mẫu *-verify/*-lane nên nối tay; dữ liệu giả trong --self-test
+    ['skill ai-simple-product-dev giam-sat-xuong.sh --self-test (đứng im, lặp, trùng file, quá tải, tốn token — dữ liệu giả)', () => shAsync(['-c', 'command -v bash >/dev/null 2>&1 || { echo "INFO không có bash, bỏ qua"; exit 0; }; exec bash "$0" --self-test', path.join(PKG_ROOT, 'skills', 'ai-simple-product-dev', 'giam-sat-xuong.sh')], { cwd: PKG_ROOT })],
   ];
   // Skill-verifier fixtures (G1 bộ chấm điểm — self-test hợp nhất): MỌI skills/*/*-verify.sh có
   // --self-test phải chạy trong `npm test`, không suite mồ côi (trước đây chỉ security-verify được nối,

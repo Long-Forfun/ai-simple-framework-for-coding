@@ -213,6 +213,7 @@ Bỏ trạm nào không áp dụng; không bỏ `owner-proxy` khi yêu cầu mơ
 | Câu hỏi cần số, báo cáo KPI | `data-analyst` → `verifier` nếu số gửi ra ngoài | coder |
 | Thu/lưu/chia dữ liệu cá nhân | `privacy-officer` (+ `security-expert` nếu chạm quyền) → vai dựng → `verifier` | — |
 | Thu tiền / chính sách giá / hoá đơn | `payment-officer` (+ `privacy-officer` nếu có tài khoản/đơn) → `coder` → `verifier` | — |
+| Từ 2 agent nền chạy cùng lúc (mọi loại việc trên) | PM bật giám sát xưởng: công cụ Monitor chạy `bash .claude/skills/ai-simple-product-dev/giam-sat-xuong.sh`, xử lý cảnh báo `DUNG-IM`/`LAP`/`TRUNG-FILE`/`QUA-TAI`/`TON-TOKEN` theo `/giao` bước 5 | đọc transcript agent vào ngữ cảnh PM |
 | Ngoài chuyên môn của đội | `vendor-manager` | — |
 
 Chạm auth, quyền, bí mật, dữ liệu cá nhân → thêm `security-expert` trước `verifier`, bất kể việc nhỏ cỡ nào. Việc tier RED → hỏi user trước khi vai nào bắt tay làm.
