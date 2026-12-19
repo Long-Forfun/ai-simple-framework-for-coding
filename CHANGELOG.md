@@ -4,6 +4,17 @@ Toàn bộ lịch sử tiến hóa của phương pháp. README/methodology dùn
 
 Convention từ v1.10.0: mỗi mục version có thể chứa dòng `**RE-APPLY**: <việc project tiêu thụ cần làm lại sau update>` — `ai-simple update` tự trích các dòng này trong khoảng (bản-cũ → bản-mới] in thành checklist. Không có dòng RE-APPLY = update xong là xong.
 
+## v1.42.0 — 2026-12-19 (luật máy trước, văn xuôi sau: mỗi lần user sửa agent ưu tiên thành phép kiểm)
+
+Nguồn: 19/12/2026 chủ xem bài nói "All Code Is Slop (Except Mine)" (Lauren Tan) và giao "xem cách cải thiện team code". Bài nói: đội đó làm 11.000 PR/tháng, revert ~0,5% vì mỗi lần sửa agent đều thành lint/kiểm tất định chứ không thêm dòng rules; cấm comment biện minh; công cụ kiểm chạy thật đóng thành CLI. Đo trên máy chủ cùng ngày: bộ nhớ theo vai ở các repo tiêu thụ có ~450 mục văn xuôi (một repo 174 mục); `--goi-y-check` mới bắt 59/174 mục của repo đó có dấu hiệu kiểm máy được (tên lệnh, cờ, đường dẫn, mẫu cấm).
+
+- **Giao thức bộ nhớ** (`templates/agent-memory-README.md.template` + bản ở `docs/agent-memory/README.md`): mục mới "Sửa thành luật máy trước, văn xuôi sau" — thang 4 bậc (bỏ chỗ sai trong code → phép kiểm tất định có thông báo lỗi chỉ cách sửa gốc → đóng công thức kiểm chạy thật thành script → văn xuôi); trường tuỳ chọn `loai: check|van` (thiếu = van); vòng tối ưu 2 đi thang trước khi ghi dòng.
+- **`agent-memory-verify.sh`**: `--stats` thêm cột Văn xuôi / Check; chế độ mới `--goi-y-check` liệt kê mục văn xuôi có đoạn `code` kèm từ mệnh lệnh (cấm/phải/luôn/thay vì/cờ `--`); `loai:` gõ nhầm → WARN. Lệnh kiểm thường không đổi (không thêm BLOCK nào, không thêm dòng ồn ở hook). Self-test thêm 5 ca (đếm, bắt, chống oan mục không code / code không mệnh lệnh, loai sai, loai đúng).
+- **Quy tắc viết code mục 7** (`templates/CLAUDE.md.template`, `CLAUDE.md`, `AGENTS.md`): cấm comment biện minh cho cách làm tắt; lỗi lặp lại được thì ưu tiên lint/test/script.
+- **`methodology/07`** v3: memory là bậc cuối; ba anti-pattern mới; khẩu hiệu "Lần thứ 2 là viết phép kiểm".
+- NOTICE `LT-*` (ý tưởng từ bài nói, viết lại, không chép lời).
+- **RE-APPLY**: repo tiêu thụ chạy `update` để nhận giao thức bộ nhớ và `CLAUDE.md` mới; rồi `sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh --goi-y-check` để xem mục nào nên đổi thành phép kiểm.
+
 ## v1.41.0 — 2026-12-13 (giám sát xưởng: bắt sớm agent nền đứng im, lặp vòng, giẫm file, máy quá tải, tốn token)
 
 Nguồn: 13/12/2026 ở một dự án tiêu thụ, PM giao 5–6 agent nền song song (optimizer, frontend-dev, coder, ui-expert); mỗi agent mở dev server, Chromium headless, máy ảo iOS riêng ⇒ load 66–72, chủ thấy treo và hỏi "kiểm tra coi có treo task nào ko? xưởng phải có 1 agent giám sát để tránh các lỗi treo, lặp agent làm đợi mãi, tốn token". Kiểm tay lúc đó không agent nào treo, nhưng không có gì phát hiện tự động. Bản mẫu thô ở phiên đó (vòng 120 s, transcript im > 15 phút, load15 > 40, > 2 next-server) thành công cụ của xưởng.

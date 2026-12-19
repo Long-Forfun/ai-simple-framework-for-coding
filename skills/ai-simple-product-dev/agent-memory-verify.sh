@@ -14,6 +14,10 @@
 #   - [v2] mat qua nua so muc cua ban MEM_BASE (ban do co >= 5 muc) -> nghi viet lai ca file;
 #     bo nho chi duoc sua TUNG DONG (them / sua / xoa mot muc), viet lai ca file lam mon chi tiet
 #   - [v2] cung mot khang dinh nam o >= 2 file vai -> su that chung, dua len spec/app-map
+#   - [v1.42] truong 'loai:' co gia tri khac check|van (vd go nham) -> WARN
+# [v1.42] LUAT MAY TRUOC, VAN XUOI SAU: muc co the mang 'loai: check' (chi tro toi mot phep kiem may) hoac 'loai: van'
+#   (van xuoi); thieu truong = van. --stats in them cot van xuoi/check; --goi-y-check liet ke muc van xuoi co dau hieu
+#   kiem duoc (co doan `code` VA tu menh lenh cam/phai/luon/thay vi/co --) de doi dan thanh lint/test/script. Khong chan gi.
 # README.md trong thu muc duoc bo qua (la giao thuc, khong phai bo nho).
 # [v1.38 / ADR 0025 S6] QUET TANG CONG TY (~/.ai-simple-user/agent-memory, logic): BLOCK khi thay chu nhan dien cua KHACH (so voi
 #   ~/.ai-simple-user/chan-bam.json — danh sach BAM, khong co chu ro), duong dan tuyet doi, email, so dien thoai, chuoi giong khoa bi mat.
@@ -23,7 +27,8 @@
 #
 # DUNG:
 #   sh agent-memory-verify.sh              # lint moi file bo nho tren dia
-#   sh agent-memory-verify.sh --stats      # [v2] bang do: so muc, SUSPECT, so lan user sua tung vai theo thang
+#   sh agent-memory-verify.sh --stats      # [v2] bang do: so muc, SUSPECT, van xuoi/check, so lan user sua tung vai theo thang
+#   sh agent-memory-verify.sh --goi-y-check # [v1.42] muc van xuoi nen doi thanh phep kiem may
 #   sh agent-memory-verify.sh --self-test
 # Wire (tuy chon) vao .githooks/pre-commit cua project:
 #   if ! sh .claude/skills/ai-simple-product-dev/agent-memory-verify.sh; then FAIL=1; fi
@@ -47,6 +52,8 @@ lint_file() {
       id = $0; sub(/^- \[/, "", id); sub(/\].*/, "", id); n++
       if (seen[id]++) { printf "FAIL %s:%d — trung ma [%s]\n", f, NR, id; bad++ }
       if ($0 !~ /evidence: *[^ |]/) { printf "FAIL %s:%d — [%s] thieu evidence\n", f, NR, id; bad++ }
+      if (match($0, /loai: *[^ |]+/)) { lv = substr($0, RSTART, RLENGTH); sub(/loai: */, "", lv)
+        if (lv != "check" && lv != "van") printf "WARN %s:%d — [%s] loai: \"%s\" khong hop le (chi check|van)\n", f, NR, id, lv }
       if ($0 !~ /(bo khi|bỏ khi): *[^ |]/) { printf "FAIL %s:%d — [%s] thieu dieu kien \"bo khi\"\n", f, NR, id; bad++ }
       if (match($0, /last_verified: *[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/)) {
         d = substr($0, RSTART + RLENGTH - 10, 10)
@@ -63,6 +70,39 @@ lint_file() {
 ids_of() {
   awk '/^```/ { fence = !fence; next } fence { next }
        /^- \[M-[0-9]+\] / { s = $0; sub(/^- \[M-/, "", s); sub(/\].*/, "", s); print s + 0 }'
+}
+
+# [v1.42] In "<so muc check> <so muc van>" cua mot file (thieu loai = van).
+loai_counts() {
+  awk '/^```/ { fence = !fence; next } fence { next }
+       /^- \[M-[0-9]+\] / { if ($0 ~ /loai: *check/) c++; else v++ }
+       END { printf "%d %d\n", c, v }' "$1"
+}
+
+# [v1.42] Muc van xuoi co dau hieu kiem may duoc: co doan `code` VA tu menh lenh / co (--).
+goi_y_file() {
+  awk -v f="$1" '/^```/ { fence = !fence; next } fence { next }
+    /^- \[M-[0-9]+\] / {
+      if ($0 ~ /loai: *check/) next
+      if ($0 !~ /`[^`]+`/) next
+      l = tolower($0)
+      if (l ~ /(cấm|cam |không được|khong duoc|phải|phai |luôn|luon |chỉ được|chi duoc|thay vì|thay vi| --[a-z])/) {
+        id = $0; sub(/^- \[/, "", id); sub(/\].*/, "", id)
+        c = $0; sub(/^- \[M-[0-9]+\] */, "", c); sub(/ *\|.*/, "", c)
+        printf "%s:%d [%s] %s\n", f, NR, id, substr(c, 1, 140); n++
+      }
+    }
+    END { exit n ? 0 : 1 }' "$1"
+}
+
+run_goi_y() {
+  [ -d "$MEM_DIR" ] || { echo "Chua co $MEM_DIR"; return 0; }
+  T_ALL=0; HIT=0
+  for f in $(memory_files); do
+    set -- $(loai_counts "$f"); T_ALL=$((T_ALL + $2))
+    OUT="$(goi_y_file "$f")" && { printf '%s\n' "$OUT"; HIT=$((HIT + $(printf '%s\n' "$OUT" | wc -l))); }
+  done
+  echo "--- $HIT/$T_ALL muc van xuoi co dau hieu kiem may duoc: doi thanh lint/test/script (thang trong docs/agent-memory/README.md), roi de 1 dong 'loai: check' tro toi phep kiem hoac xoa muc ---"
 }
 
 # [v2] So voi ban git MEM_BASE: chan tai dung ma, canh bao viet lai ca file.
@@ -128,8 +168,8 @@ run_all() {
 # [v2] Bang do "agent co gioi len khong": so muc, SUSPECT, va so lan user SUA viec cua tung vai theo thang
 # (dem event /learn co truong "agent"). Chuyen gia gioi len = cot sua giam dan theo thang. Khong chan gi.
 run_stats() {
-  echo "| Vai | Muc nho | SUSPECT | Lan user sua theo thang (tu $MEM_EVENTS) |"
-  echo "|---|---|---|---|"
+  echo "| Vai | Muc nho | SUSPECT | Van xuoi | Check | Lan user sua theo thang (tu $MEM_EVENTS) |"
+  echo "|---|---|---|---|---|---|"
   ROLES="$(memory_files | sed 's#.*/##; s#\.md$##')"
   if [ -f "$MEM_EVENTS" ]; then
     ROLES="$(printf '%s\n%s\n' "$ROLES" "$(sed -n 's/.*"agent" *: *"\([A-Za-z0-9_-]*\)".*/\1/p' "$MEM_EVENTS")" | sort -u)"
@@ -140,13 +180,14 @@ run_stats() {
     if [ -f "$F" ]; then
       NM="$(ids_of < "$F" | wc -l | tr -d ' ')"
       NS="$(lint_file "$F" 2>/dev/null | grep -c '^WARN.*SUSPECT')"
-    else NM=0; NS=0; fi
+      set -- $(loai_counts "$F"); NC=$1; NV=$2
+    else NM=0; NS=0; NC=0; NV=0; fi
     BYM="-"
     if [ -f "$MEM_EVENTS" ]; then
       BYM="$(grep "\"agent\" *: *\"$r\"" "$MEM_EVENTS" | sed -n 's/.*"at" *: *"\([0-9][0-9][0-9][0-9]-[0-9][0-9]\).*/\1/p' \
         | sort | uniq -c | awk '{ printf "%s%s:%s", (n++ ? " " : ""), $2, $1 } END { if (!n) printf "-" }')"
     fi
-    echo "| $r | $NM | $NS | $BYM |"
+    echo "| $r | $NM | $NS | $NV | $NC | $BYM |"
   done
 }
 
@@ -242,9 +283,25 @@ case "${1:-all}" in
     # [v2] --stats: dem lan sua theo vai + thang
     mkdir -p "$T/docs/learning"
     printf '{"at":"2026-09-02T00:00:00Z","agent":"ui-expert"}\n{"at":"2026-09-20T00:00:00Z","agent":"ui-expert"}\n{"at":"2026-10-05T00:00:00Z","agent":"ui-expert"}\n{"at":"2026-10-06T00:00:00Z"}\n' > "$T/docs/learning/events.jsonl"
-    MODE=--stats t "--stats dem sua theo thang" 0 "| ui-expert | 5 | 0 | 2026-09:2 2026-10:1 |"
-    MODE=--stats t "--stats vai chua co event -> gach" 0 "| verifier | 1 | 0 | - |"
+    MODE=--stats t "--stats dem sua theo thang" 0 "| ui-expert | 5 | 0 | 5 | 0 | 2026-09:2 2026-10:1 |"
+    MODE=--stats t "--stats vai chua co event -> gach" 0 "| verifier | 1 | 0 | 1 | 0 | - |"
+    # [v1.42] loai: check|van + goi y doi van xuoi thanh phep kiem
+    rm -rf "$T/m"; mkdir -p "$T/m"
+    printf '%s\n' '# x' \
+      '- [M-001] Chay ca bo test phai la `node scripts/run-vitest.mjs` khong doi so | evidence: a | last_verified: 2026-11-01 | bo khi: B' \
+      '- [M-002] User thich bang day dac, it khoang trang | evidence: a | last_verified: 2026-11-01 | bo khi: B | loai: van' \
+      '- [M-003] Cam import electron/main tu renderer, xem `scripts/kiem-import.mjs` | evidence: a | last_verified: 2026-11-01 | bo khi: B | loai: check' \
+      '- [M-004] Ten man hinh dung `Bang tin` theo ba-spec | evidence: a | last_verified: 2026-11-01 | bo khi: B' > "$T/m/coder.md"
+    MODE=--stats t "--stats dem van xuoi/check (thieu loai = van)" 0 "| coder | 4 | 0 | 3 | 1 | - |"
+    MODE=--goi-y-check t "--goi-y-check bat muc van co code + menh lenh" 0 "\[M-001\]" "\[M-003\]"
+    MODE=--goi-y-check t "--goi-y-check chong oan: van khong co code / code khong menh lenh" 0 "1/3 muc van xuoi" "\[M-004\]"
+    MODE=""
+    printf '%s\n' '# x' '- [M-001] A | evidence: a | last_verified: 2026-11-01 | bo khi: B | loai: chek' > "$T/m/coder.md"
+    t "loai go nham -> WARN, KHONG chan" 0 "khong hop le"
+    printf '%s\n' '# x' '- [M-001] A | evidence: a | last_verified: 2026-11-01 | bo khi: B | loai: check' > "$T/m/coder.md"
+    t "loai hop le -> khong WARN" 0 "PASS agent-memory-verify" "khong hop le"
     echo "--- self-test: $([ $RC -eq 0 ] && echo ALL PASS || echo CO FAIL) ---"; exit $RC ;;
   --stats) run_stats ;;
+  --goi-y-check) run_goi_y ;;
   *) run_all; RC_ALL=$?; company_scan || RC_ALL=1; exit "$RC_ALL" ;;
 esac

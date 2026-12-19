@@ -120,11 +120,28 @@ KHÔNG nhớ ở đây:
 - Sự thật về code/nghiệp vụ mà vai khác cũng cần → app-map, ba-spec, design-spec. Hai nơi cùng ghi một sự thật là hai nơi sẽ lệch nhau.
 - Nhật ký việc đã làm, trạng thái task → git log.
 
+## Sửa thành luật máy trước, văn xuôi sau (v1.42.0)
+
+Mỗi lần user sửa một vai, câu hỏi đầu tiên KHÔNG phải "ghi gì vào bộ nhớ" mà là **"máy kiểm được điều này không?"**. Dòng bộ nhớ là lời dặn: agent sau có thể đọc sót, hiểu lệch, hoặc tự viết lý do để lách. Phép kiểm thì chạy mỗi lần, không ai lách được, và hết phải soát điều đó khi duyệt.
+
+Thang, dừng ở bậc đầu tiên làm được:
+
+1. **Bỏ hẳn chỗ sai trong code**: đổi API/cấu trúc để cách sai không viết ra được (cấm import chéo hai thư mục, gói một API dễ dùng sai sau một hàm an toàn, xoá mẫu cũ để agent sau không chép theo).
+2. **Phép kiểm tất định**: luật lint, kiểu dữ liệu, test, script kiểm cấu trúc trong hook/CI, hoặc một tệp cấu hình công cụ (vd thiếu `.prettierrc` nên prettier format lại cả tệp → thêm tệp cấu hình, không ghi nhớ). Thông báo lỗi phải nói **cách sửa gốc**, không chỉ nói "sai".
+3. **Đóng gói công thức kiểm chạy thật thành script trong repo** (`scripts/kiem-*.mjs|sh`): chuỗi Playwright, giả lập, đo trên máy thật mà agent phải làm lại nhiều lần. Bộ nhớ chỉ giữ một dòng trỏ tới script. Công thức nằm trong bộ nhớ thì mỗi lần chạy lại tốn token và mỗi lần chép lại lệch một chút.
+4. **Văn xuôi** (`loai: van`): chỉ khi điều cần nhớ là gu, phán đoán hoặc bối cảnh mà máy không phân xử được.
+
+Ghi kèm trường `loai: check` khi mục chỉ còn là dòng trỏ tới phép kiểm (evidence = đường dẫn phép kiểm hoặc SHA thêm nó); `loai: van` khi là văn xuôi. Mục cũ không có trường `loai` được tính là văn xuôi. `agent-memory-verify.sh --stats` in tỉ lệ văn xuôi từng vai; `--goi-y-check` liệt kê các mục văn xuôi có dấu hiệu kiểm được (nhắc lệnh, cờ, đường dẫn, mẫu code cấm) để đổi dần. Tỉ lệ văn xuôi phải giảm theo quý, như số lần user sửa.
+
+**Cấm chú thích biện minh.** Agent không được viết comment trong code giải thích vì sao được lách cách làm đúng ("tạm dùng setTimeout vì…", "bỏ qua kiểm vì…"). Comment kiểu đó không ép được ai, lại thành mẫu để agent sau chép và lan khắp repo. Gặp chỗ làm đúng quá khó: dừng, báo trạm trên (đổi API/kiến trúc) hoặc để lại `// nợ: <trần>, <điều kiện nâng cấp>` đúng nguyên tắc 15 — không phải lời biện minh. Repo nào đã bị lây thì thêm phép kiểm chặn mẫu cụ thể đó (bậc 2).
+
 ## Dạng một mục (mỗi mục MỘT dòng, máy kiểm được)
 
 ```text
-- [M-007] <khẳng định kiểm chứng được> | scope: <project|domain:x|component:y> | evidence: <SHA | path:dòng | event> | last_verified: YYYY-MM-DD | bỏ khi: <điều kiện mục này hết đúng>
+- [M-007] <khẳng định kiểm chứng được> | scope: <project|domain:x|component:y> | evidence: <SHA | path:dòng | event> | last_verified: YYYY-MM-DD | bỏ khi: <điều kiện mục này hết đúng> | loai: <check|van>
 ```
+
+- `loai` (từ v1.42.0, không bắt buộc): `check` khi mục chỉ trỏ tới một phép kiểm máy, `van` khi là văn xuôi. Thiếu thì tính là `van`. Trước khi ghi `van`, đi thang ở mục "Sửa thành luật máy trước, văn xuôi sau".
 
 - `evidence` phải truy được: commit, dòng trong spec, hoặc câu user nói (ghi event bằng `/learn`). Không có bằng chứng thì không ghi.
 - `bỏ khi` là điều kiện xoá. Mục không nói được khi nào hết đúng thì sẽ sống mãi và thành tiền đề cũ.
@@ -184,7 +201,7 @@ Ranh giới của lời bảo đảm: máy ép dạng dòng và tên vai; việc
 | Vòng | Lúc nào | Việc | Ai |
 |---|---|---|---|
 | 1 — trong việc | `verifier` báo CHƯA ĐẠT | quay lại đúng trạm làm sai, sửa, nghiệm thu lại | agent chính |
-| 2 — sau mỗi lần user sửa | user chỉnh bản một vai làm | `/learn` ghi event có tên vai → thêm/sửa đúng một dòng trong bộ nhớ của vai đó | vai bị sửa + `owner-proxy` |
+| 2 — sau mỗi lần user sửa | user chỉnh bản một vai làm | `/learn` ghi event có tên vai → đi thang "luật máy trước": bỏ chỗ sai trong code / thêm phép kiểm / đóng script; chỉ khi không được mới thêm/sửa đúng một dòng văn xuôi trong bộ nhớ của vai đó | vai bị sửa + `owner-proxy` |
 | 3 — hằng tháng / `/audit` | cuối tháng hoặc khi đội lặp lỗi | `agent-memory-verify.sh --stats`: số lần user sửa từng vai phải GIẢM; vai không giảm → soát bộ nhớ + skill; mục lặp nhiều project → đề xuất sửa skill | `architect`, user duyệt |
 
 ## Lớn lên theo thời gian (không phình)
